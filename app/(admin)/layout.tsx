@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Caramel, Geist, Geist_Mono, Splash } from 'next/font/google';
 import { cookies } from 'next/headers';
 import './admin/admin.css';
@@ -7,6 +7,10 @@ const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
 const splash = Splash({ variable: '--font-splash', subsets: ['latin'], weight: '400', display: 'swap' });
 const caramel = Caramel({ variable: '--font-caramel', subsets: ['latin'], weight: '400', display: 'swap' });
+
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   title: { default: 'OwenFX Studio — 后台管理', template: '%s · OwenFX Studio' },
