@@ -148,7 +148,7 @@ export default function ArticleSyncManager() {
           ] as const).map(([value, label]) => (
             <button key={value} type="button" onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className="rounded-lg border px-3 py-2 text-xs transition-colors"
+              className="admin-interactive-control rounded-lg border px-3 py-2 text-xs transition-colors"
               style={{
                 borderColor: filter === value ? 'var(--accent)' : 'var(--border-color)',
                 background: filter === value ? 'var(--accent-bg)' : 'transparent',

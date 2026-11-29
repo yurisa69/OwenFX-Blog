@@ -120,7 +120,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           href="/admin"
           title={compact ? overview.label : undefined}
           aria-current={isActivePath(pathname, '/admin') ? 'page' : undefined}
-          className={`admin-sidebar-link ${isActivePath(pathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
+          className={`admin-sidebar-link admin-interactive-control ${isActivePath(pathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
         >
           <span className="admin-sidebar-icon" aria-hidden="true">{overview.icon}</span>
           <span className="admin-sidebar-link-label">{overview.label}</span>
@@ -134,7 +134,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
             <div className="admin-sidebar-group" key={group.title}>
               <button
                 type="button"
-                className={`admin-sidebar-group-toggle ${hasActiveItem ? 'admin-sidebar-group-active' : ''}`}
+                className={`admin-sidebar-group-toggle admin-interactive-control ${hasActiveItem ? 'admin-sidebar-group-active' : ''}`}
                 onClick={() => toggleGroup(group.title)}
                 aria-expanded={expanded}
                 title={compact ? group.title : undefined}
@@ -153,7 +153,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       href={item.href}
                       title={compact ? item.label : undefined}
                       aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                      className={`admin-sidebar-link ${isActivePath(pathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
+                      className={`admin-sidebar-link admin-interactive-control ${isActivePath(pathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
                     >
                       <span className="admin-sidebar-icon" aria-hidden="true">{item.icon}</span>
                       <span className="admin-sidebar-link-label">{item.label}</span>
@@ -193,7 +193,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
   function renderFooter() {
     return (
       <div className="admin-sidebar-footer">
-        <Link href="/" className="admin-sidebar-link" title={collapsed ? "BLOG" : undefined}>
+        <Link href="/" className="admin-sidebar-link admin-interactive-control" title={collapsed ? "BLOG" : undefined}>
           <span className="admin-gradient-text font-semibold tracking-wide">BLOG »</span>
         </Link>
       </div>

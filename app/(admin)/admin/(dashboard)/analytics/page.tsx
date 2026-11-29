@@ -136,7 +136,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
           {[7, 30, 90, 365].map(period => (
             <Link key={period} href={'/admin/analytics?period=' + period}
               aria-current={days === period ? 'page' : undefined}
-              className="rounded-lg border px-3 py-1.5 text-sm transition-colors"
+              className="admin-interactive-control rounded-lg border px-3 py-1.5 text-sm transition-colors"
               style={{
                 borderColor: days === period ? 'var(--accent)' : 'var(--border-color)',
                 background: days === period ? 'var(--accent-bg)' : 'var(--bg-glass)',
@@ -213,7 +213,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
                 <div className="space-y-1">
                   {articles.map((article, index) => (
                     <Link key={article.id} href={'/articles/' + article.id} target="_blank"
-                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--accent-bg)]">
+                      className="admin-interactive-control flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--accent-bg)]">
                       <span className="w-5 shrink-0 text-xs tabular-nums opacity-50">{index + 1}</span>
                       <span className="min-w-0 flex-1 truncate">{article.title}</span>
                       <span className="shrink-0 text-xs tabular-nums opacity-65">{numberText(article.views)} 次 · {numberText(article.visitors)} 人</span>

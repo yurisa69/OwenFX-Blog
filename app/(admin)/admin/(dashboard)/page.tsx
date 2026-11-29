@@ -68,7 +68,7 @@ export default async function AdminHome() {
             </>
           );
           return stat.href ? (
-            <Link className="admin-panel block transition-colors hover:border-[var(--accent)]" href={stat.href} key={stat.label}>{content}</Link>
+            <Link className="admin-panel admin-interactive-card block" href={stat.href} key={stat.label}>{content}</Link>
           ) : (
             <div className="admin-panel" key={stat.label}>{content}</div>
           );
@@ -87,7 +87,7 @@ export default async function AdminHome() {
               <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>{workspace.description}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {workspace.links.map(item => (
-                  <Link className="admin-quick-link" href={item.href} key={item.href}>
+                  <Link className="admin-quick-link admin-interactive-card" href={item.href} key={item.href}>
                     <strong>{item.label}</strong>
                     <span>{item.detail}</span>
                   </Link>
@@ -99,8 +99,8 @@ export default async function AdminHome() {
       </section>
 
       <style>{`
-        .admin-quick-link{display:flex;min-height:68px;flex-direction:column;justify-content:center;gap:5px;border:1px solid var(--border-color);border-radius:11px;padding:12px;transition:border-color .18s,background .18s}
-        .admin-quick-link:hover{border-color:var(--accent);background:var(--accent-bg)}
+        .admin-quick-link{display:flex;min-height:68px;flex-direction:column;justify-content:center;gap:5px;border:1px solid var(--border-color);border-radius:11px;padding:12px}
+        
         .admin-quick-link strong{font-size:13px;font-weight:650;color:var(--text-primary)}
         .admin-quick-link span{font-size:11px;color:var(--text-tertiary)}
       `}</style>

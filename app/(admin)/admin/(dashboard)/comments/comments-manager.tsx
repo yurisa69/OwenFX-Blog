@@ -141,7 +141,7 @@ export default function CommentsManager() {
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="评论状态">
         {tabs.map(tab => <button key={tab.value} type="button" role="tab" aria-selected={filter === tab.value}
           onClick={() => setFilter(tab.value)}
-          className="rounded-lg border px-3 py-2 text-sm transition"
+          className="admin-interactive-control rounded-lg border px-3 py-2 text-sm transition"
           style={{ borderColor: filter === tab.value ? 'var(--accent)' : 'var(--border-color)', background: filter === tab.value ? 'var(--accent-bg)' : 'transparent', color: filter === tab.value ? 'var(--accent)' : 'var(--text-secondary)' }}>
           {tab.label}<span className="ml-2 text-xs opacity-70">{counts[tab.value]}</span>
         </button>)}

@@ -114,3 +114,30 @@
   from { background-position: 0 0, 0% 50%; }
   to { background-position: 0 0, 240% 50%; }
 }
+
+
+/* Consistent, immediate interaction feedback for admin-owned clickable cards and controls. */
+.admin-theme-root .admin-interactive-card,
+.admin-theme-root .admin-interactive-control{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition-property:transform,border-color,background-color,color,box-shadow;
+  transition-duration:.16s;
+  transition-timing-function:ease-out;
+}
+.admin-theme-root .admin-interactive-card:active{
+  transform:scale(.985);
+  border-color:var(--accent);
+  background-color:var(--accent-bg);
+}
+.admin-theme-root .admin-interactive-control:active{
+  transform:scale(.97);
+  border-color:var(--accent);
+  background-color:var(--accent-bg);
+  color:var(--text-primary);
+}
+.admin-theme-root .admin-interactive-card:focus-visible,
+.admin-theme-root .admin-interactive-control:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
