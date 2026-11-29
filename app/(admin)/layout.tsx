@@ -19,10 +19,15 @@ const adminThemeInitScript = `(() => {
     const match = document.cookie.match(/(?:^|; )admin-theme=(dark|light)(?:;|$)/);
     const stored = localStorage.getItem('admin-theme');
     const theme = match ? match[1] : stored === 'light' || stored === 'dark' ? stored : 'dark';
+    const background = theme === 'light' ? '#f8fafc' : '#0b0f1a';
     if (root) {
       root.setAttribute('data-admin-theme', theme);
       root.style.colorScheme = theme;
     }
+    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
     if (!match && (stored === 'light' || stored === 'dark')) {
       document.cookie = 'admin-theme=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
     }
@@ -32,10 +37,12 @@ const adminThemeInitScript = `(() => {
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
   const initialTheme = cookieStore.get('admin-theme')?.value === 'light' ? 'light' : 'dark';
+  const initialBackground = initialTheme === 'light' ? '#f8fafc' : '#0b0f1a';
 
   return (
-    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable' }} suppressHydrationWarning>
-      <body style={{ margin: 0 }}>
+    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', backgroundColor: initialBackground, colorScheme: initialTheme }} suppressHydrationWarning>
+      <head><meta name="theme-color" content={initialBackground} /></head>
+      <body style={{ margin: 0, backgroundColor: initialBackground, colorScheme: initialTheme }}>
         <div id="admin-css-root" className={`admin-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`}>
           <div id="admin-root" className="admin-theme-root min-h-screen antialiased" data-admin-theme={initialTheme} suppressHydrationWarning>
             <script dangerouslySetInnerHTML={{ __html: adminThemeInitScript }} />

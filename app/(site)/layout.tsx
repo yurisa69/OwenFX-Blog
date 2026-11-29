@@ -34,11 +34,20 @@ const themeInitScript = `(() => {
     const theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
     const root = document.getElementById('site-root');
     if (!root) return;
+    const background = theme === 'light' ? '#f8fafc' : '#0b0f1a';
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
+    document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
   } catch {
     const root = document.getElementById('site-root');
     if (root) { root.setAttribute('data-theme', 'dark'); root.style.colorScheme = 'dark'; }
+    document.documentElement.style.colorScheme = 'dark';
+    document.documentElement.style.backgroundColor = '#0b0f1a';
+    document.body.style.backgroundColor = '#0b0f1a';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0f1a');
   }
 })();`;
 
@@ -78,9 +87,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {}
 
   return (
-    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth' }} suppressHydrationWarning>
-      <head><style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} /></head>
-      <body style={{ margin: 0 }}>
+    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth', backgroundColor: '#0b0f1a', colorScheme: 'dark' }} suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content="#0b0f1a" />
+        <style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} />
+      </head>
+      <body style={{ margin: 0, backgroundColor: '#0b0f1a', colorScheme: 'dark' }}>
         <div id="site-root" className={`site-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`} data-theme="dark" suppressHydrationWarning>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
           <div className="min-h-screen antialiased">

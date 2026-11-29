@@ -14,8 +14,13 @@ export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme
     try { stored = localStorage.getItem('admin-theme'); } catch {}
     const saved: Theme = cookieMatch?.[1] === 'light' || (!cookieMatch && stored === 'light') ? 'light' : 'dark';
 
+    const background = saved === 'light' ? '#f8fafc' : '#0b0f1a';
     root?.setAttribute('data-admin-theme', saved);
     root?.style.setProperty('color-scheme', saved);
+    document.documentElement.style.colorScheme = saved;
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
     setTheme(saved);
 
     if (!cookieMatch) {
@@ -26,10 +31,15 @@ export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme
   function handleToggle(event: React.MouseEvent<HTMLButtonElement>) {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     const root = document.getElementById('admin-root');
+    const background = next === 'light' ? '#f8fafc' : '#0b0f1a';
     try { localStorage.setItem('admin-theme', next); } catch {}
     document.cookie = 'admin-theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
     root?.setAttribute('data-admin-theme', next);
     root?.style.setProperty('color-scheme', next);
+    document.documentElement.style.colorScheme = next;
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
     setTheme(next);
     event.currentTarget.blur();
   }
