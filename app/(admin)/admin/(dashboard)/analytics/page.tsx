@@ -115,14 +115,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
   const filteredIps = maskedIps.filter(item => (!selectedCountry || item.country_code === selectedCountry) && (!selectedCity || item.city === selectedCity));
   const maxTrendValue = Math.max(1, ...trend.flatMap(item => [item.views || 0, item.visitors || 0]));
   const stats = [
-    { label: '页面浏览量', value: summary?.total_views, hint: '首页及文章、软件详情页面' },
-    { label: '独立访客', value: summary?.unique_visitors, hint: '第一方匿名标识，30 天有效期' },
-    { label: '新访客', value: summary?.new_visitors, hint: '统计周期内首次观测到的访客' },
-    { label: '回访访客', value: summary?.returning_visitors, hint: '此前出现过，本期再次访问' },
-    { label: '访问会话', value: summary?.sessions, hint: '连续 30 分钟无活动后重新计次' },
-            { label: '会话平均浏览量', value: summary?.views_per_session, hint: '已识别会话内浏览量 ÷ 会话数', decimal: true },
-    { label: '文章浏览量', value: summary?.article_views, hint: '已发布文章详情页' },
-    { label: '软件详情浏览量', value: summary?.software_views, hint: '已发布软件详情页' },
+    { label: '页面浏览量', value: summary?.total_views, hint: '点击查看访问趋势', target: '#analytics-trend' },
+    { label: '独立访客', value: summary?.unique_visitors, hint: '点击查看访客趋势', target: '#analytics-trend' },
+    { label: '新访客', value: summary?.new_visitors, hint: '点击查看访客趋势', target: '#analytics-trend' },
+    { label: '回访访客', value: summary?.returning_visitors, hint: '点击查看访客趋势', target: '#analytics-trend' },
+    { label: '访问会话', value: summary?.sessions, hint: '点击查看访问趋势', target: '#analytics-trend' },
+    { label: '会话平均浏览量', value: summary?.views_per_session, hint: '点击查看访问趋势', target: '#analytics-trend', decimal: true },
+    { label: '文章浏览量', value: summary?.article_views, hint: '点击查看热门文章', target: '#analytics-top-articles' },
+    { label: '软件详情浏览量', value: summary?.software_views, hint: '点击查看热门软件', target: '#analytics-top-software' },
   ];
 
   return (
@@ -156,17 +156,19 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
         <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {stats.map(stat => (
-              <div className="admin-panel" key={stat.label}>
+              <Link key={stat.label} href={stat.target}
+                className="admin-panel admin-interactive-card block w-full text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-bg)]"
+                aria-label={stat.label + '，' + stat.hint}>
                 <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
                 <p className="mt-3 text-3xl font-bold tabular-nums">
                   {'decimal' in stat && stat.decimal ? decimalText(stat.value) : numberText(stat.value)}
                 </p>
                 <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
-              </div>
+              </Link>
             ))}
           </section>
 
-          <section className="admin-panel">
+          <section id="analytics-trend" className="admin-panel scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-semibold">访问趋势</h2>
@@ -205,7 +207,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
           </section>
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <section className="admin-panel">
+            <section id="analytics-top-articles" className="admin-panel scroll-mt-24">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="font-semibold">热门文章</h2><span className="text-xs opacity-60">按浏览量排行 · Top 10</span>
               </div>
@@ -223,7 +225,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               )}
             </section>
 
-            <section className="admin-panel">
+            <section id="analytics-top-software" className="admin-panel scroll-mt-24">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="font-semibold">热门软件页面</h2><span className="text-xs opacity-60">按浏览量排行 · Top 10</span>
               </div>

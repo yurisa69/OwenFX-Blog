@@ -183,11 +183,11 @@ export default function CommentsManager() {
                   </>
                 ) : (
                   <>
-                    {row.status !== 'approved' && <button type="button" disabled={busy} className="owenfx-btn owenfx-btn-primary !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'approved')}>{busy ? '处理中…' : '通过'}</button>}
+                    <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'delete')}>删除</button>
                     {row.status !== 'rejected' && <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'rejected')}>拒绝</button>}
                     <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'spam')}>标记垃圾</button>
-                    <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'delete')}>删除</button>
-                    {row.status !== 'pending' && <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'pending')}>退回待审核</button>}
+                    {row.status !== 'approved' && <button type="button" disabled={busy} className="owenfx-btn owenfx-btn-primary !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'approved')}>{busy ? '处理中…' : '通过'}</button>}
+                    {row.status !== 'pending' && <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'pending')}>审核评论</button>}
                   </>
                 )}
               </div>
