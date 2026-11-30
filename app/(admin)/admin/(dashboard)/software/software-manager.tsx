@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import R2ImageUploader from '@/components/admin/R2ImageUploader';
 
+type SoftwareFilter = 'all' | 'published' | 'archived' | 'trashed' | 'draft';
 type LinkItem = { provider: string; label: string; share_url: string; access_code: string };
 type SoftwareRow = { id: string; title: string; slug: string; description: string | null; developer: string | null; version: string | null; platform: string | null; file_size: string | null; image_url: string | null; official_download_url: string | null; introduction_markdown: string | null; screenshots?: string[] | null; status: string; archive_previous_status?: string | null; trash_previous_status?: string | null; deleted_at?: string | null; software_download_links?: LinkItem[] };
 
@@ -12,6 +13,7 @@ const providerNames: Record<string, string> = { uc: 'UC', quark: '夸克', baidu
 
 export default function SoftwareManager({ initialCreate = false }: { initialCreate?: boolean }) {
   const [rows, setRows] = useState<SoftwareRow[]>([]);
+  const [activeFilter, setActiveFilter] = useState<SoftwareFilter>('all');
   const [editId, setEditId] = useState('');
   const [formOpen, setFormOpen] = useState(initialCreate);
   const [form, setForm] = useState({ title: '', slug: '', description: '', developer: '', version: '', file_size: '', platform: '', image_url: '', official_download_url: '', introduction_markdown: '', screenshots: '',  });
@@ -65,13 +67,21 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
   const publishedCount = rows.filter(row => row.status === 'published').length;
   const archivedCount = rows.filter(row => row.status === 'archived').length;
   const draftCount = rows.filter(row => row.status === 'draft').length;
-  const stats = [
-    { label: '软件总数', value: totalCount, hint: '全部软件资料' },
-    { label: '已发布', value: publishedCount, hint: '公开展示的软件' },
-    { label: '已归档', value: archivedCount, hint: '已归档的软件' },
-    { label: '回收站', value: rows.filter(row => row.status === 'trashed').length, hint: '已删除、可恢复的软件' },
-    { label: '草稿箱', value: draftCount, hint: '尚未发布的软件' },
+  const stats: { key: SoftwareFilter; label: string; value: number; hint: string }[] = [
+    { key: 'all', label: '软件总数', value: totalCount, hint: '全部软件资料' },
+    { key: 'published', label: '已发布', value: publishedCount, hint: '公开展示的软件' },
+    { key: 'archived', label: '已归档', value: archivedCount, hint: '已归档的软件' },
+    { key: 'trashed', label: '回收站', value: rows.filter(row => row.status === 'trashed').length, hint: '已删除、可恢复的软件' },
+    { key: 'draft', label: '草稿箱', value: draftCount, hint: '尚未发布的软件' },
   ];
+  const visibleRows = activeFilter === 'all' ? rows : rows.filter(row => row.status === activeFilter);
+  const filterLabels: Record<SoftwareFilter, string> = {
+    all: '全部软件',
+    published: '已发布',
+    archived: '已归档',
+    trashed: '回收站',
+    draft: '草稿箱',
+  };
 
   return <div className="space-y-5">
     <div>
@@ -79,11 +89,17 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
       <p className="mt-1 text-sm" style={{ color: 'var(--text-tertiary)' }}>管理软件资料、官方图标、官方下载与网盘链接。</p>
     </div>
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
-      {stats.map(stat => <div key={stat.label} className="admin-panel">
-        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
-        <p className="mt-3 text-3xl font-bold tabular-nums">{stat.value}</p>
-        <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
-      </div>)}
+      {stats.map(stat => {
+        const isActive = activeFilter === stat.key;
+        return <button key={stat.key} type="button" aria-pressed={isActive}
+          onClick={() => setActiveFilter(stat.key)}
+          className="admin-panel admin-interactive-card block w-full text-left"
+          style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
+          <p className="mt-3 text-3xl font-bold tabular-nums">{stat.value}</p>
+          <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
+        </button>;
+      })}
     </section>
     {formOpen && <form onSubmit={save} className="admin-panel grid gap-3 sm:grid-cols-2">
       <h2 className="sm:col-span-2 font-semibold">{editId ? '编辑软件' : '添加软件'}</h2>
@@ -113,10 +129,10 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
     </form>}
     <section className="admin-panel">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-semibold">软件列表</h2>
+        <h2 className="font-semibold">{filterLabels[activeFilter]}</h2>
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>最多显示 300 个，按最近更新时间排序</p>
       </div>
-      {rows.length === 0 ? <p className="text-sm opacity-70">暂无软件条目</p> : rows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
+      {visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
         <div className="flex min-w-0 items-center gap-3">
           <span aria-label={`第 ${index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{index + 1}</span>
           {row.image_url ? <img src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--bg-tertiary)' }} />}
