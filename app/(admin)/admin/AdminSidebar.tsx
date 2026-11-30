@@ -190,16 +190,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
     );
   }
 
-  function renderFooter() {
-    return (
-      <div className="admin-sidebar-footer">
-        <Link href="/" className="admin-sidebar-link admin-interactive-control" title={collapsed ? "BLOG" : undefined}>
-          <span className="admin-gradient-text font-semibold tracking-wide">BLOG »</span>
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <>
       <div className="admin-glass-nav fixed inset-x-0 top-0 z-50">
@@ -235,6 +225,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           </button>
           </div>
           {logoutError && <span role="status" className="px-2 text-xs text-red-400">{logoutError}</span>}
+          <Link href="/" className="admin-gradient-text ml-auto text-sm font-semibold tracking-wide">BLOG »</Link>
         </header>
       </div>
 
@@ -252,7 +243,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           </button>
         </div>
         {renderNavigation(collapsed)}
-        {renderFooter()}
       </aside>
 
       {mobileOpen && (
@@ -276,7 +266,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
               </button>
             </div>
             {renderNavigation()}
-            {renderFooter()}
           </aside>
         </div>
       )}
