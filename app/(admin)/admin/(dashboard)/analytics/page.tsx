@@ -126,7 +126,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 w-full space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">网站流量统计</h1>
@@ -206,9 +206,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
             </div>
           </section>
 
-          <div className="grid gap-4 xl:grid-cols-2">
-            <section id="analytics-top-articles" className="admin-panel scroll-mt-24">
-              <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+            <section id="analytics-top-articles" className="admin-panel min-w-0 w-full max-w-full scroll-mt-24">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">热门文章</h2><span className="text-xs opacity-60">按浏览量排行 · Top 10</span>
               </div>
               {articles.length === 0 ? <p className="text-sm opacity-60">暂无文章浏览数据。</p> : (
@@ -225,8 +225,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               )}
             </section>
 
-            <section id="analytics-top-software" className="admin-panel scroll-mt-24">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            <section id="analytics-top-software" className="admin-panel min-w-0 w-full max-w-full scroll-mt-24">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">热门软件页面</h2><span className="text-xs opacity-60">按浏览量排行 · Top 10</span>
               </div>
               {software.length === 0 ? <p className="text-sm opacity-60">暂无软件页面浏览数据。</p> : (
