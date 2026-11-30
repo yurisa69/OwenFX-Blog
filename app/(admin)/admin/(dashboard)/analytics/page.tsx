@@ -149,12 +149,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
       </header>
 
       {error ? (
-        <section className="admin-panel">
+        <section className="admin-panel min-w-0 w-full max-w-full">
           <p className="text-sm text-red-500">流量统计读取失败，请检查管理员权限及数据库迁移状态。</p>
         </section>
       ) : (
         <>
-          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <section className="grid min-w-0 w-full grid-cols-2 gap-3 xl:grid-cols-4">
             {stats.map(stat => (
               <Link key={stat.label} href={stat.target}
                 className="admin-panel admin-interactive-card block w-full text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-bg)]"
@@ -168,7 +168,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
             ))}
           </section>
 
-          <section id="analytics-trend" className="admin-panel scroll-mt-24">
+          <section id="analytics-trend" className="admin-panel min-w-0 w-full max-w-full scroll-mt-24">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-semibold">访问趋势</h2>
@@ -244,15 +244,15 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
             </section>
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-2">
-            <section className="admin-panel">
+          <div className="grid min-w-0 w-full grid-cols-1 gap-4 xl:grid-cols-2">
+            <section className="admin-panel min-w-0 w-full max-w-full">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">首次访问来源</h2><span className="text-xs opacity-60">按首次来源归因</span>
               </div>
               <SourceTable rows={sources} emptyText="暂无首次来源数据。" />
             </section>
 
-            <section className="admin-panel">
+            <section className="admin-panel min-w-0 w-full max-w-full">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">首次来源域名排行</h2><span className="text-xs opacity-60">搜索引擎及外部网站 · Top 15</span>
               </div>
@@ -282,7 +282,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
             </section>
           </div>
 
-          <section className="admin-panel">
+          <section className="admin-panel min-w-0 w-full max-w-full">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div><h2 className="font-semibold">访客国家、城市与 IP</h2><p className="mt-1 text-xs opacity-60">按所选统计周期汇总，IP 仅显示脱敏网络前缀</p></div>
               <form method="get" action="/admin/analytics" className="flex flex-wrap items-end gap-2 text-sm">
@@ -301,7 +301,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
                 {(selectedCountry || selectedCity) && <Link href={'/admin/analytics?period=' + days} className="px-2 py-2 text-xs opacity-70">重置</Link>}
               </form>
             </div>
-            <div className="grid gap-4 2xl:grid-cols-3">
+            <div className="grid min-w-0 w-full gap-4 2xl:grid-cols-3">
               <div className="min-w-0"><h3 className="mb-2 text-sm font-medium">国家 / 地区排行</h3>
                 {!filteredCountries.length ? <p className="text-sm opacity-60">暂无国家数据。</p> : <div className="space-y-2">{filteredCountries.map(item => (
                   <div key={item.country_code} className="flex items-center justify-between gap-3 text-sm">
@@ -337,7 +337,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
             <p className="mt-3 text-xs opacity-55">地理位置由公网 IP 估算，VPN、代理及移动网络可能导致国家或城市偏差；IPv4 按 /24、IPv6 按 /48 脱敏聚合。</p>
           </section>
 
-          <section className="admin-panel">
+          <section className="admin-panel min-w-0 w-full max-w-full">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">最近外部来源</h2><span className="text-xs opacity-60">访客最近一次外部进入渠道</span>
             </div>
@@ -346,7 +346,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
         </>
       )}
 
-      <section className="admin-panel">
+      <section className="admin-panel min-w-0 w-full max-w-full">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-semibold">最近业务点击</h2>
           <span className="text-xs opacity-60">最近 {Math.min(recentClicks?.length || 0, 30)} 条</span>
