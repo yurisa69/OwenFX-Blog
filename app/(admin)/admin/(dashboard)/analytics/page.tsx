@@ -154,7 +154,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
         </section>
       ) : (
         <>
-          <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {stats.map(stat => (
               <Link key={stat.label} href={stat.target}
                 className="admin-panel admin-interactive-card block w-full text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-bg)]"
