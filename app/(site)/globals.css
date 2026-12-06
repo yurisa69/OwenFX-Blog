@@ -332,7 +332,22 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
 .article-content img{display:block;width:auto;max-width:100%;max-height:min(75vh,900px);height:auto;object-fit:contain;border-radius:12px;margin:1rem auto}
 .article-content img[width][height]{height:auto;aspect-ratio:auto}
 .article-content pre{overflow-x:auto;padding:1rem;border-radius:12px;background:var(--bg-secondary)}
-.article-content blockquote{border-left:3px solid var(--accent);padding-left:1rem;color:var(--text-secondary)}
+.article-content blockquote {
+  position: relative;
+  border: 0;
+  padding: .15rem 0 .15rem 1.25rem;
+  color: var(--text-secondary);
+}
+.article-content blockquote::before {
+  content: "";
+  position: absolute;
+  top: .55rem;
+  left: .1rem;
+  width: 9px;
+  height: 9px;
+  border: 1.5px dashed var(--accent);
+  transform: rotate(45deg);
+}
 .article-content table{width:100%;border-collapse:collapse;min-width:520px}
 .article-content th,.article-content td{border:1px solid var(--border-color);padding:9px 12px;text-align:left}
 .article-table-wrap{max-width:100%;overflow-x:auto}
