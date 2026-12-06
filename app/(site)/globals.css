@@ -344,27 +344,16 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
   top: 0;
   bottom: 0;
   left: 0;
-  width: 3px;
-  background: linear-gradient(
-    to bottom,
-    var(--accent) 0,
-    var(--accent) calc(50% - 8px),
-    transparent calc(50% - 8px),
-    transparent calc(50% + 8px),
-    var(--accent) calc(50% + 8px),
-    var(--accent) 100%
-  );
-}
-.article-content blockquote::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -3.5px;
-  width: 10px;
-  height: 10px;
-  border: 1.5px dashed var(--accent);
-  background: var(--bg-primary);
-  transform: translateY(-50%) rotate(45deg);
+  width: 14px;
+  background-color: var(--accent);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath d='M4 1.5 L13 1.5 L10 16.5 L1 16.5 Z' fill='none' stroke='white' stroke-width='1.5' stroke-dasharray='2 1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath d='M4 1.5 L13 1.5 L10 16.5 L1 16.5 Z' fill='none' stroke='white' stroke-width='1.5' stroke-dasharray='2 1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  -webkit-mask-size: 14px calc(100% / 6);
+  mask-size: 14px calc(100% / 6);
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  -webkit-mask-position: center top;
+  mask-position: center top;
 }
 .article-content table{width:100%;border-collapse:collapse;min-width:520px}
 .article-content th,.article-content td{border:1px solid var(--border-color);padding:9px 12px;text-align:left}
