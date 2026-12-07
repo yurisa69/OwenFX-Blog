@@ -348,16 +348,12 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
   top: .15rem;
   bottom: .15rem;
   left: 0;
-  width: 14px;
+  width: 2px;
   background: linear-gradient(180deg, #ff5f6d, #ffc371, #f9f871, #63e6be, #4dabf7, #9775fa, #ff5f6d);
   background-size: 100% 300%;
   animation: article-rainbow-line 6s linear infinite;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 198' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 L14 18 L14 28 L0 10 Z M0 34 L14 52 L14 62 L0 44 Z M0 68 L14 86 L14 96 L0 78 Z M0 102 L14 120 L14 130 L0 112 Z M0 136 L14 154 L14 164 L0 146 Z M0 170 L14 188 L14 198 L0 180 Z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 198' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 L14 18 L14 28 L0 10 Z M0 34 L14 52 L14 62 L0 44 Z M0 68 L14 86 L14 96 L0 78 Z M0 102 L14 120 L14 130 L0 112 Z M0 136 L14 154 L14 164 L0 146 Z M0 170 L14 188 L14 198 L0 180 Z'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+  -webkit-mask-image: repeating-linear-gradient(135deg, #000 0 9px, transparent 9px 18px);
+  mask-image: repeating-linear-gradient(135deg, #000 0 9px, transparent 9px 18px);
   box-shadow: 0 0 7px rgba(151, 117, 250, .28);
 }
 .article-content table{width:100%;border-collapse:collapse;min-width:520px}
