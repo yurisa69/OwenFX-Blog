@@ -348,12 +348,16 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
   top: .15rem;
   bottom: .15rem;
   left: 0;
-  width: 2px;
+  width: 14px;
   background: linear-gradient(180deg, #ff5f6d, #ffc371, #f9f871, #63e6be, #4dabf7, #9775fa, #ff5f6d);
   background-size: 100% 300%;
   animation: article-rainbow-line 6s linear infinite;
-  -webkit-mask-image: repeating-linear-gradient(135deg, #000 0 9px, transparent 9px 18px);
-  mask-image: repeating-linear-gradient(135deg, #000 0 9px, transparent 9px 18px);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 238' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 18 L14 0 L14 10 L0 28 Z M0 52 L14 34 L14 44 L0 62 Z M0 86 L14 68 L14 78 L0 96 Z M0 120 L14 102 L14 112 L0 130 Z M0 154 L14 136 L14 146 L0 164 Z M0 188 L14 170 L14 180 L0 198 Z M0 222 L14 204 L14 214 L0 232 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 238' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 18 L14 0 L14 10 L0 28 Z M0 52 L14 34 L14 44 L0 62 Z M0 86 L14 68 L14 78 L0 96 Z M0 120 L14 102 L14 112 L0 130 Z M0 154 L14 136 L14 146 L0 164 Z M0 188 L14 170 L14 180 L0 198 Z M0 222 L14 204 L14 214 L0 232 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   box-shadow: 0 0 7px rgba(151, 117, 250, .28);
 }
 .article-content table{width:100%;border-collapse:collapse;min-width:520px}
