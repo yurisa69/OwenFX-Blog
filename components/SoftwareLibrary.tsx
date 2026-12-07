@@ -137,7 +137,7 @@ export default function SoftwareLibrary({
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {filteredItems.map((item) => (
-            <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex flex-col items-center p-4 text-center transition hover:-translate-y-1">
+            <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex aspect-square flex-col items-center justify-center p-4 text-center transition hover:-translate-y-1">
               <div className="software-icon-frame mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl">
                 {item.image_url ? (
                   <img src={item.image_url} alt={item.title + ' 图标'} width={64} height={64} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
