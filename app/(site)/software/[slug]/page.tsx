@@ -214,7 +214,7 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
         </div>
 
         {tags.length > 0 && (
-          <div className="mb-5 flex flex-wrap gap-1.5">
+          <div className="mb-5 flex flex-wrap justify-center gap-1.5">
             {tags.map(tag => (
               <span key={tag} className="inline-flex items-center rounded-full px-2 py-1 text-[11px]"
                 style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>
