@@ -6,7 +6,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map)$).*)',
-  ],
+  // Keep Supabase session refresh on admin pages and API requests.
+  // Public site pages render independently instead of waiting for a
+  // global auth check before the first HTML response can be streamed.
+  matcher: ['/admin/:path*', '/api/:path*'],
 };
