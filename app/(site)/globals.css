@@ -726,7 +726,7 @@ html[data-theme="light"] .code-copy-button {
   .article-comments-compose-actions { display:flex; align-items:center; justify-content:flex-end; }
   .article-comment-send-mobile { width:40px; min-width:40px; height:40px; padding:0; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   .article-comment-send-mobile svg { display:block; }
-  .article-comment-send-mobile:active:not(:disabled) { background:var(--accent); color:#fff; transform:scale(.96); }
+  .article-comment-send-mobile:active:not(:disabled) { background:var(--accent); color:#fff; box-shadow:0 0 0 3px rgba(129,140,248,.16), inset 0 0 14px rgba(255,255,255,.18); filter:brightness(1.08); }
   .article-comment-send-mobile:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   .article-comment-submit-desktop { display:none; }
   .article-comments-list { padding-top:1rem; border-top:0; }
@@ -902,36 +902,45 @@ html[data-theme="light"] .code-copy-button {
 @media(max-width:767px){.profile-notification-item{gap:7px;padding:10px}.profile-notification-action{padding:6px 7px;font-size:9px}}
 
 
-/* OwenFX main-site tactile feedback: local-only press feedback. */
+/* OwenFX main-site tactile feedback: visual feedback stays on the pressed button. */
 body button:not(.glass-nav *):not(.support-modal-overlay *) {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: filter 160ms cubic-bezier(.2,.75,.25,1), box-shadow 160ms cubic-bezier(.2,.75,.25,1), background-color 160ms ease, border-color 160ms ease;
+  transition: filter 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 }
 
 body button:not(.glass-nav *):not(.support-modal-overlay *):active {
-  filter: brightness(1.06);
-  box-shadow: 0 0 0 3px rgba(129,140,248,.10), inset 0 0 14px rgba(129,140,248,.10);
-  background-image: radial-gradient(circle at center, rgba(129,140,248,.18) 0%, rgba(129,140,248,.07) 42%, transparent 74%);
-  background-repeat: no-repeat;
-  background-position: center;
+  filter: brightness(1.14);
+  box-shadow: inset 0 0 0 1px rgba(165,180,252,.38), 0 0 0 3px rgba(129,140,248,.16);
 }
 
-.owenfx-card {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+.article-interactions-grid button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
-.owenfx-card:active {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(129,140,248,.10), 0 8px 24px rgba(99,102,241,.12);
+.article-interactions-grid button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(129,140,248,.24), rgba(129,140,248,.08) 48%, transparent 78%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.article-interactions-grid button > * {
+  position: relative;
+  z-index: 1;
+}
+.article-interactions-grid button:active::after {
+  opacity: 1;
 }
 
+/* Card containers never react to presses on their descendants. */
 @media (prefers-reduced-motion: reduce) {
-  body button:not(.glass-nav *):not(.support-modal-overlay *),
-  .owenfx-card {
+  body button:not(.glass-nav *):not(.support-modal-overlay *) {
     transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
   }
 }
