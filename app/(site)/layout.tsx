@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { Caramel, Geist, Geist_Mono, Splash } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -14,9 +14,6 @@ const splash = Splash({ variable: '--font-splash', subsets: ['latin'], weight: '
 const caramel = Caramel({ variable: '--font-caramel', subsets: ['latin'], weight: '400', display: 'swap' });
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://owenfx-blog.vercel.app';
 
-export const viewport: Viewport = {
-  viewportFit: 'cover',
-};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
