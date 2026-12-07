@@ -248,6 +248,8 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
           </section>
         )}
 
+        <SoftwareSupport className="mt-6" />
+
         <div className="mt-7 border-t pt-6" style={{ borderColor: 'var(--border-color)' }}>
           <h2 className="mb-4 text-lg font-semibold">获取方式</h2>
           <div className="grid grid-cols-2 items-start gap-3">
@@ -301,7 +303,7 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
           </section>
         )}
 
-        <SoftwareSupport className="mt-8" />
+
       </section>
 
       {relatedSoftware && relatedSoftware.length > 0 && (
