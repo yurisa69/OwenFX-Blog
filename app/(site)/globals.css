@@ -335,25 +335,25 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
 .article-content blockquote {
   position: relative;
   border: 0;
-  padding: .15rem 0 .15rem 1rem;
+  border-radius: 0;
+  padding: .15rem 0 .15rem .85rem;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-secondary);
+  line-height: 1.85;
 }
 .article-content blockquote::before {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: .15rem;
+  bottom: .15rem;
   left: 0;
-  width: 14px;
-  background-color: var(--accent);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath d='M4 1.5 L13 1.5 L10 16.5 L1 16.5 Z' fill='none' stroke='white' stroke-width='1.5' stroke-dasharray='2 1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18'%3E%3Cpath d='M4 1.5 L13 1.5 L10 16.5 L1 16.5 Z' fill='none' stroke='white' stroke-width='1.5' stroke-dasharray='2 1.5' stroke-linejoin='round'/%3E%3C/svg%3E");
-  -webkit-mask-size: 14px calc(100% / 6);
-  mask-size: 14px calc(100% / 6);
-  -webkit-mask-repeat: repeat-y;
-  mask-repeat: repeat-y;
-  -webkit-mask-position: center top;
-  mask-position: center top;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5f6d, #ffc371, #f9f871, #63e6be, #4dabf7, #9775fa, #ff5f6d);
+  background-size: 100% 300%;
+  animation: article-rainbow-line 6s linear infinite;
+  box-shadow: 0 0 7px rgba(151, 117, 250, .28);
 }
 .article-content table{width:100%;border-collapse:collapse;min-width:520px}
 .article-content th,.article-content td{border:1px solid var(--border-color);padding:9px 12px;text-align:left}
@@ -468,7 +468,7 @@ html[data-theme="light"] .profile-identity-card,html[data-theme="light"] .profil
   left: 0;
   width: 2px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ff5f6d, #ffc371, #f9f871, #69db7c, #3bc9db, #4dabf7, #9775fa, #ff5f6d);
+  background: linear-gradient(180deg, #ff5f6d, #ffc371, #f9f871, #63e6be, #4dabf7, #9775fa, #ff5f6d);
   background-size: 100% 300%;
   animation: article-rainbow-line 6s linear infinite;
   box-shadow: 0 0 7px rgba(151, 117, 250, .28);
