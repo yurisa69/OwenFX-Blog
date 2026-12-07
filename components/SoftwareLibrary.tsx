@@ -135,10 +135,10 @@ export default function SoftwareLibrary({
           {selectedTag ? '没有找到带有该标签的软件。' : '该分类暂时没有上架软件。'}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
           {filteredItems.map((item) => (
-            <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex aspect-square flex-col items-center justify-center p-4 text-center transition hover:-translate-y-1">
-              <div className="software-icon-frame mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl">
+            <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex aspect-square flex-col items-center justify-center p-4 text-center transition hover:-translate-y-1 sm:p-3">
+              <div className="software-icon-frame mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl sm:h-20 sm:w-20">
                 {item.image_url ? (
                   <img src={item.image_url} alt={item.title + ' 图标'} width={64} height={64} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                 ) : (
