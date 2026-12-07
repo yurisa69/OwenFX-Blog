@@ -900,3 +900,54 @@ html[data-theme="light"] .code-copy-button {
 .profile-bookmarks-more{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border-color);border-radius:12px;padding:10px;color:var(--text-secondary);font-size:11px;transition:border-color .18s,color .18s}
 .profile-bookmarks-more:hover{border-color:rgba(129,140,248,.45);color:var(--accent)}
 @media(max-width:767px){.profile-notification-item{gap:7px;padding:10px}.profile-notification-action{padding:6px 7px;font-size:9px}}
+
+
+/* OwenFX main-site tactile feedback: quick press, soft radial ripple and glow. */
+@keyframes owenfx-press-ripple {
+  0% { background-size: 0 0; }
+  100% { background-size: 260% 260%; }
+}
+
+body :is(button, a, [role="button"], [role="tab"]):not(.nav-icon-btn):not(.nav-star-btn):not(.nav-link-pill):not(.back-to-top-btn):not(.support-modal-close):not(.owenfx-card):not(.glass-nav *):not(.support-modal-overlay *) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition-property: transform, filter, box-shadow, background-color, border-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(.2,.75,.25,1);
+}
+
+body :is(button, a, [role="button"], [role="tab"]):not(.nav-icon-btn):not(.nav-star-btn):not(.nav-link-pill):not(.back-to-top-btn):not(.support-modal-close):not(.owenfx-card):not(.glass-nav *):not(.support-modal-overlay *):active {
+  transform: scale(.975);
+  filter: brightness(1.06);
+  box-shadow: 0 0 0 3px rgba(129,140,248,.10), inset 0 0 18px rgba(129,140,248,.10);
+  background-image: radial-gradient(circle, rgba(129,140,248,.20) 0%, rgba(129,140,248,.08) 38%, transparent 72%);
+  background-repeat: no-repeat;
+  background-position: center;
+  animation: owenfx-press-ripple 260ms ease-out both;
+}
+
+.owenfx-card {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 180ms cubic-bezier(.2,.75,.25,1), border-color .2s, box-shadow .2s;
+}
+.owenfx-card:active {
+  transform: scale(.985);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(129,140,248,.10), 0 8px 24px rgba(99,102,241,.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body :is(button, a, [role="button"], [role="tab"]),
+  .owenfx-card {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  body :is(button, a, [role="button"], [role="tab"]):active,
+  .owenfx-card:active {
+    transform: none;
+    animation: none;
+    box-shadow: none;
+  }
+}
