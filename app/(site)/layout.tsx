@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { Caramel, Geist, Geist_Mono, Splash } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -41,9 +40,9 @@ const themeInitScript = `(() => {
   }
 })();`;
 
-const criticalLayoutStyle = `html{overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;background:#0b0f1a}html[data-theme="light"]{background:#f8fafc}body{min-height:100%;margin:0;background:var(--bg-primary,#0b0f1a);color:var(--text-primary,#f1f5f9)}`;
+const criticalLayoutStyle = `html{overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable}body{margin:0;background:var(--bg-primary,#0b0f1a);color:var(--text-primary,#f1f5f9)}`;
 
-async function SiteNavbar() {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let initialUser: { id: string; name: string; email?: string | null; avatar_url: string | null } | null = null;
   try {
     const supabase = await createClient();
@@ -53,27 +52,35 @@ async function SiteNavbar() {
       const metadataAvatar = typeof metadata.avatar_url === 'string' ? metadata.avatar_url : typeof metadata.picture === 'string' ? metadata.picture : null;
       const metadataName = typeof metadata.display_name === 'string' ? metadata.display_name : typeof metadata.name === 'string' ? metadata.name : null;
 
+      // Read only the fields needed by the global account identity so the
+      // database avatar is already available in the first server-rendered HTML.
+      let profile: { display_name?: string | null; avatar_url?: string | null } | null = null;
+      try {
+        const { data } = await supabase
+          .from('profiles')
+          .select('display_name,avatar_url')
+          .eq('id', user.id)
+          .maybeSingle();
+        profile = data;
+      } catch {
+        // Keep the authenticated Session metadata as a safe fallback.
+      }
+
       initialUser = {
         id: user.id,
-        name: metadataName || user.email?.split('@')[0] || '用户',
+        name: profile?.display_name || metadataName || user.email?.split('@')[0] || '用户',
         email: user.email,
-        avatar_url: metadataAvatar,
+        avatar_url: profile?.avatar_url || metadataAvatar,
       };
     }
   } catch {}
 
-  return <Navbar initialUser={initialUser} />;
-}
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" className={`${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable} h-full antialiased`} style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable' }} data-theme="dark" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /><style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} /></head>
       <body style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
         <ThemeProvider>
-          <Suspense fallback={<Navbar initialUser={null} />}>
-            <SiteNavbar />
-          </Suspense>
+          <Navbar initialUser={initialUser} />
           <PageViewTracker />
           <main style={{ paddingTop: '56px', overflowX: 'hidden' }}>
             <div className="max-w-6xl mx-auto min-h-[calc(100vh-3.5rem)] pb-[5.5rem] md:pb-0" style={{ paddingLeft: '24px', paddingRight: '24px' }}>
