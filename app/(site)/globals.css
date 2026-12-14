@@ -97,8 +97,6 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .nav-star-btn:active {
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  transform: scale(.94);
-  filter: brightness(1.12);
 }
 .nav-icon-btn:focus,
 .nav-star-btn:focus {
@@ -115,7 +113,6 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
     color: var(--text-secondary);
     box-shadow: none;
     transform: none;
-    filter: none;
   }
 }
 
@@ -408,16 +405,8 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
 .owenfx-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 9px 22px; font-size: 14px; font-weight: 500; border-radius: 10px;
-  position: relative; isolation: isolate; overflow: hidden;
-  cursor: pointer; border: none;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: transform 150ms cubic-bezier(.2,.75,.25,1), background-color .18s, border-color .18s, color .18s, box-shadow .18s;
+  cursor: pointer; border: none; transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
 }
-.owenfx-btn:active:not(:disabled) { transform: scale(.97); }
-.owenfx-btn-primary:active:not(:disabled) { filter: brightness(.96); box-shadow: var(--confirm-action-hover-shadow) !important; }
-.owenfx-btn-primary::after { content:""; position:absolute; left:50%; top:50%; width:12px; height:12px; border-radius:999px; background:rgba(165,180,252,.32); opacity:0; pointer-events:none; transform:translate(-50%,-50%) scale(1); }
-.owenfx-btn-primary:active:not(:disabled)::after { animation:owenfx-touch-ripple 420ms cubic-bezier(.16,.72,.28,1) both; }
 .owenfx-btn-primary {
   border: 1px solid transparent !important;
   background: var(--confirm-action-bg) padding-box, var(--confirm-action-ring) border-box !important;
@@ -450,7 +439,6 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
 .support-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 18px;border:1px solid var(--border-color);border-radius:999px;background:var(--accent-bg);color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .support-trigger:hover{border-color:rgba(129,140,248,.42);color:var(--text-primary);box-shadow:0 0 24px rgba(129,140,248,.16);transform:translateY(-1px)}
 .support-trigger:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(129,140,248,.18)}
-@keyframes owenfx-touch-ripple{0%{opacity:.65;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(14)}}
 @keyframes site-owner-flow{from{background-position:0% 50%}to{background-position:240% 50%}}
 
 
@@ -912,17 +900,3 @@ html[data-theme="light"] .code-copy-button {
 .profile-bookmarks-more{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border-color);border-radius:12px;padding:10px;color:var(--text-secondary);font-size:11px;transition:border-color .18s,color .18s}
 .profile-bookmarks-more:hover{border-color:rgba(129,140,248,.45);color:var(--accent)}
 @media(max-width:767px){.profile-notification-item{gap:7px;padding:10px}.profile-notification-action{padding:6px 7px;font-size:9px}}
-
-
-/* OwenFX layered touch feedback: base press, focused ripple, and local glow. */
-.owenfx-card:not(.article-detail-surface):active,.profile-round-action:active,.profile-secondary-action:active:not(:disabled),.profile-primary-action:active:not(:disabled),.profile-activity-tab:active,.tag-cloud button:active{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.owenfx-card:not(.article-detail-surface):active{transform:scale(.985) translateY(1px);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-bg),0 8px 24px rgba(99,102,241,.10)}
-.profile-round-action:active,.profile-primary-action:active:not(:disabled),.profile-secondary-action:active:not(:disabled),.profile-activity-tab:active{transform:scale(.96)}
-.tag-cloud button:active{transform:scale(.96)}
-.owenfx-card:not(.article-detail-surface):focus-visible,.profile-round-action:focus-visible,.profile-primary-action:focus-visible,.profile-secondary-action:focus-visible,.profile-activity-tab:focus-visible,.tag-cloud button:focus-visible,.support-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.article-detail-surface .owenfx-btn{position:static;isolation:auto;overflow:visible;transition:all .25s cubic-bezier(.4,0,.2,1)}
-.article-detail-surface .owenfx-btn:active:not(:disabled){transform:none;filter:none}
-.article-detail-surface .owenfx-btn-primary:active:not(:disabled)::after{animation:none}
-.article-comments-compose .owenfx-btn:active:not(:disabled){transform:none;filter:none}
-.article-comments-compose .owenfx-btn-primary:active:not(:disabled)::after{animation:none}
-@media(prefers-reduced-motion:reduce){.owenfx-card:not(.article-detail-surface):active,.profile-round-action:active,.profile-primary-action:active:not(:disabled),.profile-secondary-action:active:not(:disabled),.profile-activity-tab:active,.tag-cloud button:active,.owenfx-btn:active:not(:disabled),.nav-icon-btn:active,.nav-star-btn:active{transform:none;animation:none}.owenfx-btn-primary:active:not(:disabled)::after,.back-to-top-btn:active::before,.back-to-top-btn:active::after{animation:none}}
