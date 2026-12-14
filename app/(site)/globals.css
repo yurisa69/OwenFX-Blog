@@ -450,7 +450,6 @@ html[data-theme="light"] .profile-drawer-panel{background:linear-gradient(160deg
 .support-trigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 18px;border:1px solid var(--border-color);border-radius:999px;background:var(--accent-bg);color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
 .support-trigger:hover{border-color:rgba(129,140,248,.42);color:var(--text-primary);box-shadow:0 0 24px rgba(129,140,248,.16);transform:translateY(-1px)}
 .support-trigger:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(129,140,248,.18)}
-.support-trigger:active{transform:scale(.97);filter:brightness(.98);box-shadow:0 0 18px rgba(129,140,248,.22)}
 @keyframes owenfx-touch-ripple{0%{opacity:.65;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(14)}}
 @keyframes site-owner-flow{from{background-position:0% 50%}to{background-position:240% 50%}}
 
@@ -916,11 +915,14 @@ html[data-theme="light"] .code-copy-button {
 
 
 /* OwenFX layered touch feedback: base press, focused ripple, and local glow. */
-.owenfx-card:active,.profile-round-action:active,.profile-secondary-action:active:not(:disabled),.profile-primary-action:active:not(:disabled),.profile-activity-tab:active,.article-interactions-grid button:active:not(:disabled),.tag-cloud button:active,.support-trigger:active{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.owenfx-card:active{transform:scale(.985) translateY(1px);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-bg),0 8px 24px rgba(99,102,241,.10)}
+.owenfx-card:not(.article-detail-surface):active,.profile-round-action:active,.profile-secondary-action:active:not(:disabled),.profile-primary-action:active:not(:disabled),.profile-activity-tab:active,.tag-cloud button:active{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.owenfx-card:not(.article-detail-surface):active{transform:scale(.985) translateY(1px);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-bg),0 8px 24px rgba(99,102,241,.10)}
 .profile-round-action:active,.profile-primary-action:active:not(:disabled),.profile-secondary-action:active:not(:disabled),.profile-activity-tab:active{transform:scale(.96)}
-.article-interactions-grid button:active:not(:disabled){transform:scale(.94);animation:owenfx-bounce-back 180ms cubic-bezier(.2,.8,.3,1)}
 .tag-cloud button:active{transform:scale(.96)}
-.owenfx-card:focus-visible,.profile-round-action:focus-visible,.profile-primary-action:focus-visible,.profile-secondary-action:focus-visible,.profile-activity-tab:focus-visible,.article-interactions-grid button:focus-visible,.tag-cloud button:focus-visible,.support-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@keyframes owenfx-bounce-back{0%{transform:scale(.94)}70%{transform:scale(.985)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.owenfx-card:active,.profile-round-action:active,.profile-primary-action:active:not(:disabled),.profile-secondary-action:active:not(:disabled),.profile-activity-tab:active,.article-interactions-grid button:active:not(:disabled),.tag-cloud button:active,.support-trigger:active,.owenfx-btn:active:not(:disabled),.nav-icon-btn:active,.nav-star-btn:active{transform:none;animation:none}.owenfx-btn-primary:active:not(:disabled)::after,.back-to-top-btn:active::before,.back-to-top-btn:active::after{animation:none}}
+.owenfx-card:not(.article-detail-surface):focus-visible,.profile-round-action:focus-visible,.profile-primary-action:focus-visible,.profile-secondary-action:focus-visible,.profile-activity-tab:focus-visible,.tag-cloud button:focus-visible,.support-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.article-detail-surface .owenfx-btn{position:static;isolation:auto;overflow:visible;transition:all .25s cubic-bezier(.4,0,.2,1)}
+.article-detail-surface .owenfx-btn:active:not(:disabled){transform:none;filter:none}
+.article-detail-surface .owenfx-btn-primary:active:not(:disabled)::after{animation:none}
+.article-comments-compose .owenfx-btn:active:not(:disabled){transform:none;filter:none}
+.article-comments-compose .owenfx-btn-primary:active:not(:disabled)::after{animation:none}
+@media(prefers-reduced-motion:reduce){.owenfx-card:not(.article-detail-surface):active,.profile-round-action:active,.profile-primary-action:active:not(:disabled),.profile-secondary-action:active:not(:disabled),.profile-activity-tab:active,.tag-cloud button:active,.owenfx-btn:active:not(:disabled),.nav-icon-btn:active,.nav-star-btn:active{transform:none;animation:none}.owenfx-btn-primary:active:not(:disabled)::after,.back-to-top-btn:active::before,.back-to-top-btn:active::after{animation:none}}
