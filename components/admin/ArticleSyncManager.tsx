@@ -136,7 +136,7 @@ export default function ArticleSyncManager() {
           </div>
           <button type="button" onClick={() => void loadJobs()} disabled={loading}
             className="admin-nav-link disabled:cursor-not-allowed disabled:opacity-50">
-            {loading ? <><LoadingSpinner size={14} className="mr-1.5" />刷新中…</> : '刷新列表'}
+            {loading ? '刷新中…' : '刷新列表'}
           </button>
         </div>
 
