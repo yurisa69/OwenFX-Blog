@@ -63,33 +63,6 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
   transition: border-color .2s;
 }
 .owenfx-card:hover { border-color: var(--accent); }
-/* Press feedback: sink + border glow for tappable cards and buttons. */
-a.owenfx-card, button.owenfx-card, .owenfx-btn {
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: transform .18s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .25s;
-}
-a.owenfx-card:active, button.owenfx-card:active, .owenfx-btn:active:not(:disabled) {
-  transform: scale(.96) translateY(1px);
-  box-shadow: inset 0 1px 3px rgba(2,6,23,.14), 0 3px 10px rgba(2,6,23,.12);
-}
-/* Gemini AI Mode style sweep: a coloured light travels around the border on press. */
-@property --owenfx-sweep-angle { syntax: '<angle>'; initial-value: -90deg; inherits: false; }
-@keyframes owenfx-border-sweep {
-  0% { --owenfx-sweep-angle: -90deg; opacity: 0; }
-  15% { opacity: 1; }
-  100% { --owenfx-sweep-angle: 270deg; opacity: 0; }
-}
-a.owenfx-card, button.owenfx-card, .owenfx-btn { position: relative; }
-a.owenfx-card:active::after, button.owenfx-card:active::after, .owenfx-btn:active:not(:disabled)::after {
-  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
-  background: conic-gradient(from var(--owenfx-sweep-angle), transparent 0 42%, #ff5f6d 56%, #ffc371 66%, #f9f871 74%, #63e6be 82%, #4dabf7 90%, #9775fa 97%, transparent 100%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  filter: drop-shadow(0 0 8px rgba(255,95,109,.65)) drop-shadow(0 0 14px rgba(77,171,247,.45));
-  animation: owenfx-border-sweep .8s ease-out forwards; pointer-events: none;
-}
-
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

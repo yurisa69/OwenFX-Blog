@@ -15,7 +15,7 @@
 .admin-sidebar-nav{display:flex;flex:1;flex-direction:column;gap:10px;overflow:visible;padding:4px 0}
 .admin-sidebar-link{display:flex;min-width:0;min-height:40px;align-items:center;gap:10px;border:1px solid transparent;border-radius:10px;padding:8px 10px;color:var(--text-secondary);font-size:14px;transition:background .18s,border-color .18s,color .18s}
 .admin-sidebar-link:hover{border-color:var(--border-color);background:var(--accent-bg);color:var(--text-primary)}
-.admin-sidebar-link-active{border-color:var(--border-color);background:var(--accent-bg);color:var(--text-primary)}
+.admin-sidebar-link-active{border-color:transparent;background:var(--accent-bg);color:var(--text-primary)}
 .admin-sidebar-icon{display:inline-flex;width:20px;flex:0 0 20px;align-items:center;justify-content:center;font-size:15px;color:var(--text-tertiary)}
 .admin-sidebar-group{min-width:0}
 .admin-sidebar-group-toggle{display:flex;width:100%;min-height:38px;align-items:center;gap:9px;border:1px solid transparent;border-radius:10px;padding:7px 10px;color:var(--text-tertiary);font-size:12px;font-weight:600;letter-spacing:.08em;text-align:left;transition:background .18s,border-color .18s,color .18s}
@@ -146,8 +146,10 @@
 }
 @property --owenfx-sweep-angle{syntax:'<angle>';initial-value:-90deg;inherits:false}
 @keyframes owenfx-border-sweep{0%{--owenfx-sweep-angle:-90deg;opacity:0}15%{opacity:1}100%{--owenfx-sweep-angle:270deg;opacity:0}}
+@keyframes owenfx-border-sweep-loop{from{--owenfx-sweep-angle:-90deg}to{--owenfx-sweep-angle:270deg}}
 .admin-theme-root .admin-interactive-card,.admin-theme-root .admin-interactive-control,.admin-theme-root .admin-sidebar-link{position:relative}
 .admin-theme-root .admin-interactive-card:active::after,.admin-theme-root .admin-interactive-control:active::after,.admin-theme-root .admin-sidebar-link-sweep::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--owenfx-sweep-angle),transparent 0 42%,#ff5f6d 56%,#ffc371 66%,#f9f871 74%,#63e6be 82%,#4dabf7 90%,#9775fa 97%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 8px rgba(255,95,109,.65)) drop-shadow(0 0 14px rgba(77,171,247,.45));animation:owenfx-border-sweep .8s ease-out forwards;pointer-events:none}
+.admin-theme-root .admin-sidebar-link-active::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--owenfx-sweep-angle),transparent 0 42%,#ff5f6d 56%,#ffc371 66%,#f9f871 74%,#63e6be 82%,#4dabf7 90%,#9775fa 97%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 8px rgba(255,95,109,.65)) drop-shadow(0 0 14px rgba(77,171,247,.45));animation:owenfx-border-sweep-loop 2.4s linear infinite;pointer-events:none}
 .admin-theme-root .admin-interactive-card:focus-visible,
 .admin-theme-root .admin-interactive-control:focus-visible,
 .admin-theme-root button:not(:disabled):focus-visible,
