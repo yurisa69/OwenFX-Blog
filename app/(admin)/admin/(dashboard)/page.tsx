@@ -58,7 +58,7 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map(stat => {
           const content = (
             <>
