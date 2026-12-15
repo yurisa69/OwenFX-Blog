@@ -21,9 +21,9 @@ const navGroups: Array<{
   items: NavItem[];
 }> = [
   {
-    title: 'Studio',
-    description: '内容创作',
-    short: 'S',
+    title: '内容创作',
+    description: '',
+    short: '✎',
     items: [
       { label: '文章管理', href: '/admin/articles', icon: '▤' },
       { label: '同步任务', href: '/admin/article-sync', icon: '↻' },
