@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 type Method = { enabled?: boolean; qr_url?: string; address?: string; network?: string };
 type Config = { enabled: boolean; methods: Record<string, Method> };
@@ -35,16 +36,14 @@ export default function SoftwareSupport({ className = '', placement = 'software'
     return () => { cancelled = true; };
   }, [placement]);
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);

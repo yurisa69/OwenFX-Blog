@@ -10,6 +10,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { getSupabaseBrowser } from '@/lib/supabase';
 import { getDisplayNameLength, limitDisplayName, MAX_DISPLAY_NAME_LENGTH } from '@/lib/display-name';
 import { formatChineseDateLocal } from '@/lib/date';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 type NavUser = { id?: string; name: string; email?: string | null; avatar_url: string | null };
 type Profile = { display_name: string; bio: string; avatar_url: string | null };
@@ -100,13 +101,12 @@ function SiteNavbarContent({ initialUser = null }: { initialUser?: NavUser | nul
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, [searchOpen]);
+  useScrollLock(drawerOpen);
   useEffect(() => {
     if (!drawerOpen) return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
     document.addEventListener('keydown', close);
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', close); document.body.style.overflow = oldOverflow; };
+    return () => { document.removeEventListener('keydown', close); };
   }, [drawerOpen]);
   // Warm the account profile as soon as the authenticated Navbar mounts.
   // The server-provided Session remains the immediate fallback; profile data

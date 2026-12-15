@@ -3,6 +3,7 @@
 import { Children, isValidElement, useState, type FormEvent, type ReactNode } from 'react';
 import TrackLink from '@/components/TrackLink';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 const reasons = [
   { value: 'expired', label: '分享链接已失效' },
@@ -23,6 +24,7 @@ export default function SoftwareLinkFeedbackButton({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  useScrollLock(open);
   const [reason, setReason] = useState('expired');
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);

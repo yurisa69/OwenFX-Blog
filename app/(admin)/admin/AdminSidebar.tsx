@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { createAdminClient } from '@/lib/supabase/admin-client';
 import AdminThemeToggle from './AdminThemeToggle';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 type NavItem = {
   label: string;
@@ -125,16 +126,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
     setPendingHref(null);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileOpen]);
+  useScrollLock(mobileOpen);
 
   async function signOutAdmin() {
     setLogoutBusy(true);
