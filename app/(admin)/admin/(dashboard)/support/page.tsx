@@ -34,7 +34,7 @@ export default async function SupportPage() {
               <h2 className="font-semibold">{item.title}</h2>
             </div>
             <p className="text-sm opacity-70">{item.description}</p>
-            <p className="text-xs" style={{ color: 'var(--accent)' }}>进入设置</p>
+            <p className="text-xs" style={{ color: 'var(--admin-accent)' }}>进入设置</p>
           </Link>
         ))}
       </div>

@@ -254,7 +254,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       </label>
       <label className="block text-sm">URL Slug
         <input value={slug} onChange={event => setSlug(event.target.value)} className="admin-input mt-2" placeholder="my-first-post" />
-        <span className="mt-1 block text-xs" style={{ color: 'var(--text-tertiary)' }}>仅使用小写英文字母、数字和连字符</span>
+        <span className="mt-1 block text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>仅使用小写英文字母、数字和连字符</span>
       </label>
     </div>
 
@@ -278,8 +278,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       {previewLoading ? <p>正在生成预览…</p> : previewError ? <p role="alert">{previewError}</p> : <div dangerouslySetInnerHTML={{ __html: previewHtml }} />}
     </article> :
       mode === 'markdown' ? <textarea value={content} onChange={event => setContent(event.target.value)} rows={22} className="admin-input font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} /> :
-        <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
-          <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
+        <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--admin-border-color)' }}>
+          <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--admin-border-color)', background: 'var(--admin-bg-secondary)' }}>
             <button className="admin-tool" type="button" onClick={() => runFormat('bold')}><b>B</b></button>
             <button className="admin-tool" type="button" onClick={() => runFormat('italic')}><i>I</i></button>
             <button className="admin-tool" type="button" onClick={() => runFormat('formatBlock', 'h2')}>H2</button>
@@ -352,12 +352,12 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     }
 
     {content.trim() && (
-      <section className="mt-3 rounded-lg border p-3" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }} role="status" aria-live="polite">
+      <section className="mt-3 rounded-lg border p-3" style={{ borderColor: 'var(--admin-border-color)', background: 'var(--admin-bg-secondary)' }} role="status" aria-live="polite">
         <p className="text-sm font-semibold">
           {numberingIssues.length > 0 ? '文章编号检查：发现 ' + numberingIssues.length + ' 项需要调整' : '文章编号检查：未发现问题'}
         </p>
         {numberingIssues.length > 0 && (
-          <ul className="mt-2 space-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <ul className="mt-2 space-y-1 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>
             {numberingIssues.map((issue, index) => (
               <li key={issue.line + '-' + index}>
                 第 {issue.line} 行：{issue.message}
@@ -369,8 +369,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       </section>
     )}
 
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
-      <p className="text-sm" aria-live="polite" style={{ color: message.includes('失败') || message.includes('不能为空') ? 'var(--danger)' : 'var(--text-secondary)' }}>{message || `${content.length.toLocaleString()} 字符 · 当前状态：${status === 'published' ? '已发布' : '草稿'}`}</p>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--admin-border-color)' }}>
+      <p className="text-sm" aria-live="polite" style={{ color: message.includes('失败') || message.includes('不能为空') ? 'var(--danger)' : 'var(--admin-text-secondary)' }}>{message || `${content.length.toLocaleString()} 字符 · 当前状态：${status === 'published' ? '已发布' : '草稿'}`}</p>
       <div className="flex gap-2">
         <button type="button" disabled={busy || uploadBusy} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? '保存中…' : '保存草稿'}</button>
         <button type="button" disabled={busy || uploadBusy} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? '处理中…' : numberingIssues.length > 0 ? '修正更新' : status === 'published' ? '更新发布' : '发布文章'}</button>
@@ -378,26 +378,26 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     </div>
 
     <style jsx>{`
-      .admin-input{display:block;width:100%;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary);color:var(--text-primary);padding:11px 13px;outline:none}
-      .admin-input:focus{border-color:var(--accent)}
-      .admin-tab,.admin-tool{border:1px solid var(--border-color);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--text-secondary)}
-      .admin-tab.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
-      .admin-tool:hover{background:var(--bg-tertiary);color:var(--text-primary)}
-      .admin-rich{color:var(--text-primary);line-height:1.8}
-      .admin-rich:empty:before{content:attr(data-placeholder);color:var(--text-tertiary)}
+      .admin-input{display:block;width:100%;border:1px solid var(--admin-border-color);border-radius:10px;background:var(--admin-bg-secondary);color:var(--admin-text-primary);padding:11px 13px;outline:none}
+      .admin-input:focus{border-color:var(--admin-accent)}
+      .admin-tab,.admin-tool{border:1px solid var(--admin-border-color);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--admin-text-secondary)}
+      .admin-tab.active{background:var(--admin-accent-bg);border-color:var(--admin-accent);color:var(--admin-accent)}
+      .admin-tool:hover{background:var(--admin-bg-tertiary);color:var(--admin-text-primary)}
+      .admin-rich{color:var(--admin-text-primary);line-height:1.8}
+      .admin-rich:empty:before{content:attr(data-placeholder);color:var(--admin-text-tertiary)}
       .admin-rich :global(img){max-width:100%;height:auto;border-radius:10px}
       .admin-rich :global(table){width:100%;border-collapse:collapse}
-      .admin-rich :global(th),.admin-rich :global(td){border:1px solid var(--border-color);padding:8px;text-align:left}
-      .admin-preview{padding:24px;border:1px solid var(--border-color);border-radius:12px;line-height:1.8;overflow-wrap:anywhere}
+      .admin-rich :global(th),.admin-rich :global(td){border:1px solid var(--admin-border-color);padding:8px;text-align:left}
+      .admin-preview{padding:24px;border:1px solid var(--admin-border-color);border-radius:12px;line-height:1.8;overflow-wrap:anywhere}
       .admin-preview :global(h1){font-size:2rem;font-weight:800;margin:1.2em 0 .5em}
       .admin-preview :global(h2){font-size:1.5rem;font-weight:750;margin:1.1em 0 .5em}
       .admin-preview :global(h3){font-size:1.2rem;font-weight:700;margin:1em 0 .5em}
-      .admin-preview :global(pre){padding:14px;border-radius:10px;background:var(--bg-secondary);overflow:auto}
+      .admin-preview :global(pre){padding:14px;border-radius:10px;background:var(--admin-bg-secondary);overflow:auto}
       .admin-preview :global(code){font-family:var(--font-geist-mono)}
-      .admin-preview :global(blockquote){border-left:3px solid var(--accent);padding-left:14px;color:var(--text-secondary)}
+      .admin-preview :global(blockquote){border-left:3px solid var(--admin-accent);padding-left:14px;color:var(--admin-text-secondary)}
       .admin-preview :global(img){max-width:100%;height:auto;border-radius:10px}
       .admin-preview :global(table){width:100%;border-collapse:collapse}
-      .admin-preview :global(th),.admin-preview :global(td){border:1px solid var(--border-color);padding:8px;text-align:left}
+      .admin-preview :global(th),.admin-preview :global(td){border:1px solid var(--admin-border-color);padding:8px;text-align:left}
     `}</style>
   </div>;
 }

@@ -22,7 +22,7 @@ export default async function SecurityPage() {
       <section className="admin-panel space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">数据源状态</h2>
-          <span className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)' }}>
+          <span className="rounded-full border px-3 py-1 text-xs" style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-tertiary)' }}>
             尚未接入
           </span>
         </div>
@@ -31,11 +31,11 @@ export default async function SecurityPage() {
           此页面目前仅为后台入口与功能框架，不代表网站正在接受实时安全监控。
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
+          <div className="rounded-xl border p-3" style={{ borderColor: 'var(--admin-border-color)' }}>
             <p className="text-xs opacity-60">安全数据来源</p>
             <p className="mt-1 text-sm font-medium">Cloudflare Security Events（待配置）</p>
           </div>
-          <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
+          <div className="rounded-xl border p-3" style={{ borderColor: 'var(--admin-border-color)' }}>
             <p className="text-xs opacity-60">正式域名</p>
             <p className="mt-1 text-sm font-medium">待购买并接入</p>
           </div>
@@ -47,7 +47,7 @@ export default async function SecurityPage() {
           <h2 className="font-semibold">计划监控内容</h2>
           <p className="mt-1 text-xs opacity-60">接入正式域名及安全数据源后显示真实记录；当前不生成模拟统计。</p>
         </div>
-        <div className="divide-y" style={{ borderColor: 'var(--border-color)' }}>
+        <div className="divide-y" style={{ borderColor: 'var(--admin-border-color)' }}>
           {plannedSignals.map(([title, description]) => (
             <div key={title} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1">
               <span className="text-sm font-medium">{title}</span>

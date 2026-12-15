@@ -86,7 +86,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
   return <div className="space-y-5">
     <div>
       <h2 className="text-lg font-semibold">软件库管理</h2>
-      <p className="mt-1 text-sm" style={{ color: 'var(--text-tertiary)' }}>管理软件资料、官方图标、官方下载与网盘链接。</p>
+      <p className="mt-1 text-sm" style={{ color: 'var(--admin-text-tertiary)' }}>管理软件资料、官方图标、官方下载与网盘链接。</p>
     </div>
     <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
       {stats.map(stat => {
@@ -94,10 +94,10 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
         return <button key={stat.key} type="button" aria-pressed={isActive}
           onClick={() => setActiveFilter(stat.key)}
           className="admin-panel admin-interactive-card block w-full text-left"
-          style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
+          style={isActive ? { borderColor: 'var(--admin-accent)', background: 'var(--admin-accent-bg)' } : undefined}>
+          <p className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{stat.label}</p>
           <p className="mt-3 text-3xl font-bold tabular-nums">{stat.value}</p>
-          <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
+          <p className="mt-2 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>{stat.hint}</p>
         </button>;
       })}
     </section>
@@ -130,12 +130,12 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
     <section className="admin-panel">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">{filterLabels[activeFilter]}</h2>
-        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>最多显示 300 个，按最近更新时间排序</p>
+        <p className="text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>最多显示 300 个，按最近更新时间排序</p>
       </div>
-      {visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
+      {visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--admin-border-color)' }}>
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-label={`第 ${index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{index + 1}</span>
-          {row.image_url ? <img src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--bg-tertiary)' }} />}
+          <span aria-label={`第 ${index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-secondary)' }}>{index + 1}</span>
+          {row.image_url ? <img src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--admin-bg-tertiary)' }} />}
           <div className="min-w-0">
             <p className="font-medium">{row.title}</p>
             <p className="mt-1 text-xs opacity-60">{row.slug} · {({ published: '已发布', draft: '草稿', archived: '已归档', trashed: '回收站' } as Record<string, string>)[row.status] || row.status}</p>

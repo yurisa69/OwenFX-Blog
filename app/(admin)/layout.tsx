@@ -14,24 +14,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Fallback for visitors who only have the theme in localStorage (no cookie
+// yet): correct <html data-admin-theme> before first paint to avoid a flash.
+// When the cookie exists the server already rendered the right theme.
 const adminThemeInitScript = `(() => {
   try {
-    const root = document.currentScript && document.currentScript.parentElement;
     const match = document.cookie.match(/(?:^|; )admin-theme=(dark|light)(?:;|$)/);
+    if (match) return;
     const stored = localStorage.getItem('admin-theme');
-    const theme = match ? match[1] : stored === 'light' || stored === 'dark' ? stored : 'dark';
-    const background = theme === 'light' ? '#f8fafc' : '#0b0f1a';
-    if (root) {
-      root.setAttribute('data-admin-theme', theme);
-      root.style.colorScheme = theme;
-    }
-    document.documentElement.style.colorScheme = theme;
-    document.documentElement.style.backgroundColor = background;
-    document.body.style.backgroundColor = background;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
-    if (!match && (stored === 'light' || stored === 'dark')) {
-      document.cookie = 'admin-theme=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
-    }
+    if (stored !== 'light' && stored !== 'dark') return;
+    document.documentElement.setAttribute('data-admin-theme', stored);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', stored === 'light' ? '#f8fafc' : '#0b0f1a');
+    document.cookie = 'admin-theme=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
   } catch {}
 })();`;
 
@@ -41,12 +35,14 @@ export default async function AdminRootLayout({ children }: { children: React.Re
   const initialBackground = initialTheme === 'light' ? '#f8fafc' : '#0b0f1a';
 
   return (
-    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', backgroundColor: initialBackground, colorScheme: initialTheme }} suppressHydrationWarning>
-      <head><meta name="theme-color" content={initialBackground} /></head>
-      <body style={{ margin: 0, backgroundColor: initialBackground, colorScheme: initialTheme }}>
+    <html lang="zh-CN" data-admin-theme={initialTheme} style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable' }} suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content={initialBackground} />
+        <script dangerouslySetInnerHTML={{ __html: adminThemeInitScript }} />
+      </head>
+      <body>
         <div id="admin-css-root" className={`admin-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`}>
-          <div id="admin-root" className="admin-theme-root min-h-screen antialiased" data-admin-theme={initialTheme} suppressHydrationWarning>
-            <script dangerouslySetInnerHTML={{ __html: adminThemeInitScript }} />
+          <div id="admin-root" className="admin-theme-root min-h-screen antialiased">
             {children}
           </div>
         </div>

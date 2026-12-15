@@ -62,9 +62,9 @@ export default async function AdminHome() {
         {stats.map(stat => {
           const content = (
             <>
-              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
+              <p className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{stat.label}</p>
               <p className="mt-3 text-3xl font-bold tabular-nums">{stat.error ? '—' : stat.value ?? 0}</p>
-              <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.error ? '暂时无法读取统计' : stat.hint}</p>
+              <p className="mt-2 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>{stat.error ? '暂时无法读取统计' : stat.hint}</p>
             </>
           );
           return stat.href ? (
@@ -78,13 +78,13 @@ export default async function AdminHome() {
       <section>
         <div className="mb-3">
           <h2 className="text-lg font-semibold">工作空间</h2>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-tertiary)' }}>从一个入口完成内容创作、软件资源维护和网站运营。</p>
+          <p className="mt-1 text-sm" style={{ color: 'var(--admin-text-tertiary)' }}>从一个入口完成内容创作、软件资源维护和网站运营。</p>
         </div>
         <div className="grid gap-3 xl:grid-cols-2">
           {workspaces.map(workspace => (
             <section className="admin-panel" key={workspace.title}>
               <h3 className="text-base font-semibold">{workspace.title}</h3>
-              <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>{workspace.description}</p>
+              <p className="mt-1 text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{workspace.description}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {workspace.links.map(item => (
                   <Link className="admin-quick-link admin-interactive-card" href={item.href} key={item.href}>
@@ -98,12 +98,6 @@ export default async function AdminHome() {
         </div>
       </section>
 
-      <style>{`
-        .admin-quick-link{display:flex;min-height:68px;flex-direction:column;justify-content:center;gap:5px;border:1px solid var(--border-color);border-radius:11px;padding:12px}
-        
-        .admin-quick-link strong{font-size:13px;font-weight:650;color:var(--text-primary)}
-        .admin-quick-link span{font-size:11px;color:var(--text-tertiary)}
-      `}</style>
     </div>
   );
 }

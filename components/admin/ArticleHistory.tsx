@@ -40,7 +40,7 @@ export default function ArticleHistory({ articleId, revisions }: { articleId: st
     <p className="text-sm opacity-70">历史版本保存在 GitHub Commit 中；Supabase 只保存版本索引，不复制文章正文。</p>
     {message && <p className="text-sm" aria-live="polite">{message}</p>}
     {!revisions.length ? <p className="text-sm opacity-60">暂无历史版本记录。</p> : revisions.map(revision => (
-      <div key={revision.id} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--border-color)' }}>
+      <div key={revision.id} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--admin-border-color)' }}>
         <div className="min-w-0">
           <p className="font-medium text-sm">{formatChineseDateTime(revision.created_at)}</p>
           <p className="text-xs opacity-65">{revision.github_sha ? revision.github_sha.slice(0, 12) : '缺少 GitHub Commit'} · {revision.github_path || '无文件路径'}</p>

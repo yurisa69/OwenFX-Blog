@@ -61,7 +61,7 @@ function SourceTable({ rows, emptyText }: { rows: RankedSource[]; emptyText: str
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-left text-sm">
-        <thead><tr className="border-b text-xs" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)' }}>
+        <thead><tr className="border-b text-xs" style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-tertiary)' }}>
           <th className="py-2 pr-3 font-medium">来源类型</th>
           <th className="py-2 pr-3 font-medium">来源</th>
           <th className="py-2 pr-3 text-right font-medium">浏览量</th>
@@ -69,7 +69,7 @@ function SourceTable({ rows, emptyText }: { rows: RankedSource[]; emptyText: str
         </tr></thead>
         <tbody>
           {rows.map((source, index) => (
-            <tr key={index} className="border-b last:border-0" style={{ borderColor: 'var(--border-color)' }}>
+            <tr key={index} className="border-b last:border-0" style={{ borderColor: 'var(--admin-border-color)' }}>
               <td className="py-2.5 pr-3">{sourceLabels[source.source_type] || '其他来源'}</td>
               <td className="py-2.5 pr-3 break-all">{source.source_name || source.referrer_host || '—'}</td>
               <td className="py-2.5 pr-3 text-right tabular-nums">{numberText(source.views)}</td>
@@ -130,7 +130,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">网站流量统计</h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-secondary)' }}>访客访问量、热门内容与访问来源</p>
+          <p className="mt-1 text-sm" style={{ color: 'var(--admin-text-secondary)' }}>访客访问量、热门内容与访问来源</p>
         </div>
         <div className="flex flex-wrap gap-2" aria-label="统计时间范围">
           {[7, 30, 90, 365].map(period => (
@@ -138,9 +138,9 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               aria-current={days === period ? 'page' : undefined}
               className="admin-interactive-control rounded-lg border px-3 py-1.5 text-sm transition-colors"
               style={{
-                borderColor: days === period ? 'var(--accent)' : 'var(--border-color)',
-                background: days === period ? 'var(--accent-bg)' : 'var(--bg-glass)',
-                color: 'var(--text-primary)',
+                borderColor: days === period ? 'var(--admin-accent)' : 'var(--admin-border-color)',
+                background: days === period ? 'var(--admin-accent-bg)' : 'var(--admin-bg-glass)',
+                color: 'var(--admin-text-primary)',
               }}>
               {period === 365 ? '近一年' : '近' + period + '天'}
             </Link>
@@ -157,13 +157,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
           <section className="grid min-w-0 w-full grid-cols-2 gap-3 xl:grid-cols-4">
             {stats.map(stat => (
               <Link key={stat.label} href={stat.target}
-                className="admin-panel admin-interactive-card block w-full text-left transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-bg)]"
+                className="admin-panel admin-interactive-card block w-full text-left transition-colors hover:border-[var(--admin-accent)] hover:bg-[var(--admin-accent-bg)]"
                 aria-label={stat.label + '，' + stat.hint}>
-                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
+                <p className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{stat.label}</p>
                 <p className="mt-3 text-3xl font-bold tabular-nums">
                   {'decimal' in stat && stat.decimal ? decimalText(stat.value) : numberText(stat.value)}
                 </p>
-                <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
+                <p className="mt-2 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>{stat.hint}</p>
               </Link>
             ))}
           </section>
@@ -172,12 +172,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-semibold">访问趋势</h2>
-                <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>按 UTC 日期汇总页面浏览量与独立访客</p>
+                <p className="mt-1 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>按 UTC 日期汇总页面浏览量与独立访客</p>
               </div>
-              <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm" style={{ background: 'var(--accent)' }} />PV 浏览量</span>
-                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm" style={{ background: 'var(--text-tertiary)' }} />UV 独立访客</span>
-                <span style={{ color: 'var(--text-tertiary)' }}>共 {trend.length} 天</span>
+              <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>
+                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm" style={{ background: 'var(--admin-accent)' }} />PV 浏览量</span>
+                <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-sm" style={{ background: 'var(--admin-text-tertiary)' }} />UV 独立访客</span>
+                <span style={{ color: 'var(--admin-text-tertiary)' }}>共 {trend.length} 天</span>
               </div>
             </div>
             {trend.length === 0 ? <p className="text-sm opacity-60">暂无访问数据。</p> : (
@@ -190,18 +190,18 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
                       title={item.date + ' · ' + item.views + ' 次浏览 · ' + item.visitors + ' 位访客 · ' + item.sessions + ' 个会话'}>
                       <div className="w-1/2 rounded-t-sm" style={{
                         height: viewsHeight + '%', minHeight: viewsHeight ? 2 : 0,
-                        background: 'var(--accent)', opacity: item.views ? 0.9 : 0,
+                        background: 'var(--admin-accent)', opacity: item.views ? 0.9 : 0,
                       }} />
                       <div className="w-1/2 rounded-t-sm" style={{
                         height: visitorsHeight + '%', minHeight: visitorsHeight ? 2 : 0,
-                        background: 'var(--text-tertiary)', opacity: item.visitors ? 0.85 : 0,
+                        background: 'var(--admin-text-tertiary)', opacity: item.visitors ? 0.85 : 0,
                       }} />
                     </div>
                   );
                 })}
               </div>
             )}
-            <div className="mt-2 flex justify-between text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+            <div className="mt-2 flex justify-between text-[11px]" style={{ color: 'var(--admin-text-tertiary)' }}>
               <span>{trend[0]?.date || ''}</span><span>{trend[trend.length - 1]?.date || ''}</span>
             </div>
           </section>
@@ -215,7 +215,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
                 <div className="space-y-1">
                   {articles.map((article, index) => (
                     <Link key={article.id} href={'/articles/' + article.id} target="_blank"
-                      className="admin-interactive-control flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--accent-bg)]">
+                      className="admin-interactive-control flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--admin-accent-bg)]">
                       <span className="w-5 shrink-0 text-xs tabular-nums opacity-50">{index + 1}</span>
                       <span className="min-w-0 flex-1 truncate">{article.title}</span>
                       <span className="shrink-0 text-xs tabular-nums opacity-65">{numberText(article.views)} 次 · {numberText(article.visitors)} 人</span>
@@ -233,7 +233,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
                 <div className="space-y-1">
                   {software.map((item, index) => (
                     <Link key={item.id} href={'/software/' + encodeURIComponent(item.slug)} target="_blank"
-                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--accent-bg)]">
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--admin-accent-bg)]">
                       <span className="w-5 shrink-0 text-xs tabular-nums opacity-50">{index + 1}</span>
                       <span className="min-w-0 flex-1 truncate">{item.title}</span>
                       <span className="shrink-0 text-xs tabular-nums opacity-65">{numberText(item.views)} 次 · {numberText(item.visitors)} 人</span>
@@ -259,14 +259,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               {!sourceDomains.length ? <p className="text-sm opacity-60">暂无外部来源域名数据。</p> : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[360px] text-left text-sm">
-                    <thead><tr className="border-b text-xs" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)' }}>
+                    <thead><tr className="border-b text-xs" style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-tertiary)' }}>
                       <th className="py-2 pr-3 font-medium">域名</th>
                       <th className="py-2 pr-3 text-right font-medium">浏览量</th>
                       <th className="py-2 text-right font-medium">访客数</th>
                     </tr></thead>
                     <tbody>
                       {sourceDomains.map((item, index) => (
-                        <tr key={item.source_type + ':' + item.referrer_host + ':' + index} className="border-b last:border-0" style={{ borderColor: 'var(--border-color)' }}>
+                        <tr key={item.source_type + ':' + item.referrer_host + ':' + index} className="border-b last:border-0" style={{ borderColor: 'var(--admin-border-color)' }}>
                           <td className="py-2.5 pr-3 break-all">
                             <span>{item.referrer_host}</span>
                             <span className="ml-2 text-xs opacity-55">{sourceLabels[item.source_type] || '其他来源'}</span>
@@ -287,17 +287,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               <div><h2 className="font-semibold">访客国家、城市与 IP</h2><p className="mt-1 text-xs opacity-60">按所选统计周期汇总，IP 仅显示脱敏网络前缀</p></div>
               <form method="get" action="/admin/analytics" className="flex flex-wrap items-end gap-2 text-sm">
                 <input type="hidden" name="period" value={String(days)} />
-                <label className="grid gap-1 text-xs" style={{ color: 'var(--text-secondary)' }}>国家
-                  <select name="country" defaultValue={selectedCountry} className="min-w-28 rounded-lg border px-2 py-2 text-sm" style={{ background: 'var(--bg-glass)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}>
+                <label className="grid gap-1 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>国家
+                  <select name="country" defaultValue={selectedCountry} className="min-w-28 rounded-lg border px-2 py-2 text-sm" style={{ background: 'var(--admin-bg-glass)', borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-primary)' }}>
                     <option value="">全部国家</option>{countries.map(item => <option key={item.country_code} value={item.country_code}>{countryLabel(item.country_code)}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1 text-xs" style={{ color: 'var(--text-secondary)' }}>城市
-                  <select name="city" defaultValue={selectedCity} className="min-w-28 max-w-44 rounded-lg border px-2 py-2 text-sm" style={{ background: 'var(--bg-glass)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}>
+                <label className="grid gap-1 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>城市
+                  <select name="city" defaultValue={selectedCity} className="min-w-28 max-w-44 rounded-lg border px-2 py-2 text-sm" style={{ background: 'var(--admin-bg-glass)', borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-primary)' }}>
                     <option value="">全部城市</option>{cityOptions.map(item => <option key={(item.country_code || 'unknown') + ':' + item.city} value={item.city}>{countryLabel(item.country_code)} · {item.city}</option>)}
                   </select>
                 </label>
-                <button type="submit" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--border-color)', color: 'var(--text-primary)' }}>筛选</button>
+                <button type="submit" className="rounded-lg border px-3 py-2 text-sm" style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-primary)' }}>筛选</button>
                 {(selectedCountry || selectedCity) && <Link href={'/admin/analytics?period=' + days} className="px-2 py-2 text-xs opacity-70">重置</Link>}
               </form>
             </div>
@@ -321,10 +321,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               <div className="min-w-0"><h3 className="mb-2 text-sm font-medium">脱敏 IP 访问排行</h3>
                 {!filteredIps.length ? <p className="text-sm opacity-60">暂无脱敏 IP 数据。</p> : <div className="overflow-x-auto">
                   <table className="w-full min-w-[330px] text-left text-xs">
-                    <thead><tr className="border-b" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)' }}>
+                    <thead><tr className="border-b" style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-tertiary)' }}>
                       <th className="py-2 pr-2 font-medium">IP / 位置</th><th className="py-2 pr-2 text-right font-medium">浏览</th><th className="py-2 text-right font-medium">最近访问</th>
                     </tr></thead><tbody>{filteredIps.map(item => (
-                      <tr key={item.ip_masked + ':' + (item.city || '')} className="border-b last:border-0" style={{ borderColor: 'var(--border-color)' }}>
+                      <tr key={item.ip_masked + ':' + (item.city || '')} className="border-b last:border-0" style={{ borderColor: 'var(--admin-border-color)' }}>
                         <td className="py-2 pr-2"><div className="font-mono">{item.ip_masked}</div><div className="mt-0.5 opacity-60">{countryLabel(item.country_code)}{item.city ? ' · ' + item.city : ''}</div></td>
                         <td className="py-2 pr-2 text-right tabular-nums">{numberText(item.views)}<div className="opacity-55">{numberText(item.visitors)} 人</div></td>
                         <td className="py-2 text-right whitespace-nowrap opacity-65">{formatChineseDateTime(item.last_seen)}</td>
@@ -357,7 +357,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
           <div className="space-y-2">
             {recentClicks.map((event, index) => (
               <div key={index} className="flex flex-wrap items-center justify-between gap-2 border-t py-2 text-sm"
-                style={{ borderColor: 'var(--border-color)' }}>
+                style={{ borderColor: 'var(--admin-border-color)' }}>
                 <span>{event.event_type === 'software_click' ? '软件下载入口'
                   : event.event_type === 'wechat_click' ? '微信公众号入口' : '推广点击'}</span>
                 <span className="text-xs opacity-60">
@@ -371,7 +371,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
         )}
       </section>
 
-      <p className="text-xs leading-6" style={{ color: 'var(--text-tertiary)' }}>
+      <p className="text-xs leading-6" style={{ color: 'var(--admin-text-tertiary)' }}>
         统计记录页面路径、来源域名、匿名访客标识和匿名会话标识；地理统计仅保存 Vercel 提供的国家、地区、城市及脱敏 IP（IPv4 /24、IPv6 /48），不保存完整 IP、精确坐标、设备指纹或完整来源 URL。地理位置可能受 VPN、代理及移动网络影响。匿名访客标识有效期为 30 天，会话在连续 30 分钟无活动后重新开始。新访客表示统计系统首次观测到的匿名标识，不代表真实自然人。首次来源和最近外部来源通过 30 天第一方 Cookie 维护；历史记录不补造地理位置，原有业务点击记录保留。
       </p>
     </div>

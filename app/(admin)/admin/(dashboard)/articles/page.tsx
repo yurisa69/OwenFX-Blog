@@ -95,7 +95,7 @@ export default async function AdminArticlesPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">文章管理</h2>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="mt-1 text-sm" style={{ color: 'var(--admin-text-tertiary)' }}>
             管理文章发布、归档与回收站状态。
           </p>
         </div>
@@ -109,11 +109,11 @@ export default async function AdminArticlesPage({
           const isActive = stat.key === activeFilter;
           const cardContent = (
             <>
-              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
+              <p className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{stat.label}</p>
               <p className="mt-3 text-3xl font-bold tabular-nums">
                 {stat.value === null ? '—' : stat.value}
               </p>
-              <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
+              <p className="mt-2 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>{stat.hint}</p>
             </>
           );
 
@@ -123,7 +123,7 @@ export default async function AdminArticlesPage({
               className="admin-panel admin-interactive-card block"
               href={stat.href}
               key={stat.key}
-              style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}
+              style={isActive ? { borderColor: 'var(--admin-accent)', background: 'var(--admin-accent-bg)' } : undefined}
             >
               {cardContent}
             </Link>
@@ -144,17 +144,17 @@ export default async function AdminArticlesPage({
           <h3 className="font-semibold">
             {activeFilter === 'all' ? '全部文章' : statusLabels[activeFilter]}
           </h3>
-          <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+          <p className="text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>
             最多显示 200 篇，按最近更新时间排序
           </p>
         </div>
 
         {articlesError ? (
-          <p className="py-5 text-sm" style={{ color: 'var(--text-secondary)' }}>
+          <p className="py-5 text-sm" style={{ color: 'var(--admin-text-secondary)' }}>
             文章列表读取失败，请刷新页面后重试。
           </p>
         ) : !data?.length ? (
-          <p className="py-5 text-sm" style={{ color: 'var(--text-secondary)' }}>
+          <p className="py-5 text-sm" style={{ color: 'var(--admin-text-secondary)' }}>
             当前分类暂无文章
           </p>
         ) : (
@@ -162,13 +162,13 @@ export default async function AdminArticlesPage({
             <div
               key={article.id}
               className="border-t py-3"
-              style={{ borderColor: 'var(--border-color)' }}
+              style={{ borderColor: 'var(--admin-border-color)' }}
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
                   aria-label={`第 ${index + 1} 篇`}
                   className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums"
-                  style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
+                  style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-secondary)' }}
                 >
                   {index + 1}
                 </span>

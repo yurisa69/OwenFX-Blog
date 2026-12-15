@@ -91,9 +91,9 @@ function FeedbackCard({ feedback, busy, onSave }: {
           <h2 className="font-semibold">{feedback.software_title} · {feedback.provider}</h2>
           <p className="mt-1 text-xs opacity-60">{reasonLabels[feedback.reason] || feedback.reason} · {formatChineseDateTime(feedback.created_at)}</p>
         </div>
-        <span className="rounded-full border px-2.5 py-1 text-xs" style={{ borderColor: 'var(--border-color)' }}>{statusLabels[feedback.status] || feedback.status}</span>
+        <span className="rounded-full border px-2.5 py-1 text-xs" style={{ borderColor: 'var(--admin-border-color)' }}>{statusLabels[feedback.status] || feedback.status}</span>
       </div>
-      <a href={feedback.share_url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs underline" style={{ color: 'var(--accent)' }}>{feedback.share_url}</a>
+      <a href={feedback.share_url} target="_blank" rel="noopener noreferrer" className="block break-all text-xs underline" style={{ color: 'var(--admin-accent)' }}>{feedback.share_url}</a>
       {feedback.details && <p className="whitespace-pre-wrap text-sm opacity-80">{feedback.details}</p>}
       <div className="grid gap-2 sm:grid-cols-[160px_1fr_auto]">
         <select value={status} onChange={event => setStatus(event.target.value)} className="admin-input">

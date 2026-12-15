@@ -119,7 +119,7 @@ export default function ArticleSyncManager() {
           { label: '冲突任务', value: counts.conflict },
         ].map(item => (
           <div className="admin-panel" key={item.label}>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{item.label}</p>
+            <p className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>{item.label}</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : item.value}</p>
           </div>
         ))}
@@ -129,7 +129,7 @@ export default function ArticleSyncManager() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">文章同步任务</h2>
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="mt-1 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>
               最近 100 条任务记录。冲突任务不会提供自动重试，以免旧版本覆盖新内容。
             </p>
           </div>
@@ -150,9 +150,9 @@ export default function ArticleSyncManager() {
               aria-pressed={filter === value}
               className="admin-interactive-control rounded-lg border px-3 py-2 text-xs transition-colors"
               style={{
-                borderColor: filter === value ? 'var(--accent)' : 'var(--border-color)',
-                background: filter === value ? 'var(--accent-bg)' : 'transparent',
-                color: filter === value ? 'var(--accent)' : 'var(--text-secondary)',
+                borderColor: filter === value ? 'var(--admin-accent)' : 'var(--admin-border-color)',
+                background: filter === value ? 'var(--admin-accent-bg)' : 'transparent',
+                color: filter === value ? 'var(--admin-accent)' : 'var(--admin-text-secondary)',
               }}>
               {label}
             </button>
@@ -160,19 +160,19 @@ export default function ArticleSyncManager() {
         </div>
 
         {notice && <p className="mt-4 rounded-lg border px-3 py-2 text-sm" role="status"
-          style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{notice}</p>}
+          style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-secondary)' }}>{notice}</p>}
 
         {loading ? (
-          <p className="py-10 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}>正在读取任务…</p>
+          <p className="py-10 text-center text-sm" style={{ color: 'var(--admin-text-tertiary)' }}>正在读取任务…</p>
         ) : visibleJobs.length === 0 ? (
           <div className="py-12 text-center">
             <p className="font-medium">当前筛选下没有任务</p>
-            <p className="mt-2 text-sm" style={{ color: 'var(--text-tertiary)' }}>
+            <p className="mt-2 text-sm" style={{ color: 'var(--admin-text-tertiary)' }}>
               {filter === 'attention' ? '目前没有待处理或失败的同步任务。' : '暂无符合条件的同步记录。'}
             </p>
           </div>
         ) : (
-          <div className="mt-3 divide-y" style={{ borderColor: 'var(--border-color)' }}>
+          <div className="mt-3 divide-y" style={{ borderColor: 'var(--admin-border-color)' }}>
             {visibleJobs.map(job => (
               <article key={job.id} className="py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -180,27 +180,27 @@ export default function ArticleSyncManager() {
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-sm">{job.article_title || job.target_path}</strong>
                       <span className="rounded-md border px-2 py-1 text-[11px]"
-                        style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>
+                        style={{ borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-secondary)' }}>
                         {stateLabels[job.state] || job.state}
                       </span>
-                      <span className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+                      <span className="text-[11px]" style={{ color: 'var(--admin-text-tertiary)' }}>
                         {operationLabels[job.operation] || job.operation}
                       </span>
                     </div>
-                    <p className="mt-2 break-all text-xs" style={{ color: 'var(--text-tertiary)' }}>{job.target_path}</p>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    <p className="mt-2 break-all text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>{job.target_path}</p>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: 'var(--admin-text-secondary)' }}>
                       <span>尝试次数：{job.attempt_count}</span>
                       <span>创建：{formatDate(job.created_at)}</span>
                       <span>更新：{formatDate(job.updated_at)}</span>
                     </div>
                     {job.last_error && (
                       <p className="mt-3 whitespace-pre-wrap break-words rounded-lg border p-3 text-xs"
-                        style={{ borderColor: 'var(--border-color)', color: 'var(--danger)' }}>
+                        style={{ borderColor: 'var(--admin-border-color)', color: 'var(--danger)' }}>
                         {job.last_error}
                       </p>
                     )}
                     {job.state === 'conflict' && (
-                      <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>
+                      <p className="mt-2 text-xs" style={{ color: 'var(--admin-text-tertiary)' }}>
                         已触发版本保护。请先核对 GitHub 正文与文章版本，不要直接重试旧任务。
                       </p>
                     )}

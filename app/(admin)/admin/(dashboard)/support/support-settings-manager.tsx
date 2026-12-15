@@ -74,7 +74,7 @@ export default function SupportSettingsManager({ placement }: { placement: Place
           </label>
         </div>
         {(Object.keys(labels) as Array<keyof Methods>).map(key => (
-          <div key={key} className="space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
+          <div key={key} className="space-y-2 rounded-xl border p-3" style={{ borderColor: 'var(--admin-border-color)' }}>
             <label className="flex items-center gap-2 text-sm font-medium">
               <input
                 type="checkbox"

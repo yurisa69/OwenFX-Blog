@@ -142,7 +142,7 @@ export default function CommentsManager() {
         {tabs.map(tab => <button key={tab.value} type="button" role="tab" aria-selected={filter === tab.value}
           onClick={() => setFilter(tab.value)}
           className="admin-interactive-control rounded-lg border px-3 py-2 text-sm transition"
-          style={{ borderColor: filter === tab.value ? 'var(--accent)' : 'var(--border-color)', background: filter === tab.value ? 'var(--accent-bg)' : 'transparent', color: filter === tab.value ? 'var(--accent)' : 'var(--text-secondary)' }}>
+          style={{ borderColor: filter === tab.value ? 'var(--admin-accent)' : 'var(--admin-border-color)', background: filter === tab.value ? 'var(--admin-accent-bg)' : 'transparent', color: filter === tab.value ? 'var(--admin-accent)' : 'var(--admin-text-secondary)' }}>
           {tab.label}<span className="ml-2 text-xs opacity-70">{counts[tab.value]}</span>
         </button>)}
       </div>
@@ -150,7 +150,7 @@ export default function CommentsManager() {
     </div>
 
     {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
-    {notice && <p role="status" className="text-sm" style={{ color: 'var(--accent)' }}>{notice}</p>}
+    {notice && <p role="status" className="text-sm" style={{ color: 'var(--admin-accent)' }}>{notice}</p>}
 
     {loading ? <p className="py-8 text-center text-sm opacity-60">正在读取评论…</p>
       : visibleRows.length === 0 ? <p className="py-10 text-center text-sm opacity-60">{filter === 'pending' ? '目前没有待审核评论。' : '此分类暂无评论。'}</p>
@@ -158,22 +158,22 @@ export default function CommentsManager() {
         {visibleRows.map(row => {
           const name = row.author?.display_name || '用户';
           const busy = busyId === row.id;
-          return <article key={row.id} className="rounded-xl border p-4" style={{ borderColor: 'var(--border-color)' }}>
+          return <article key={row.id} className="rounded-xl border p-4" style={{ borderColor: 'var(--admin-border-color)' }}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                {row.author?.avatar_url ? <img src={row.author.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" /> : <div className="flex h-9 w-9 items-center justify-center rounded-full text-sm" style={{ background: 'var(--bg-tertiary)' }}>{name.slice(0, 1).toUpperCase()}</div>}
+                {row.author?.avatar_url ? <img src={row.author.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" /> : <div className="flex h-9 w-9 items-center justify-center rounded-full text-sm" style={{ background: 'var(--admin-bg-tertiary)' }}>{name.slice(0, 1).toUpperCase()}</div>}
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{name}</p>
                   <p className="mt-0.5 text-xs opacity-60">{formatChineseDateTime(row.created_at)}</p>
                 </div>
               </div>
-              <span className="rounded-full px-2.5 py-1 text-xs" style={{ background: row.status === 'pending' || row.status === 'spam' ? 'var(--accent-bg)' : 'var(--bg-tertiary)', color: row.status === 'pending' || row.status === 'spam' ? 'var(--accent)' : 'var(--text-secondary)' }}>
+              <span className="rounded-full px-2.5 py-1 text-xs" style={{ background: row.status === 'pending' || row.status === 'spam' ? 'var(--admin-accent-bg)' : 'var(--admin-bg-tertiary)', color: row.status === 'pending' || row.status === 'spam' ? 'var(--admin-accent)' : 'var(--admin-text-secondary)' }}>
                 {statusLabels[row.status]}
               </span>
             </div>
-            <p className="my-3 whitespace-pre-wrap break-words text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>{row.body}</p>
+            <p className="my-3 whitespace-pre-wrap break-words text-sm leading-6" style={{ color: 'var(--admin-text-secondary)' }}>{row.body}</p>
             {row.moderation_reason && <p className="mb-3 text-xs opacity-65">拦截原因：{row.moderation_reason}</p>}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--border-color)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--admin-border-color)' }}>
               <p className="min-w-0 truncate text-xs opacity-60">文章：{row.article?.title || '文章已不可用'}</p>
               <div className="flex flex-wrap gap-2">
                 {row.status === 'spam' || row.status === 'deleted' ? (
