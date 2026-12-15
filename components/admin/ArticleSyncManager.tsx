@@ -21,7 +21,7 @@ type SyncJob = {
   retryable: boolean;
 };
 
-type Filter = 'all' | 'attention' | 'conflict' | 'completed';
+type Filter = 'all' | 'attention' | 'failed' | 'conflict' | 'completed';
 
 const stateLabels: Record<SyncState, string> = {
   pending: '待处理',
@@ -79,6 +79,7 @@ export default function ArticleSyncManager() {
 
   const visibleJobs = useMemo(() => jobs.filter(job => {
     if (filter === 'attention') return ['pending', 'github_written', 'failed'].includes(job.state);
+    if (filter === 'failed') return job.state === 'failed';
     if (filter === 'conflict') return job.state === 'conflict';
     if (filter === 'completed') return job.state === 'completed';
     return true;
@@ -113,20 +114,30 @@ export default function ArticleSyncManager() {
   return (
     <div className="space-y-5">
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {[
-          { label: '任务总数', value: jobs.length },
-          { label: '待处理任务', value: counts.attention },
-          { label: '失败任务', value: counts.failed },
-          { label: '冲突任务', value: counts.conflict },
-        ].map(item => (
-          <div className="admin-panel" key={item.label}>
+        {([
+          { label: '任务总数', value: jobs.length, filter: 'all' },
+          { label: '待处理任务', value: counts.attention, filter: 'attention' },
+          { label: '失败任务', value: counts.failed, filter: 'failed' },
+          { label: '冲突任务', value: counts.conflict, filter: 'conflict' },
+        ] as const).map(item => (
+          <button
+            type="button"
+            className="admin-panel admin-interactive-card text-left"
+            key={item.label}
+            aria-pressed={filter === item.filter}
+            onClick={() => {
+              setFilter(item.filter);
+              document.getElementById('sync-task-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{item.label}</p>
             <p className="mt-2 flex min-h-8 items-center text-2xl font-semibold tabular-nums">{loading ? <LoadingSpinner size={22} label="正在加载同步统计" /> : item.value}</p>
-          </div>
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>点击查看{item.label}</p>
+          </button>
         ))}
       </section>
 
-      <section className="admin-panel">
+      <section id="sync-task-list" className="admin-panel scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-semibold">文章同步任务</h2>
@@ -144,6 +155,7 @@ export default function ArticleSyncManager() {
           {([
             ['all', '全部'],
             ['attention', '待处理 / 失败'],
+            ['failed', '失败'],
             ['conflict', '版本冲突'],
             ['completed', '已完成'],
           ] as const).map(([value, label]) => (
