@@ -4,6 +4,8 @@ import { useLayoutEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light';
 
+let themeSwitchTimeout: number | undefined;
+
 export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
 
@@ -34,12 +36,15 @@ export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme
     const background = next === 'light' ? '#f8fafc' : '#0b0f1a';
     try { localStorage.setItem('admin-theme', next); } catch {}
     document.cookie = 'admin-theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
+    root?.classList.add('theme-switching');
     root?.setAttribute('data-admin-theme', next);
     root?.style.setProperty('color-scheme', next);
     document.documentElement.style.colorScheme = next;
     document.documentElement.style.backgroundColor = background;
     document.body.style.backgroundColor = background;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
+    if (themeSwitchTimeout) window.clearTimeout(themeSwitchTimeout);
+    themeSwitchTimeout = window.setTimeout(() => root?.classList.remove('theme-switching'), 120);
     setTheme(next);
     event.currentTarget.blur();
   }

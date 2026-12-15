@@ -64,6 +64,12 @@
 .admin-theme-root .admin-six-star-spin{animation:admin-six-star-spin 8s linear infinite}
 @keyframes admin-six-star-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .admin-theme-root .admin-panel{border:1px solid var(--admin-card-border);border-radius:14px;background:var(--admin-card-bg);box-shadow:var(--admin-card-shadow);padding:18px}
+/* Freeze transitions briefly while admin theme tokens update, scoped to the
+   admin root so it stays independent from the public site theme. */
+.admin-theme-root.theme-switching *,
+.admin-theme-root.theme-switching *::before,
+.admin-theme-root.theme-switching *::after{transition:none !important;animation-duration:0.001ms !important;animation-delay:0s !important}
+.admin-theme-root.theme-switching .admin-six-star-spin{animation:admin-six-star-spin 8s linear infinite !important}
 .admin-theme-root .admin-input{width:100%;min-height:40px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-secondary);color:var(--text-primary);padding:10px 12px;outline:none}
 .admin-theme-root .admin-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
 
