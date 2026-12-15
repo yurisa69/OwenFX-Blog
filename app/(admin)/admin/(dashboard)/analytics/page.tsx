@@ -56,6 +56,98 @@ function countryLabel(code: string | null) {
   catch { return code; }
 }
 
+function percentText(part: number, total: number) {
+  if (!total) return '0%';
+  return new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format((part / total) * 100) + '%';
+}
+
+type MetricPoint = { date: string; value: number };
+
+function MetricBars({ points, unit, decimal = false, ariaLabel }: {
+  points: MetricPoint[]; unit: string; decimal?: boolean; ariaLabel: string;
+}) {
+  if (!points.length) return <p className="text-sm opacity-60">暂无数据。</p>;
+  const maxValue = Math.max(1, ...points.map(point => point.value || 0));
+  return (
+    <>
+      <div className="flex h-24 items-end gap-1 sm:gap-1.5" role="img" aria-label={ariaLabel}>
+        {points.map(point => {
+          const height = point.value ? Math.max(2, Math.round((point.value / maxValue) * 100)) : 0;
+          const valueText = decimal ? decimalText(point.value) : numberText(point.value);
+          return (
+            <div key={point.date} className="flex h-full min-w-0 flex-1 items-end justify-center"
+              title={point.date + ' · ' + valueText + ' ' + unit}>
+              <div className="w-full max-w-6 rounded-t-sm" style={{
+                height: height + '%', minHeight: height ? 2 : 0,
+                background: 'var(--accent)', opacity: point.value ? 0.9 : 0,
+              }} />
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex justify-between text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
+        <span>{points[0]?.date || ''}</span><span>{points[points.length - 1]?.date || ''}</span>
+      </div>
+    </>
+  );
+}
+
+function MetricSummary({ items }: { items: Array<{ label: string; value: string }> }) {
+  return (
+    <dl className="mt-4 grid grid-cols-3 gap-3">
+      {items.map(item => (
+        <div key={item.label} className="min-w-0">
+          <dt className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{item.label}</dt>
+          <dd className="mt-1 truncate text-base font-semibold tabular-nums" title={item.value}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function MetricDetailCard({ id, title, description, children }: {
+  id: string; title: string; description: string; children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="admin-panel min-w-0 w-full max-w-full scroll-mt-24">
+      <h2 className="font-semibold">{title}</h2>
+      <p className="mb-4 mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>{description}</p>
+      {children}
+    </section>
+  );
+}
+
+function VisitorComposition({ primaryLabel, primaryValue, secondaryLabel, secondaryValue }: {
+  primaryLabel: string; primaryValue: number; secondaryLabel: string; secondaryValue: number;
+}) {
+  const total = primaryValue + secondaryValue;
+  const primaryPercent = total ? (primaryValue / total) * 100 : 0;
+  return (
+    <div>
+      <div className="flex h-3 w-full overflow-hidden rounded-full" role="img"
+        aria-label={primaryLabel + ' ' + numberText(primaryValue) + ' 人，' + secondaryLabel + ' ' + numberText(secondaryValue) + ' 人'}
+        style={{ background: 'var(--bg-tertiary)' }}>
+        <div style={{ width: primaryPercent + '%', background: 'var(--accent)' }} />
+        <div style={{ width: (100 - primaryPercent) + '%', background: 'var(--text-tertiary)', opacity: 0.65 }} />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="h-2 w-2 rounded-sm" style={{ background: 'var(--accent)' }} />
+          {primaryLabel} {numberText(primaryValue)} 人 · {percentText(primaryValue, total)}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <i className="h-2 w-2 rounded-sm" style={{ background: 'var(--text-tertiary)' }} />
+          {secondaryLabel} {numberText(secondaryValue)} 人 · {percentText(secondaryValue, total)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function peakPoint(points: MetricPoint[]) {
+  return points.reduce<MetricPoint | null>((peak, point) => (!peak || point.value > peak.value ? point : peak), null);
+}
+
 function SourceTable({ rows, emptyText }: { rows: RankedSource[]; emptyText: string }) {
   if (!rows.length) return <p className="text-sm opacity-60">{emptyText}</p>;
   return (
@@ -115,15 +207,29 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
   const filteredIps = maskedIps.filter(item => (!selectedCountry || item.country_code === selectedCountry) && (!selectedCity || item.city === selectedCity));
   const maxTrendValue = Math.max(1, ...trend.flatMap(item => [item.views || 0, item.visitors || 0]));
   const stats = [
-    { label: '页面浏览量', value: summary?.total_views, hint: '点击查看访问趋势', target: '#analytics-trend' },
-    { label: '独立访客', value: summary?.unique_visitors, hint: '点击查看访客趋势', target: '#analytics-trend' },
-    { label: '新访客', value: summary?.new_visitors, hint: '点击查看访客趋势', target: '#analytics-trend' },
-    { label: '回访访客', value: summary?.returning_visitors, hint: '点击查看访客趋势', target: '#analytics-trend' },
-    { label: '访问会话', value: summary?.sessions, hint: '点击查看访问趋势', target: '#analytics-trend' },
-    { label: '会话平均浏览量', value: summary?.views_per_session, hint: '点击查看访问趋势', target: '#analytics-trend', decimal: true },
-    { label: '文章浏览量', value: summary?.article_views, hint: '点击查看热门文章', target: '#analytics-top-articles' },
-    { label: '软件详情浏览量', value: summary?.software_views, hint: '点击查看热门软件', target: '#analytics-top-software' },
+    { label: '页面浏览量', value: summary?.total_views, hint: '点击查看页面浏览量详情', target: '#analytics-detail-views' },
+    { label: '独立访客', value: summary?.unique_visitors, hint: '点击查看独立访客详情', target: '#analytics-detail-visitors' },
+    { label: '新访客', value: summary?.new_visitors, hint: '点击查看新访客详情', target: '#analytics-detail-new-visitors' },
+    { label: '回访访客', value: summary?.returning_visitors, hint: '点击查看回访访客详情', target: '#analytics-detail-returning-visitors' },
+    { label: '访问会话', value: summary?.sessions, hint: '点击查看访问会话详情', target: '#analytics-detail-sessions' },
+    { label: '会话平均浏览量', value: summary?.views_per_session, hint: '点击查看会话平均浏览量详情', target: '#analytics-detail-views-per-session', decimal: true },
+    { label: '文章浏览量', value: summary?.article_views, hint: '点击查看热门文章详情', target: '#analytics-top-articles' },
+    { label: '软件详情浏览量', value: summary?.software_views, hint: '点击查看热门软件详情', target: '#analytics-top-software' },
   ];
+  const viewsPoints = trend.map(item => ({ date: item.date, value: item.views || 0 }));
+  const visitorsPoints = trend.map(item => ({ date: item.date, value: item.visitors || 0 }));
+  const sessionsPoints = trend.map(item => ({ date: item.date, value: item.sessions || 0 }));
+  const viewsPerSessionPoints = trend.map(item => ({
+    date: item.date,
+    value: item.sessions ? (item.views || 0) / item.sessions : 0,
+  }));
+  const trendDays = trend.length;
+  const dailyAverage = (total: number | undefined) => trendDays ? decimalText((total || 0) / trendDays) : '—';
+  const peakText = (points: MetricPoint[], unit: string, decimal = false) => {
+    const peak = peakPoint(points);
+    if (!peak) return '—';
+    return (decimal ? decimalText(peak.value) : numberText(peak.value)) + ' ' + unit + ' · ' + peak.date;
+  };
 
   return (
     <div className="min-w-0 w-full space-y-5">
@@ -205,6 +311,77 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               <span>{trend[0]?.date || ''}</span><span>{trend[trend.length - 1]?.date || ''}</span>
             </div>
           </section>
+
+          <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+            <MetricDetailCard id="analytics-detail-views" title="页面浏览量详情"
+              description="每日页面浏览量（PV），按 UTC 日期汇总">
+              <MetricBars points={viewsPoints} unit="次浏览" ariaLabel="每日页面浏览量柱状图" />
+              <MetricSummary items={[
+                { label: '总量', value: numberText(summary?.total_views) + ' 次' },
+                { label: '日均', value: dailyAverage(summary?.total_views) + ' 次' },
+                { label: '峰值日', value: peakText(viewsPoints, '次') },
+              ]} />
+            </MetricDetailCard>
+
+            <MetricDetailCard id="analytics-detail-visitors" title="独立访客详情"
+              description="每日独立访客（UV），按 UTC 日期汇总">
+              <MetricBars points={visitorsPoints} unit="位访客" ariaLabel="每日独立访客柱状图" />
+              <MetricSummary items={[
+                { label: '总量', value: numberText(summary?.unique_visitors) + ' 人' },
+                { label: '日均', value: dailyAverage(summary?.unique_visitors) + ' 人' },
+                { label: '峰值日', value: peakText(visitorsPoints, '人') },
+              ]} />
+            </MetricDetailCard>
+
+            <MetricDetailCard id="analytics-detail-new-visitors" title="新访客详情"
+              description="统计周期内新访客占独立访客的构成">
+              <VisitorComposition primaryLabel="新访客" primaryValue={summary?.new_visitors || 0}
+                secondaryLabel="回访访客" secondaryValue={summary?.returning_visitors || 0} />
+              <MetricSummary items={[
+                { label: '新访客', value: numberText(summary?.new_visitors) + ' 人' },
+                { label: '占独立访客', value: percentText(summary?.new_visitors || 0, summary?.unique_visitors || 0) },
+                { label: '独立访客', value: numberText(summary?.unique_visitors) + ' 人' },
+              ]} />
+              <p className="mt-3 text-xs leading-5" style={{ color: 'var(--text-tertiary)' }}>
+                新访客表示统计系统首次观测到的匿名标识，不代表真实自然人；当前数据没有每日新访客拆分，因此不展示日趋势。
+              </p>
+            </MetricDetailCard>
+
+            <MetricDetailCard id="analytics-detail-returning-visitors" title="回访访客详情"
+              description="统计周期内回访访客占独立访客的构成">
+              <VisitorComposition primaryLabel="回访访客" primaryValue={summary?.returning_visitors || 0}
+                secondaryLabel="新访客" secondaryValue={summary?.new_visitors || 0} />
+              <MetricSummary items={[
+                { label: '回访访客', value: numberText(summary?.returning_visitors) + ' 人' },
+                { label: '占独立访客', value: percentText(summary?.returning_visitors || 0, summary?.unique_visitors || 0) },
+                { label: '独立访客', value: numberText(summary?.unique_visitors) + ' 人' },
+              ]} />
+              <p className="mt-3 text-xs leading-5" style={{ color: 'var(--text-tertiary)' }}>
+                回访访客为此前已被统计系统观测到的匿名标识；当前数据没有每日回访拆分，因此不展示日趋势。
+              </p>
+            </MetricDetailCard>
+
+            <MetricDetailCard id="analytics-detail-sessions" title="访问会话详情"
+              description="每日访问会话数，连续 30 分钟无活动后重新开始">
+              <MetricBars points={sessionsPoints} unit="个会话" ariaLabel="每日访问会话柱状图" />
+              <MetricSummary items={[
+                { label: '总量', value: numberText(summary?.sessions) + ' 个' },
+                { label: '日均', value: dailyAverage(summary?.sessions) + ' 个' },
+                { label: '峰值日', value: peakText(sessionsPoints, '个') },
+              ]} />
+            </MetricDetailCard>
+
+            <MetricDetailCard id="analytics-detail-views-per-session" title="会话平均浏览量详情"
+              description="每日页面浏览量除以当日访问会话数">
+              <MetricBars points={viewsPerSessionPoints} unit="次 / 会话" decimal
+                ariaLabel="每日会话平均浏览量柱状图" />
+              <MetricSummary items={[
+                { label: '整体均值', value: decimalText(summary?.views_per_session) + ' 次' },
+                { label: '最高日', value: peakText(viewsPerSessionPoints, '次', true) },
+                { label: '访问会话', value: numberText(summary?.sessions) + ' 个' },
+              ]} />
+            </MetricDetailCard>
+          </div>
 
           <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
             <section id="analytics-top-articles" className="admin-panel min-w-0 w-full max-w-full scroll-mt-24">
