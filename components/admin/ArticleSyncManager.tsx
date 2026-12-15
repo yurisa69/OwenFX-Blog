@@ -154,10 +154,10 @@ export default function ArticleSyncManager() {
         <div className="mt-4 flex flex-wrap gap-2" aria-label="任务状态筛选">
           {([
             ['all', '全部'],
-            ['attention', '待处理 / 失败'],
             ['failed', '失败'],
-            ['conflict', '版本冲突'],
+            ['attention', '待处理'],
             ['completed', '已完成'],
+            ['conflict', '版本冲突'],
           ] as const).map(([value, label]) => (
             <button key={value} type="button" onClick={() => setFilter(value)}
               aria-pressed={filter === value}
