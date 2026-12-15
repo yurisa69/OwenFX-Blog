@@ -161,7 +161,7 @@ export default function ArticleSyncManager() {
               aria-pressed={filter === value}
               className="admin-interactive-control rounded-lg border px-3 py-2 text-xs transition-colors"
               style={{
-                borderColor: filter === value ? 'var(--accent)' : 'var(--border-color)',
+                borderColor: filter === value ? 'transparent' : 'var(--border-color)',
                 background: filter === value ? 'var(--accent-bg)' : 'transparent',
                 color: filter === value ? 'var(--accent)' : 'var(--text-secondary)',
               }}>

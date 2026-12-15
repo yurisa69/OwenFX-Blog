@@ -123,7 +123,7 @@ export default async function AdminArticlesPage({
               className="admin-panel admin-interactive-card block"
               href={stat.href}
               key={stat.key}
-              style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}
+              style={isActive ? { borderColor: 'transparent', background: 'var(--accent-bg)' } : undefined}
             >
               {cardContent}
             </Link>

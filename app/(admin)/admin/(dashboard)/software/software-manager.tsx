@@ -101,7 +101,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
         return <button key={stat.key} type="button" aria-pressed={isActive}
           onClick={() => setActiveFilter(stat.key)}
           className="admin-panel admin-interactive-card block w-full text-left"
-          style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
+          style={isActive ? { borderColor: 'transparent', background: 'var(--accent-bg)' } : undefined}>
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
           <p className="mt-3 flex min-h-9 items-center text-3xl font-bold tabular-nums">{loading ? <LoadingSpinner size={24} label="正在加载软件统计" /> : stat.value}</p>
           <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>

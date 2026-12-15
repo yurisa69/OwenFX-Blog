@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-// 点击哪个卡片/控件，哪个才触发七彩扫光，并完整播完一圈。
+// 点击哪个卡片/控件，哪个才显示七彩扫光循环，其他恢复普通样式。
 export default function AdminSweepClick() {
   useEffect(() => {
     function onPointerDown(event: PointerEvent) {
@@ -10,10 +10,10 @@ export default function AdminSweepClick() {
         '.admin-interactive-card, .admin-interactive-control',
       );
       if (!target) return;
-      target.classList.remove('admin-sweep-run');
-      void target.offsetWidth;
-      target.classList.add('admin-sweep-run');
-      window.setTimeout(() => target.classList.remove('admin-sweep-run'), 900);
+      target.parentElement?.querySelectorAll('.admin-sweep-loop').forEach(el => {
+        if (el !== target) el.classList.remove('admin-sweep-loop');
+      });
+      target.classList.add('admin-sweep-loop');
     }
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);

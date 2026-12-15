@@ -244,7 +244,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
               aria-current={days === period ? 'page' : undefined}
               className="admin-interactive-control rounded-lg border px-3 py-1.5 text-sm transition-colors"
               style={{
-                borderColor: days === period ? 'var(--accent)' : 'var(--border-color)',
+                borderColor: days === period ? 'transparent' : 'var(--border-color)',
                 background: days === period ? 'var(--accent-bg)' : 'var(--bg-glass)',
                 color: 'var(--text-primary)',
               }}>
