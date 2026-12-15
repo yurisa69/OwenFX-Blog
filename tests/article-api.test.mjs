@@ -98,6 +98,40 @@ test('article update preserves the existing combined title and slug validation r
   });
 });
 
+test('article creation accepts a valid HTTPS cover URL and preserves it in the write input', () => {
+  const result = validateArticleWriteInput({
+    title: '标题',
+    slug: 'cover-article',
+    content_markdown: '正文',
+    cover_url: 'https://cdn.example.com/articles/cover.webp',
+  }, 'create');
+  assert.equal(result.ok, true);
+  assert.equal(result.value.coverUrl, 'https://cdn.example.com/articles/cover.webp');
+});
+
+test('article cover URL validation rejects insecure or malformed URLs', () => {
+  for (const cover_url of ['http://cdn.example.com/cover.jpg', 'javascript:alert(1)', 'not-a-url', 'https://user:pass@cdn.example.com/cover.jpg', 'https://cdn.example.com/' + 'x'.repeat(2048)]) {
+    const result = validateArticleWriteInput({
+      title: '标题', slug: 'cover-article', content_markdown: '正文', cover_url,
+    }, 'create');
+    assert.equal(result.ok, false, String(cover_url));
+    assert.equal(result.status, 400);
+  }
+});
+
+test('article update distinguishes an omitted cover from an explicit removal', () => {
+  const base = {
+    title: '标题', slug: 'cover-article', content_markdown: '正文',
+    github_blob_sha: 'base-blob-sha',
+  };
+  const omitted = validateArticleWriteInput(base, 'update');
+  const removed = validateArticleWriteInput({ ...base, cover_url: null }, 'update');
+  assert.equal(omitted.ok, true);
+  assert.equal(Object.hasOwn(omitted.value, 'coverUrl'), false);
+  assert.equal(removed.ok, true);
+  assert.equal(removed.value.coverUrl, null);
+});
+
 test('article paths and content hashes are deterministic', () => {
   assert.equal(articleMarkdownPath('sample-article'), 'content/articles/sample-article.md');
   assert.equal(hashMarkdown('hello'), '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');

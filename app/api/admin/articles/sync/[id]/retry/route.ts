@@ -4,6 +4,7 @@ import { authorizeContentEditor } from '@/lib/admin-api';
 import { articleMarkdownCacheTag, deleteMarkdownFile, hashMarkdown, readLatestMarkdownCommitSha, readMarkdownFileFresh } from '@/lib/github-articles';
 import { claimArticleSyncJob, updateArticleSyncJob, acquireArticleSyncLock, releaseArticleSyncLock } from '@/lib/article-sync';
 import { createServiceClient } from '@/lib/supabase/service';
+import { associateArticleMediaAssets } from '@/lib/r2-media';
 
 export const runtime = 'nodejs';
 
@@ -99,6 +100,9 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
       title: String(metadata.title || ''),
       slug: String(metadata.slug || ''),
       excerpt: String(metadata.excerpt || ''),
+      ...(Object.prototype.hasOwnProperty.call(metadata, 'cover_url')
+        ? { cover_url: typeof metadata.cover_url === 'string' ? metadata.cover_url : null }
+        : {}),
       status: String(metadata.status || 'draft'),
       category_id: typeof metadata.category_id === 'string' ? metadata.category_id : null,
       author_id: typeof metadata.author_id === 'string' ? metadata.author_id : null,
@@ -137,6 +141,9 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
     }
 
     if (!resolvedArticleId) throw new Error('无法确定补偿后的文章 ID');
+    if (typeof metadata.cover_url === 'string') {
+      await associateArticleMediaAssets(service, resolvedArticleId, '', [metadata.cover_url]);
+    }
     const revisionValues = {
       article_id: resolvedArticleId,
       editor_id: typeof metadata.editor_id === 'string' ? metadata.editor_id : auth.user.id,

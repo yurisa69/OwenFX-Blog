@@ -12,6 +12,7 @@ type Draft = {
   title?: string;
   slug?: string;
   excerpt?: string;
+  cover_url?: string | null;
   content_markdown?: string;
   status?: string;
   github_blob_sha?: string | null;
@@ -28,10 +29,13 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
   const router = useRouter();
   const richRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const coverFileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<'markdown' | 'rich'>('markdown');
   const [title, setTitle] = useState(initial.title || '');
   const [slug, setSlug] = useState(initial.slug || '');
   const [excerpt, setExcerpt] = useState(initial.excerpt || '');
+  const [coverUrl, setCoverUrl] = useState(initial.cover_url || null);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [content, setContent] = useState(initial.content_markdown || '');
   const contentRef = useRef(content);
   const [status, setStatus] = useState(initial.status === 'published' ? 'published' : 'draft');
@@ -109,6 +113,52 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     richRef.current?.focus();
     document.execCommand('insertHTML', false, table);
     if (richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
+  }
+
+  async function uploadCover(file?: File) {
+    if (!file) return;
+    setCoverUploading(true);
+    setMessage('正在安全直传封面到 Cloudflare R2…');
+    try {
+      const signedResponse = await fetch('/api/admin/r2-upload/presign', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'image', fileName: file.name, contentType: file.type, size: file.size }),
+      });
+      const signed = await signedResponse.json();
+      if (!signedResponse.ok) throw new Error(signed.error || '无法创建 R2 封面上传地址');
+
+      const putResponse = await fetch(signed.uploadUrl, {
+        method: 'PUT',
+        headers: signed.headers,
+        body: file,
+      });
+      if (!putResponse.ok) throw new Error('封面上传失败，请检查 R2 存储桶 CORS 配置');
+
+      const completeResponse = await fetch('/api/admin/r2-upload/complete', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          key: signed.key,
+          kind: 'image',
+          fileName: file.name,
+          alt: title.trim() || file.name,
+        }),
+      });
+      const completed = await completeResponse.json();
+      if (!completeResponse.ok) throw new Error(completed.error || 'R2 封面媒体登记失败');
+      const url = completed.asset?.public_url;
+      if (typeof url !== 'string' || !url.startsWith('https://')) {
+        throw new Error('R2 未返回有效的封面公开地址');
+      }
+      setCoverUrl(url);
+      setMessage('封面已上传到 R2，保存文章后生效');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : '封面上传失败');
+    } finally {
+      setCoverUploading(false);
+      if (coverFileRef.current) coverFileRef.current.value = '';
+    }
   }
 
   async function uploadImage(file?: File) {
@@ -204,7 +254,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     try {
       const saveUrl = initial.id ? `/api/admin/articles/${initial.id}` : '/api/admin/articles';
       const requestId = crypto.randomUUID();
-      const saveBody = JSON.stringify({ title, slug, excerpt, content_markdown: finalContent, status: nextStatus, ...(initial.id ? { github_blob_sha: githubBlobSha, request_id: requestId } : {}) });
+      const saveBody = JSON.stringify({ title, slug, excerpt, cover_url: coverUrl, content_markdown: finalContent, status: nextStatus, ...(initial.id ? { github_blob_sha: githubBlobSha, request_id: requestId } : {}) });
       let response = await fetch(saveUrl, {
         method: initial.id ? 'PATCH' : 'POST',
         headers: { 'content-type': 'application/json' },
@@ -261,6 +311,42 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     <label className="block text-sm">文章摘要
       <textarea value={excerpt} onChange={event => setExcerpt(event.target.value)} maxLength={300} rows={2} className="admin-input mt-2" placeholder="简要介绍这篇文章" />
     </label>
+
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium">文章封面</p>
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>支持 JPG、PNG、WebP、GIF、AVIF，最大 20 MB；封面按 16:9 比例展示。</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={coverFileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+            className="hidden"
+            onChange={event => void uploadCover(event.target.files?.[0])}
+          />
+          <button type="button" className="admin-tab" disabled={coverUploading || busy} onClick={() => coverFileRef.current?.click()}>
+            {coverUploading ? '封面上传中…' : coverUrl ? '更换封面' : '上传封面'}
+          </button>
+          {coverUrl && (
+            <button type="button" className="admin-tab" disabled={coverUploading || busy} onClick={() => setCoverUrl(null)}>
+              移除封面
+            </button>
+          )}
+        </div>
+      </div>
+      {coverUrl ? (
+        <div className="relative aspect-video w-full max-w-2xl overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-cover" />
+        </div>
+      ) : (
+        <div className="flex aspect-video w-full max-w-2xl items-center justify-center rounded-xl border border-dashed text-sm" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)', background: 'var(--bg-secondary)' }}>
+          尚未设置封面
+        </div>
+      )}
+    </section>
 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex gap-2">
@@ -372,8 +458,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
       <p className="text-sm" aria-live="polite" style={{ color: message.includes('失败') || message.includes('不能为空') ? 'var(--danger)' : 'var(--text-secondary)' }}>{message || `${content.length.toLocaleString()} 字符 · 当前状态：${status === 'published' ? '已发布' : '草稿'}`}</p>
       <div className="flex gap-2">
-        <button type="button" disabled={busy || uploadBusy} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? '保存中…' : '保存草稿'}</button>
-        <button type="button" disabled={busy || uploadBusy} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? '处理中…' : numberingIssues.length > 0 ? '修正更新' : status === 'published' ? '更新发布' : '发布文章'}</button>
+        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? '保存中…' : '保存草稿'}</button>
+        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? '处理中…' : numberingIssues.length > 0 ? '修正更新' : status === 'published' ? '更新发布' : '发布文章'}</button>
       </div>
     </div>
 

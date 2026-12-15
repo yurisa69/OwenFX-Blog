@@ -40,12 +40,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (imageError) return NextResponse.json({ error: imageError }, { status: 422 });
 
   const { data: previous, error: readError } = await auth.supabase.from('articles')
-    .select('id,title,excerpt,slug,github_path,github_sha,content_hash,published_at,author_id,category_id,status,archive_previous_status,updated_at,sync_job_id')
+    .select('id,title,excerpt,cover_url,slug,github_path,github_sha,content_hash,published_at,author_id,category_id,status,archive_previous_status,updated_at,sync_job_id')
     .eq('id', id).maybeSingle();
   if (readError || !previous) return NextResponse.json({ error: '文章不存在' }, { status: 404 });
   if (previous.status === 'trashed') return NextResponse.json({ error: '文章在回收站中，请先恢复后再编辑。' }, { status: 409 });
   if (!previous.github_path) return NextResponse.json({ error: '文章缺少 GitHub 正文路径，请先检查文章记录。' }, { status: 409 });
   const nextStatus = previous.status === 'archived' ? 'archived' : status;
+  const nextCoverUrl = validation.value.coverUrl === undefined ? previous.cover_url ?? null : validation.value.coverUrl;
   const numberingError = getArticleNumberingPublishError(nextStatus, content);
   if (numberingError) return NextResponse.json(numberingError, { status: 422 });
   const path = articleMarkdownPath(slug);
@@ -65,20 +66,23 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: '文章已被其他编辑操作更新，请刷新页面并重新载入最新内容。' }, { status: 409 });
     }
     const baseIdempotencyKey = `admin:update:${id}:${previous.updated_at}:${expectedBlobSha}:${path}:${contentHash}`;
+    const idempotencyKey = nextCoverUrl === (previous.cover_url ?? null)
+      ? baseIdempotencyKey
+      : `${baseIdempotencyKey}:cover:${nextCoverUrl || 'none'}`;
     const syncJobInput = {
       operation: 'update' as const, articleId: id, actorId: auth.user.id, targetPath: path, contentHash,
-      metadata: { title, slug, excerpt, status: nextStatus, editor_id: auth.user.id,
+      metadata: { title, slug, excerpt, cover_url: nextCoverUrl, status: nextStatus, editor_id: auth.user.id,
         published_at: publishedAt, base_github_sha: previous.github_sha, previous_path: previous.github_path,
         previous_blob_sha: expectedBlobSha, base_article_updated_at: previous.updated_at,
         base_article_sync_job_id: previous.sync_job_id, author_id: previous.author_id, category_id: previous.category_id },
     };
-    job = await createArticleSyncJob(service, { ...syncJobInput, idempotencyKey: baseIdempotencyKey });
+    job = await createArticleSyncJob(service, { ...syncJobInput, idempotencyKey });
     // Conflict jobs are terminal. Only after revalidating the article's current GitHub SHA above,
     // create a request-scoped attempt so a stale terminal job cannot block a legitimate new save.
     if (job.state === 'conflict') {
       job = await createArticleSyncJob(service, {
         ...syncJobInput,
-        idempotencyKey: `${baseIdempotencyKey}:attempt:${requestId}`,
+        idempotencyKey: `${idempotencyKey}:attempt:${requestId}`,
       });
     }
     if (job.state === 'completed') {
@@ -140,7 +144,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
 
     let articleUpdate = service.from('articles').update({
-      title, slug, excerpt, status: nextStatus, github_path: path, github_sha: commitSha,
+      title, slug, excerpt, cover_url: nextCoverUrl, status: nextStatus, github_path: path, github_sha: commitSha,
       content_hash: contentHash, published_at: publishedAt, updated_at: new Date().toISOString(),
       archive_previous_status: nextStatus === 'archived' ? previous.archive_previous_status : null,
       deleted_at: null, trash_previous_status: null,
@@ -160,7 +164,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       github_path: path, github_sha: commitSha, content_hash: contentHash, sync_job_id: job.id,
     };
     await upsertArticleRevision(service, revisionValues);
-    await associateArticleMediaAssets(service, id, content);
+    await associateArticleMediaAssets(service, id, content, nextCoverUrl ? [nextCoverUrl] : []);
     await ensureArticleAuditLog(service, {
       actor_id: auth.user.id, action: nextStatus === 'published' ? 'article.publish' : 'article.update', entity_type: 'article', entity_id: id,
       details: { sync_job_id: job.id, storage: 'github', github_path: path, github_sha: commitSha },

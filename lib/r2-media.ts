@@ -121,14 +121,16 @@ export async function associateArticleMediaAssets(
   service: ServiceClient,
   articleId: string,
   markdown: string,
+  additionalUrls: string[] = [],
 ) {
   const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.replace(/\/+$/, '');
-  if (!publicBaseUrl || !markdown) return;
+  if (!publicBaseUrl) return;
 
+  const markdownUrls = (markdown.match(/https?:\/\/[^\s"'<>]+/g) ?? [])
+    .map(url => url.replace(/[),.;!?]+$/g, ''));
   const urls = [...new Set(
-    (markdown.match(/https?:\/\/[^\s"'<>]+/g) ?? [])
-      .map(url => url.replace(/[),.;!?]+$/g, ''))
-      .filter(url => url.startsWith(publicBaseUrl + '/')),
+    [...markdownUrls, ...additionalUrls]
+      .filter(url => typeof url === 'string' && url.startsWith(publicBaseUrl + '/')),
   )];
   if (!urls.length) return;
 

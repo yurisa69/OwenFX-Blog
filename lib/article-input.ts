@@ -5,6 +5,7 @@ export type ArticleWriteInput = {
   excerpt: string;
   status: 'draft' | 'published';
   expectedBlobSha: string | null;
+  coverUrl?: string | null;
 };
 
 export type ArticleInputValidation =
@@ -29,6 +30,24 @@ export function validateArticleWriteInput(
   const expectedBlobSha = typeof value.github_blob_sha === 'string' && value.github_blob_sha.length > 0
     ? value.github_blob_sha
     : null;
+  const hasCoverUrl = Object.prototype.hasOwnProperty.call(value, 'cover_url');
+  let coverUrl: string | null = null;
+  if (hasCoverUrl) {
+    if (value.cover_url === null || (typeof value.cover_url === 'string' && value.cover_url.trim() === '')) {
+      coverUrl = null;
+    } else if (typeof value.cover_url === 'string' && value.cover_url.length <= 2048) {
+      const normalizedCoverUrl = value.cover_url.trim();
+      try {
+        const parsed = new URL(normalizedCoverUrl);
+        if (parsed.protocol !== 'https:' || parsed.username || parsed.password) throw new Error('invalid cover URL');
+        coverUrl = normalizedCoverUrl;
+      } catch {
+        return { ok: false, status: 400, error: '封面地址必须是有效的 HTTPS URL，且不能包含登录凭据' };
+      }
+    } else {
+      return { ok: false, status: 400, error: '封面地址格式无效或长度超过限制' };
+    }
+  }
 
   if (mode === 'update' && !expectedBlobSha) {
     return { ok: false, status: 428, error: '编辑器缺少文章版本标识，请刷新页面后重试。' };
@@ -54,6 +73,6 @@ export function validateArticleWriteInput(
 
   return {
     ok: true,
-    value: { title, slug, content, excerpt, status, expectedBlobSha },
+    value: { title, slug, content, excerpt, status, expectedBlobSha, ...(hasCoverUrl ? { coverUrl } : {}) },
   };
 }
