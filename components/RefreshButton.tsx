@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type RefreshButtonProps = {
   onClick: () => void;
@@ -9,12 +9,15 @@ type RefreshButtonProps = {
   className?: string;
 };
 
+// 七色过渡与主站文章摘要卡的彩虹线一致。
+const RAINBOW = 'conic-gradient(from 0deg,#ff5f6d,#ffc371,#f9f871,#63e6be,#4dabf7,#9775fa,#ff5f6d)';
+const RING_MASK = 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))';
+
 /**
- * 全站统一的刷新按钮：圆形按钮 + 七彩流光循环圆环箭头，
- * 渐变持续流动，刷新时箭头旋转。放在卡片右上方使用。
+ * 全站统一的刷新按钮：圆形按钮 + 七彩流光循环圆环（无箭头），
+ * 点击时呼吸脉冲扩散，刷新时圆环加速旋转。放在卡片右上方使用。
  */
 export default function RefreshButton({ onClick, loading = false, label = '刷新', className = '' }: RefreshButtonProps) {
-  const gradientId = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [pulseKey, setPulseKey] = useState(0);
   const pulseTimeout = useRef<number | undefined>(undefined);
 
@@ -28,6 +31,7 @@ export default function RefreshButton({ onClick, loading = false, label = '刷�
     pulseTimeout.current = window.setTimeout(() => setPulseKey(0), 1000);
     onClick();
   }
+
   return (
     <button
       type="button"
@@ -42,60 +46,30 @@ export default function RefreshButton({ onClick, loading = false, label = '刷�
         <span key={pulseKey} aria-hidden="true" className="pointer-events-none absolute inset-0">
           <span
             className="absolute inset-0 animate-ping rounded-full"
-            style={{
-              animationDuration: '0.9s',
-              background: 'conic-gradient(from 0deg,#f87171,#fb923c,#facc15,#4ade80,#38bdf8,#818cf8,#e879f9,#f87171)',
-              WebkitMask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
-              mask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
-            }}
+            style={{ animationDuration: '0.9s', background: RAINBOW, WebkitMask: RING_MASK, mask: RING_MASK }}
           />
           <span
             className="absolute inset-0 animate-ping rounded-full"
             style={{
               animationDuration: '0.9s',
               animationDelay: '0.25s',
-              background: 'conic-gradient(from 180deg,#38bdf8,#818cf8,#e879f9,#f87171,#fb923c,#facc15,#4ade80,#38bdf8)',
-              WebkitMask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
-              mask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
+              background: 'conic-gradient(from 180deg,#63e6be,#4dabf7,#9775fa,#ff5f6d,#ffc371,#f9f871,#63e6be)',
+              WebkitMask: RING_MASK,
+              mask: RING_MASK,
             }}
           />
         </span>
       )}
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke={`url(#${gradientId})`}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <span
         aria-hidden="true"
-        className={loading ? 'animate-spin' : undefined}
-        style={loading ? { animationDuration: '0.9s' } : undefined}
-      >
-        <defs>
-          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f87171" />
-            <stop offset="18%" stopColor="#fb923c" />
-            <stop offset="36%" stopColor="#facc15" />
-            <stop offset="54%" stopColor="#4ade80" />
-            <stop offset="72%" stopColor="#38bdf8" />
-            <stop offset="88%" stopColor="#818cf8" />
-            <stop offset="100%" stopColor="#e879f9" />
-            <animateTransform
-              attributeName="gradientTransform"
-              type="rotate"
-              from="0 0.5 0.5"
-              to="360 0.5 0.5"
-              dur="3s"
-              repeatCount="indefinite"
-            />
-          </linearGradient>
-        </defs>
-        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-        <path d="M21 3v6h-6" />
-      </svg>
+        className="block h-[18px] w-[18px] animate-spin rounded-full"
+        style={{
+          background: RAINBOW,
+          WebkitMask: RING_MASK,
+          mask: RING_MASK,
+          animationDuration: loading ? '0.9s' : '6s',
+        }}
+      />
     </button>
   );
 }
