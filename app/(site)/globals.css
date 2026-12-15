@@ -82,7 +82,7 @@ a.owenfx-card:active, button.owenfx-card:active, .owenfx-btn:active:not(:disable
 }
 a.owenfx-card, button.owenfx-card, .owenfx-btn { position: relative; }
 a.owenfx-card:active::after, button.owenfx-card:active::after, .owenfx-btn:active:not(:disabled)::after {
-  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px;
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px;
   background: conic-gradient(from var(--owenfx-sweep-angle), transparent 0 42%, #ff5f6d 56%, #ffc371 66%, #f9f871 74%, #63e6be 82%, #4dabf7 90%, #9775fa 97%, transparent 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
@@ -158,7 +158,7 @@ a.owenfx-card:active::after, button.owenfx-card:active::after, .owenfx-btn:activ
 :root.theme-switching .six-star-spin {
   animation: six-star-spin 8s linear infinite !important;
 }
-.nav-profile-trigger { padding: 2px; }
+.nav-profile-trigger { padding: 1px; }
 
 .nav-link-pill{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--text-secondary);transition:background .2s,color .2s,box-shadow .2s}
 .nav-link-pill:hover{background:rgba(129,140,248,.11);color:var(--text-primary)}
