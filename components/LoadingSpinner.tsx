@@ -5,11 +5,11 @@ type LoadingSpinnerProps = {
 };
 
 /**
- * 全站统一的圆形加载缓冲符（脉冲扩散样式）。
- * 颜色继承 currentColor，主站与后台共用，不绑定任何一边的主题变量。
+ * 全站统一的圆形加载缓冲符（虚条分段圆环样式）。
+ * 12 根短条明暗渐变、步进旋转，颜色继承 currentColor，
+ * 主站与后台共用，不绑定任何一边的主题变量。
  */
 export default function LoadingSpinner({ size = 20, className = '', label = '正在加载' }: LoadingSpinnerProps) {
-  const dotSize = Math.max(4, Math.round(size * 0.22));
   return (
     <span
       role="status"
@@ -17,21 +17,28 @@ export default function LoadingSpinner({ size = 20, className = '', label = '正
       className={`relative inline-block shrink-0 align-[-0.15em] ${className}`}
       style={{ width: size, height: size }}
     >
-      <span
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 40 40"
         aria-hidden="true"
-        className="absolute inset-0 animate-ping rounded-full border-2 border-current opacity-70"
-        style={{ animationDuration: '1.4s' }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 animate-ping rounded-full border-2 border-current opacity-70"
-        style={{ animationDuration: '1.4s', animationDelay: '0.7s' }}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current"
-        style={{ width: dotSize, height: dotSize }}
-      />
+        className="animate-spin"
+        style={{ animationDuration: '1.1s', animationTimingFunction: 'steps(12)' }}
+      >
+        {Array.from({ length: 12 }, (_, index) => (
+          <rect
+            key={index}
+            x="18.4"
+            y="3"
+            width="3.2"
+            height="9"
+            rx="1.6"
+            fill="currentColor"
+            opacity={0.12 + (index / 11) * 0.88}
+            transform={`rotate(${index * 30} 20 20)`}
+          />
+        ))}
+      </svg>
       <span className="sr-only">{label}</span>
     </span>
   );
