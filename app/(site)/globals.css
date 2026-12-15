@@ -63,6 +63,17 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
   transition: border-color .2s;
 }
 .owenfx-card:hover { border-color: var(--accent); }
+/* Press feedback: sink + border glow for tappable cards and buttons. */
+a.owenfx-card, button.owenfx-card, .owenfx-btn {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .25s;
+}
+a.owenfx-card:active, button.owenfx-card:active, .owenfx-btn:active:not(:disabled) {
+  transform: scale(.96) translateY(1px);
+  border-color: rgba(192,132,252,.8);
+  box-shadow: inset 0 1px 3px rgba(2,6,23,.14), 0 0 0 1px rgba(192,132,252,.5), 0 0 22px rgba(129,140,248,.45), 0 3px 10px rgba(2,6,23,.12);
+}
 
 .line-clamp-2 {
   display: -webkit-box;
