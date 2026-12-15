@@ -416,11 +416,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams?: P
                     <Link key={item.id} href={'/software/' + encodeURIComponent(item.slug)} target="_blank"
                       className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-[var(--accent-bg)]">
                       <span className="w-5 shrink-0 text-xs tabular-nums opacity-50">{index + 1}</span>
-                      {softwareIconById.get(item.id) ? (
-                        <img src={softwareIconById.get(item.id) as string} alt={item.title + ' 图标'} width={28} height={28} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-lg object-cover" />
-                      ) : (
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold" style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}>{item.title.slice(0, 1)}</span>
-                      )}
+                      <img src={softwareIconById.get(item.id) as string} alt={item.title + ' 图标'} width={28} height={28} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-7 w-7 shrink-0 rounded-lg object-cover" />
                       <span className="min-w-0 flex-1 truncate">{item.title}</span>
                       <span className="shrink-0 text-xs tabular-nums opacity-65">{numberText(item.views)} 次 · {numberText(item.visitors)} 人</span>
                     </Link>
