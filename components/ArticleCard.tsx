@@ -26,7 +26,7 @@ export default function ArticleCard({
       <Link href={'/articles/' + article.id} className="group flex h-full min-w-0 flex-1 flex-col">
         <span className="block aspect-video w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
           {article.coverUrl ? (
-            <img src={article.coverUrl} alt={article.title + ' 封面'} width={1920} height={1080} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
+            <img src={article.coverUrl} alt={article.title + ' 封面'} width={1920} height={1080} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-xs" style={{ color: 'var(--text-tertiary)' }}>暂无封面</span>
           )}
