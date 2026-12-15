@@ -135,7 +135,7 @@
 .admin-theme-root .admin-interactive-card:active{
   transform:scale(.96) translateY(1px);
   border-color:rgba(192,132,252,.8);
-  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 0 1px rgba(192,132,252,.5),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
+  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
 }
 .admin-theme-root .admin-interactive-control:active,
 .admin-theme-root button:not(:disabled):active,
@@ -144,7 +144,7 @@
   transform:scale(.96) translateY(1px);
   border-color:rgba(192,132,252,.8);
   color:var(--text-primary);
-  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 0 1px rgba(192,132,252,.5),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
+  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
 }
 .admin-theme-root .admin-interactive-card:focus-visible,
 .admin-theme-root .admin-interactive-control:focus-visible,
