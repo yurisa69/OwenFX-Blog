@@ -139,14 +139,14 @@ export default function ArticleSyncManager() {
       </section>
 
       <section id="sync-task-list" className="admin-panel scroll-mt-24">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <h2 className="font-semibold">文章同步任务</h2>
             <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>
               最近 100 条任务记录。冲突任务不会提供自动重试，以免旧版本覆盖新内容。
             </p>
           </div>
-          <RefreshButton onClick={() => void loadJobs()} loading={loading} label="刷新列表" className="ml-auto" />
+          <RefreshButton onClick={() => void loadJobs()} loading={loading} label="刷新列表" />
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" aria-label="任务状态筛选">

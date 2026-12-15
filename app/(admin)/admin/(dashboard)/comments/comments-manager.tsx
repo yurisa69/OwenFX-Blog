@@ -139,8 +139,8 @@ export default function CommentsManager() {
   }
 
   return <section className="admin-panel space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="评论状态">
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-wrap gap-2" role="tablist" aria-label="评论状态">
         {tabs.map(tab => <button key={tab.value} type="button" role="tab" aria-selected={filter === tab.value}
           onClick={() => setFilter(tab.value)}
           className="admin-interactive-control rounded-lg border px-3 py-2 text-sm transition"
@@ -148,7 +148,7 @@ export default function CommentsManager() {
           {tab.label}<span className="ml-2 text-xs opacity-70">{counts[tab.value]}</span>
         </button>)}
       </div>
-      <RefreshButton onClick={() => void load()} loading={loading} label="刷新评论" className="ml-auto" />
+      <RefreshButton onClick={() => void load()} loading={loading} label="刷新评论" />
     </div>
 
     {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
