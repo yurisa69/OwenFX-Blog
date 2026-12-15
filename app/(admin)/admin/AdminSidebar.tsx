@@ -77,17 +77,35 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
     if (navTimer.current) window.clearTimeout(navTimer.current);
   }, []);
 
+  // 侧边栏出现后空闲时预取所有功能页，点击时界面已备好，
+  // 按压交互一完成就直接显示，不在旧页面停留等待。
+  useEffect(() => {
+    const hrefs = ['/admin', ...navGroups.flatMap(group => group.items.map(item => item.href).filter((href): href is string => Boolean(href)))];
+    const prefetchAll = () => hrefs.forEach(href => router.prefetch(href));
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (idleWindow.requestIdleCallback) {
+      const idleId = idleWindow.requestIdleCallback(prefetchAll, { timeout: 2000 });
+      return () => idleWindow.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(prefetchAll, 300);
+    return () => window.clearTimeout(timer);
+  }, [router]);
+
   // 先完成按钮按压交互（沉降+辉光约 200ms），再切换界面，
   // 避免秒切和多个加载界面；选中态只保留新项一个。
   function navigateAfterPress(event: React.MouseEvent, href: string) {
     if (href === pathname) { setMobileOpen(false); return; }
     event.preventDefault();
+    router.prefetch(href);
     setPendingHref(href);
     if (navTimer.current) window.clearTimeout(navTimer.current);
     navTimer.current = window.setTimeout(() => {
       setMobileOpen(false);
       router.push(href);
-    }, 200);
+    }, 180);
   }
 
   useEffect(() => {
