@@ -100,14 +100,14 @@ export default function SoftwareLinkFeedbackButton({
         反馈失效
       </button>
       {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: 'rgba(2,6,23,.70)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)' }}
           onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="link-feedback-title"
             className="w-full max-w-md rounded-2xl border p-5 shadow-2xl"
             style={{ background: 'var(--bg-primary)', borderColor: 'var(--border-color)' }}>
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 id="link-feedback-title" className="font-semibold">反馈网盘链接问题</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label="关闭" className="text-xl opacity-60">×</button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="关闭" className="support-modal-close" style={{ position: 'static', flex: '0 0 auto' }}>×</button>
             </div>
             <form onSubmit={submit} className="space-y-3">
               <label className="block text-sm">
