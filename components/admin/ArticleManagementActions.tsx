@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 type Status = 'draft' | 'published' | 'archived' | 'trashed';
 
@@ -68,7 +69,7 @@ export default function ArticleManagementActions({
           <button type="button" className={deleteClass} disabled={busy} onClick={() => void run('permanent_delete')}>永久删除</button>
         </>
       )}
-      {busy && <span className="text-xs opacity-60">处理中…</span>}
+      {busy && <span className="inline-flex items-center gap-1.5 text-xs opacity-60"><LoadingSpinner size={13} />处理中…</span>}
       {message && <span role="status" className="basis-full text-left text-xs" style={{ color: 'var(--danger)' }}>{message}</span>}
     </div>
   );

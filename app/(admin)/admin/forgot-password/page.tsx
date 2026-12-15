@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin-client';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AdminForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -56,7 +57,7 @@ export default function AdminForgotPasswordPage() {
               <input type="email" required autoComplete="email" className="w-full rounded-xl border px-4 py-3 outline-none" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }} placeholder="管理员邮件地址" value={email} onChange={event => setEmail(event.target.value)} />
             </label>
             {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
-            <button disabled={busy} className="owenfx-btn owenfx-btn-primary w-full">{busy ? '发送中…' : '发送重置邮件'}</button>
+            <button disabled={busy} className="owenfx-btn owenfx-btn-primary w-full">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />发送中…</> : '发送重置邮件'}</button>
           </form>
         )}
         <p className="mt-6 text-center text-xs">

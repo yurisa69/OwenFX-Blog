@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import R2ImageUploader from '@/components/admin/R2ImageUploader';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 type SoftwareFilter = 'all' | 'published' | 'archived' | 'trashed' | 'draft';
 type LinkItem = { provider: string; label: string; share_url: string; access_code: string };
@@ -124,7 +125,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
           {links.length > 1 && <button type="button" className="text-left text-sm text-red-500" onClick={() => setLinks(items => items.filter((_, i) => i !== index))}>删除此链接</button>}
         </div>)}
       </div>
-      <div className="flex flex-wrap gap-2 sm:col-span-2"><button disabled={busy} className="owenfx-btn owenfx-btn-primary">{busy ? '保存中…' : editId ? '保存修改' : '保存软件草稿'}</button>{editId && <button type="button" className="owenfx-btn owenfx-btn-ghost" onClick={reset}>取消编辑</button>}</div>
+      <div className="flex flex-wrap gap-2 sm:col-span-2"><button disabled={busy} className="owenfx-btn owenfx-btn-primary">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />保存中…</> : editId ? '保存修改' : '保存软件草稿'}</button>{editId && <button type="button" className="owenfx-btn owenfx-btn-ghost" onClick={reset}>取消编辑</button>}</div>
       {error && <p className="text-sm text-red-500 sm:col-span-2">{error}</p>}
     </form>}
     <section className="admin-panel">

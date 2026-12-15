@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 type SyncState = 'pending' | 'github_written' | 'failed' | 'conflict' | 'completed';
 
@@ -111,7 +112,7 @@ export default function ArticleSyncManager() {
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           { label: '任务总数', value: jobs.length },
           { label: '待处理任务', value: counts.attention },
@@ -120,7 +121,7 @@ export default function ArticleSyncManager() {
         ].map(item => (
           <div className="admin-panel" key={item.label}>
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{item.label}</p>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : item.value}</p>
+            <p className="mt-2 flex min-h-8 items-center text-2xl font-semibold tabular-nums">{loading ? <LoadingSpinner size={22} label="正在加载同步统计" /> : item.value}</p>
           </div>
         ))}
       </section>
@@ -135,7 +136,7 @@ export default function ArticleSyncManager() {
           </div>
           <button type="button" onClick={() => void loadJobs()} disabled={loading}
             className="admin-nav-link disabled:cursor-not-allowed disabled:opacity-50">
-            {loading ? '刷新中…' : '刷新列表'}
+            {loading ? <><LoadingSpinner size={14} className="mr-1.5" />刷新中…</> : '刷新列表'}
           </button>
         </div>
 
@@ -163,7 +164,7 @@ export default function ArticleSyncManager() {
           style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{notice}</p>}
 
         {loading ? (
-          <p className="py-10 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}>正在读取任务…</p>
+          <p className="flex items-center justify-center gap-2 py-10 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}><LoadingSpinner size={18} />正在读取任务…</p>
         ) : visibleJobs.length === 0 ? (
           <div className="py-12 text-center">
             <p className="font-medium">当前筛选下没有任务</p>
@@ -209,7 +210,7 @@ export default function ArticleSyncManager() {
                     <button type="button" disabled={busyId !== null}
                       onClick={() => void retryJob(job)}
                       className="owenfx-btn owenfx-btn-ghost shrink-0 disabled:cursor-not-allowed disabled:opacity-50">
-                      {busyId === job.id ? '处理中…' : '安全重试'}
+                      {busyId === job.id ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '安全重试'}
                     </button>
                   )}
                 </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import PasswordInput from '@/components/PasswordInput';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AuthLoginPage() {
   const [email, setEmail] = useState('');
@@ -53,7 +54,7 @@ export default function AuthLoginPage() {
           <div className="flex justify-end">
             <Link href="/auth/forgot-password" className="text-xs underline" style={{ color: 'var(--accent)' }}>忘记密码？</Link>
           </div>
-          <button disabled={busy} className="owenfx-btn owenfx-btn-primary w-full">{busy ? '登录中…' : '登录'}</button>
+          <button disabled={busy} className="owenfx-btn owenfx-btn-primary w-full">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />登录中…</> : '登录'}</button>
         </form>
         <p className="mt-5 text-center text-xs opacity-70">没有账号？<Link href="/auth/register" className="underline" style={{ color: 'var(--accent)' }}>注册</Link></p>
       </div>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import ArticleActionIcon from '@/components/ArticleActionIcon';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import { getSupabaseBrowser } from '@/lib/supabase';
 import { formatChineseDateLocal } from '@/lib/date';
 
@@ -144,7 +145,7 @@ export default function BookmarksList({
             请检查网络连接后重试，现有收藏记录不会受到影响。
           </p>
           <button type="button" onClick={() => void loadPage(page)} disabled={loading} className="mt-5 rounded-xl border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50">
-            {loading ? '正在加载…' : '重新加载'}
+            {loading ? <><LoadingSpinner size={14} className="mr-1.5" />正在加载…</> : '重新加载'}
           </button>
         </div>
       ) : items.length === 0 ? (
@@ -196,7 +197,7 @@ export default function BookmarksList({
                     disabled={removingId !== null}
                     className="rounded-lg px-3 py-2 text-xs text-[var(--text-tertiary)] transition hover:bg-[var(--accent-bg)] hover:text-[var(--accent)] disabled:cursor-wait disabled:opacity-50"
                   >
-                    {removingId === item.id ? '处理中…' : '取消收藏'}
+                    {removingId === item.id ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '取消收藏'}
                   </button>
                 </div>
               </article>

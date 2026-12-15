@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 type Props = {
   kind: 'image' | 'software_icon';
@@ -72,7 +73,7 @@ export default function R2ImageUploader({ kind, label, alt, value, onChange }: P
         <input type="url" className="w-full rounded-lg border bg-transparent p-2 text-sm" placeholder="也可以直接填写 HTTPS 图片地址" value={value} onChange={event => onChange(event.target.value)} />
         <div className="flex flex-wrap items-center gap-2">
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={event => { void upload(event.target.files?.[0]); }} />
-          <button type="button" disabled={uploading} className="admin-nav-link disabled:opacity-50" onClick={() => inputRef.current?.click()}>{uploading ? '正在上传…' : '上传到 Cloudflare R2'}</button>
+          <button type="button" disabled={uploading} className="admin-nav-link disabled:opacity-50" onClick={() => inputRef.current?.click()}>{uploading ? <><LoadingSpinner size={14} className="mr-1.5" />正在上传…</> : '上传到 Cloudflare R2'}</button>
           {value && <button type="button" className="admin-nav-link" onClick={() => onChange('')}>移除图片</button>}
           <span className="text-xs opacity-50">JPG / PNG / WebP / GIF / AVIF，最大 5MB</span>
         </div>
