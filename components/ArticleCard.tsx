@@ -22,21 +22,25 @@ export default function ArticleCard({
   footer?: ReactNode;
 }) {
   return (
-    <article className={'owenfx-card flex min-w-0 flex-col overflow-hidden ' + className} style={style}>
-      <Link href={'/articles/' + article.id} className="group flex min-w-0 flex-1 flex-col">
-        {article.coverUrl && (
-          <span className="block aspect-[3/2] w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
-            <img src={article.coverUrl} alt={article.title + ' 封面'} width={1536} height={1024} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
-          </span>
-        )}
-        <span className="flex min-w-0 flex-1 flex-col p-5">
-          <span className="mb-3 line-clamp-2 font-semibold">{article.title}</span>
-          {article.dateLabel && (
-            <span className="mt-auto inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
-              {article.dateLabel}
-            </span>
+    <article className={'owenfx-card flex h-full min-w-0 flex-col overflow-hidden ' + className} style={style}>
+      <Link href={'/articles/' + article.id} className="group flex h-full min-w-0 flex-1 flex-col">
+        <span className="block aspect-video w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
+          {article.coverUrl ? (
+            <img src={article.coverUrl} alt={article.title + ' 封面'} width={1920} height={1080} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-contain" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-xs" style={{ color: 'var(--text-tertiary)' }}>暂无封面</span>
           )}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col p-5">
+          <span className="mb-3 line-clamp-2 min-h-[3.5rem] font-semibold">{article.title}</span>
+          <span className="mt-auto inline-flex min-h-5 items-center gap-1.5 text-xs" style={{ color: 'var(--text-tertiary)' }}>
+            {article.dateLabel ? (
+              <>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+                {article.dateLabel}
+              </>
+            ) : null}
+          </span>
         </span>
       </Link>
       {footer}
