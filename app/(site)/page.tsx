@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: articleRows } = await supabase.from('articles')
-    .select('id,title,excerpt,published_at,created_at,categories(name)')
+    .select('id,title,excerpt,cover_url,published_at,created_at,categories(name)')
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false }).limit(8);
@@ -15,6 +15,7 @@ export default async function HomePage() {
     title: article.title,
     category: article.categories?.name || '文章',
     description: article.excerpt || '',
+    coverUrl: article.cover_url || null,
     createdAt: formatChineseDate(article.published_at || article.created_at),
   }));
 

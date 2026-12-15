@@ -17,7 +17,7 @@ export default async function BookmarksPage() {
   const { data, error, count } = await supabase
     .from('article_interactions')
     .select(
-      'id,created_at,article:articles!inner(id,title,slug,excerpt,published_at,category:categories!articles_category_id_fkey(name,slug))',
+      'id,created_at,article:articles!inner(id,title,slug,excerpt,cover_url,published_at,category:categories!articles_category_id_fkey(name,slug))',
       { count: 'exact' },
     )
     .eq('user_id', user.id)

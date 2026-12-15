@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { readMarkdownFile } from '@/lib/github-articles';
+import ArticleCard from '@/components/ArticleCard';
 
 export const metadata: Metadata = {
   title: '全站搜索 — OwenFX',
@@ -13,6 +14,7 @@ type ArticleRow = {
   title: string;
   slug: string;
   excerpt: string | null;
+  cover_url: string | null;
   github_path: string | null;
   content_markdown: string | null;
   published_at: string | null;
@@ -93,7 +95,7 @@ export default async function SearchPage({
   const now = new Date().toISOString();
   const [articles, software, tagResult] = await Promise.all([
     fetchAllRows<ArticleRow>((from, to) => supabase.from('articles')
-      .select('id,title,slug,excerpt,github_path,content_markdown,published_at,created_at')
+      .select('id,title,slug,excerpt,cover_url,github_path,content_markdown,published_at,created_at')
       .eq('status', 'published')
       .or(`published_at.is.null,published_at.lte.${now}`)
       .order('published_at', { ascending: false })
@@ -192,10 +194,7 @@ export default async function SearchPage({
         {matchedArticles.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {matchedArticles.map(article => (
-              <Link key={article.id} href={'/articles/' + article.id} className="owenfx-card p-5 transition hover:-translate-y-0.5">
-                <h3 className="font-semibold">{article.title}</h3>
-                {article.excerpt && <p className="mt-2 line-clamp-3 text-sm text-[var(--text-secondary)]">{article.excerpt}</p>}
-              </Link>
+              <ArticleCard key={article.id} article={{ id: article.id, title: article.title, coverUrl: article.cover_url, description: article.excerpt }} className="transition hover:-translate-y-0.5" />
             ))}
           </div>
         ) : <p className="owenfx-card p-4 text-sm opacity-60">没有匹配的文章。</p>}
