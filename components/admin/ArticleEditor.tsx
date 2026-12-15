@@ -243,6 +243,10 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       setMessage('请先填写文章标题和 Slug');
       return;
     }
+    if (/[：:]/.test(title)) {
+      setMessage('文章标题请勿使用冒号（：或 :），请改用空格或破折号。');
+      return;
+    }
     const finalContent = mode === 'rich' && richRef.current ? htmlToMarkdown(richRef.current.innerHTML) : content;
     const finalIssues = nextStatus === 'published' ? validateArticleNumbering(finalContent) : [];
     if (finalIssues.length > 0) {
@@ -302,6 +306,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
           setTitle(event.target.value);
           if (!initial.id && !slug) setSlug(event.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `article-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
         }} maxLength={160} className="admin-input mt-2" placeholder="输入文章标题" />
+        <span className="mt-1 block text-xs" style={{ color: 'var(--text-tertiary)' }}>标题请勿使用中文或英文冒号，可用空格或破折号分隔。</span>
       </label>
       <label className="block text-sm">URL Slug
         <input value={slug} onChange={event => setSlug(event.target.value)} className="admin-input mt-2" placeholder="my-first-post" />
@@ -317,7 +322,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium">文章封面</p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>支持 JPG、PNG、WebP、GIF、AVIF，最大 20 MB；封面按 16:9 比例展示。</p>
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>支持 JPG、PNG、WebP、GIF、AVIF，最大 20 MB；建议使用 3:2 比例，推荐尺寸 1536 × 1024，预览和文章卡片均完整显示，不裁切。</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <input
@@ -338,12 +343,12 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
         </div>
       </div>
       {coverUrl ? (
-        <div className="relative aspect-video w-full max-w-2xl overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
+        <div className="relative aspect-[3/2] w-full max-w-2xl overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-contain" />
         </div>
       ) : (
-        <div className="flex aspect-video w-full max-w-2xl items-center justify-center rounded-xl border border-dashed text-sm" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)', background: 'var(--bg-secondary)' }}>
+        <div className="flex aspect-[3/2] w-full max-w-2xl items-center justify-center rounded-xl border border-dashed text-sm" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)', background: 'var(--bg-secondary)' }}>
           尚未设置封面
         </div>
       )}

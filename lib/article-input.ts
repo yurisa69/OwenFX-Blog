@@ -30,6 +30,10 @@ export function validateArticleWriteInput(
   const expectedBlobSha = typeof value.github_blob_sha === 'string' && value.github_blob_sha.length > 0
     ? value.github_blob_sha
     : null;
+
+  if (/[：:]/.test(title)) {
+    return { ok: false, status: 400, error: '文章标题不能包含中文或英文冒号，请改用空格或破折号。' };
+  }
   const hasCoverUrl = Object.prototype.hasOwnProperty.call(value, 'cover_url');
   let coverUrl: string | null = null;
   if (hasCoverUrl) {
