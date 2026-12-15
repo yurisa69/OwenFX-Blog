@@ -22,16 +22,16 @@ export default function ArticleCard({
   footer?: ReactNode;
 }) {
   return (
-    <article className={'owenfx-card flex h-full min-w-0 flex-col overflow-hidden ' + className} style={style}>
+    <article className={'owenfx-card flex h-full min-w-0 flex-col overflow-hidden rounded-3xl p-2 ' + className} style={style}>
       <Link href={'/articles/' + article.id} className="group flex h-full min-w-0 flex-1 flex-col">
-        <span className="block aspect-video w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
+        <span className="block aspect-video w-full shrink-0 overflow-hidden rounded-2xl bg-[var(--bg-secondary)]">
           {article.coverUrl ? (
             <img src={article.coverUrl} alt={article.title + ' 封面'} width={1920} height={1080} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-xs" style={{ color: 'var(--text-tertiary)' }}>暂无封面</span>
           )}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col p-5">
+        <span className="flex min-w-0 flex-1 flex-col px-3 pb-3 pt-4">
           <span className="mb-3 line-clamp-2 min-h-[3.5rem] font-semibold">{article.title}</span>
           <span className="mt-auto inline-flex min-h-5 items-center gap-1.5 text-xs" style={{ color: 'var(--text-tertiary)' }}>
             {article.dateLabel ? (
