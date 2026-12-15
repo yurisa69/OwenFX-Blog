@@ -14,10 +14,10 @@ export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme
   const switchTimeout = useRef<number | undefined>(undefined);
 
   // The server renders from the cookie; the init script may have corrected
-  // <html data-admin-theme> from localStorage before paint. Sync the icon to
-  // the actually applied theme once after mount.
+  // #admin-root's data-admin-theme from localStorage before paint. Sync the
+  // icon to the actually applied theme once after mount.
   useEffect(() => {
-    const applied = document.documentElement.getAttribute('data-admin-theme');
+    const applied = document.getElementById('admin-root')?.getAttribute('data-admin-theme');
     if (applied === 'light' || applied === 'dark') {
       setTheme(applied);
     }
@@ -28,14 +28,20 @@ export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme
 
   function handleToggle(event: React.MouseEvent<HTMLButtonElement>) {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    const root = document.documentElement;
+    // Admin theme is scoped to #admin-root only, independent of the public
+    // site's theme. Document background is synced so no white edges show.
+    const root = document.getElementById('admin-root');
     try { localStorage.setItem('admin-theme', next); } catch {}
     document.cookie = 'admin-theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
-    root.classList.add('theme-switching');
-    root.setAttribute('data-admin-theme', next);
+    root?.classList.add('theme-switching');
+    root?.setAttribute('data-admin-theme', next);
+    document.documentElement.style.backgroundColor = THEME_BACKGROUND[next];
+    document.documentElement.style.colorScheme = next;
+    document.body.style.backgroundColor = THEME_BACKGROUND[next];
+    document.body.style.colorScheme = next;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BACKGROUND[next]);
     if (switchTimeout.current) window.clearTimeout(switchTimeout.current);
-    switchTimeout.current = window.setTimeout(() => root.classList.remove('theme-switching'), 120);
+    switchTimeout.current = window.setTimeout(() => root?.classList.remove('theme-switching'), 120);
     setTheme(next);
     event.currentTarget.blur();
   }
