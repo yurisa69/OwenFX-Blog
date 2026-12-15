@@ -1,47 +1,45 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 type Theme = 'dark' | 'light';
 
-const THEME_BACKGROUND: Record<Theme, string> = {
-  dark: '#0b0f1a',
-  light: '#f8fafc',
-};
-
 export default function AdminThemeToggle({ initialTheme }: { initialTheme: Theme }) {
   const [theme, setTheme] = useState<Theme>(initialTheme);
-  const switchTimeout = useRef<number | undefined>(undefined);
 
-  // The server renders from the cookie; the init script may have corrected
-  // #admin-root's data-admin-theme from localStorage before paint. Sync the
-  // icon to the actually applied theme once after mount.
-  useEffect(() => {
-    const applied = document.getElementById('admin-root')?.getAttribute('data-admin-theme');
-    if (applied === 'light' || applied === 'dark') {
-      setTheme(applied);
+  useLayoutEffect(() => {
+    const root = document.getElementById('admin-root');
+    const cookieMatch = document.cookie.match(/(?:^|; )admin-theme=(dark|light)(?:;|$)/);
+    let stored: string | null = null;
+    try { stored = localStorage.getItem('admin-theme'); } catch {}
+    const saved: Theme = cookieMatch?.[1] === 'light' || (!cookieMatch && stored === 'light') ? 'light' : 'dark';
+
+    const background = saved === 'light' ? '#f8fafc' : '#0b0f1a';
+    root?.setAttribute('data-admin-theme', saved);
+    root?.style.setProperty('color-scheme', saved);
+    document.documentElement.style.colorScheme = saved;
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
+    setTheme(saved);
+
+    if (!cookieMatch) {
+      document.cookie = 'admin-theme=' + saved + '; Path=/; Max-Age=31536000; SameSite=Lax';
     }
-    return () => {
-      if (switchTimeout.current) window.clearTimeout(switchTimeout.current);
-    };
-  }, []);
+  }, [initialTheme]);
 
   function handleToggle(event: React.MouseEvent<HTMLButtonElement>) {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    // Admin theme is scoped to #admin-root only, independent of the public
-    // site's theme. Document background is synced so no white edges show.
     const root = document.getElementById('admin-root');
+    const background = next === 'light' ? '#f8fafc' : '#0b0f1a';
     try { localStorage.setItem('admin-theme', next); } catch {}
     document.cookie = 'admin-theme=' + next + '; Path=/; Max-Age=31536000; SameSite=Lax';
-    root?.classList.add('theme-switching');
     root?.setAttribute('data-admin-theme', next);
-    document.documentElement.style.backgroundColor = THEME_BACKGROUND[next];
+    root?.style.setProperty('color-scheme', next);
     document.documentElement.style.colorScheme = next;
-    document.body.style.backgroundColor = THEME_BACKGROUND[next];
-    document.body.style.colorScheme = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BACKGROUND[next]);
-    if (switchTimeout.current) window.clearTimeout(switchTimeout.current);
-    switchTimeout.current = window.setTimeout(() => root?.classList.remove('theme-switching'), 120);
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
     setTheme(next);
     event.currentTarget.blur();
   }

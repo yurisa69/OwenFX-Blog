@@ -69,10 +69,10 @@ export default function AdminResetPasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-12">
-      <section className="w-full max-w-md rounded-3xl border p-7 shadow-2xl sm:p-9" style={{ background: 'var(--admin-bg-glass)', borderColor: 'var(--admin-border-color)' }}>
-        <p className="text-xs font-semibold tracking-[.2em]" style={{ color: 'var(--admin-accent)' }}>OWENFX STUDIO</p>
-        <h1 className="mt-3 text-2xl font-bold" style={{ color: 'var(--admin-text-primary)' }}>重置后台密码</h1>
-        <p className="mb-6 mt-2 text-sm" style={{ color: 'var(--admin-text-secondary)' }}>请设置一个新的登录密码。</p>
+      <section className="w-full max-w-md rounded-3xl border p-7 shadow-2xl sm:p-9" style={{ background: 'var(--bg-glass)', borderColor: 'var(--border-color)' }}>
+        <p className="text-xs font-semibold tracking-[.2em]" style={{ color: 'var(--accent)' }}>OWENFX STUDIO</p>
+        <h1 className="mt-3 text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>重置后台密码</h1>
+        <p className="mb-6 mt-2 text-sm" style={{ color: 'var(--text-secondary)' }}>请设置一个新的登录密码。</p>
         {invalidLink && !ready ? (
           <>
             <p role="alert" className="mb-4 text-sm text-red-500">重置链接无效或已过期，请重新申请密码重置邮件。</p>
@@ -81,12 +81,12 @@ export default function AdminResetPasswordPage() {
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <label className="block space-y-2">
-              <span className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>新密码（至少 12 位）</span>
-              <input type="password" required minLength={12} autoComplete="new-password" className="w-full rounded-xl border px-4 py-3 outline-none" style={{ background: 'var(--admin-bg-secondary)', borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-primary)' }} value={newPassword} onChange={event => setNewPassword(event.target.value)} />
+              <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>新密码（至少 12 位）</span>
+              <input type="password" required minLength={12} autoComplete="new-password" className="w-full rounded-xl border px-4 py-3 outline-none" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }} value={newPassword} onChange={event => setNewPassword(event.target.value)} />
             </label>
             <label className="block space-y-2">
-              <span className="text-sm" style={{ color: 'var(--admin-text-secondary)' }}>确认新密码</span>
-              <input type="password" required minLength={12} autoComplete="new-password" className="w-full rounded-xl border px-4 py-3 outline-none" style={{ background: 'var(--admin-bg-secondary)', borderColor: 'var(--admin-border-color)', color: 'var(--admin-text-primary)' }} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} />
+              <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>确认新密码</span>
+              <input type="password" required minLength={12} autoComplete="new-password" className="w-full rounded-xl border px-4 py-3 outline-none" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-color)', color: 'var(--text-primary)' }} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} />
             </label>
             {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
             <button disabled={busy || !ready} className="owenfx-btn owenfx-btn-primary w-full">{busy ? '正在更新…' : '确认重置密码'}</button>

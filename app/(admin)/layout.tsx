@@ -14,28 +14,24 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// The admin theme is fully separate from the public site theme: the
-// data-admin-theme attribute lives on #admin-root only, never on <html>.
-// Fallback for visitors who only have the theme in localStorage (no cookie
-// yet): correct #admin-root before first paint to avoid a flash, and sync
-// the document background so no white edges show around the admin area.
-// When the cookie exists the server already rendered the right theme.
-// This script runs inside #admin-root, after the element exists.
 const adminThemeInitScript = `(() => {
   try {
+    const root = document.currentScript && document.currentScript.parentElement;
     const match = document.cookie.match(/(?:^|; )admin-theme=(dark|light)(?:;|$)/);
-    if (match) return;
     const stored = localStorage.getItem('admin-theme');
-    if (stored !== 'light' && stored !== 'dark') return;
-    const root = document.getElementById('admin-root');
-    const background = stored === 'light' ? '#f8fafc' : '#0b0f1a';
-    if (root) root.setAttribute('data-admin-theme', stored);
+    const theme = match ? match[1] : stored === 'light' || stored === 'dark' ? stored : 'dark';
+    const background = theme === 'light' ? '#f8fafc' : '#0b0f1a';
+    if (root) {
+      root.setAttribute('data-admin-theme', theme);
+      root.style.colorScheme = theme;
+    }
+    document.documentElement.style.colorScheme = theme;
     document.documentElement.style.backgroundColor = background;
-    document.documentElement.style.colorScheme = stored;
     document.body.style.backgroundColor = background;
-    document.body.style.colorScheme = stored;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
-    document.cookie = 'admin-theme=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
+    if (!match && (stored === 'light' || stored === 'dark')) {
+      document.cookie = 'admin-theme=' + stored + '; Path=/; Max-Age=31536000; SameSite=Lax';
+    }
   } catch {}
 })();`;
 
@@ -49,7 +45,7 @@ export default async function AdminRootLayout({ children }: { children: React.Re
       <head><meta name="theme-color" content={initialBackground} /></head>
       <body style={{ margin: 0, backgroundColor: initialBackground, colorScheme: initialTheme }}>
         <div id="admin-css-root" className={`admin-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`}>
-          <div id="admin-root" className="admin-theme-root antialiased" data-admin-theme={initialTheme} suppressHydrationWarning>
+          <div id="admin-root" className="admin-theme-root min-h-screen antialiased" data-admin-theme={initialTheme} suppressHydrationWarning>
             <script dangerouslySetInnerHTML={{ __html: adminThemeInitScript }} />
             {children}
           </div>

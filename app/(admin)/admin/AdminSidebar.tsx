@@ -182,7 +182,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
   function renderBrand() {
     return (
       <div className="admin-brand-header">
-        <Link href="/admin" className="admin-brand text-xl font-bold tracking-tight md:text-2xl" style={{ color: 'var(--admin-text-primary)' }}>
+        <Link href="/admin" className="admin-brand text-xl font-bold tracking-tight md:text-2xl" style={{ color: 'var(--text-primary)' }}>
           <span className="admin-brand-owen">Owe</span><span className="admin-brand-n">n</span><span className="admin-brand-f">F</span><span className="admin-brand-x">X</span>{' '}
           <span className="admin-gradient-text admin-brand-studio">Studio</span>
         </Link>

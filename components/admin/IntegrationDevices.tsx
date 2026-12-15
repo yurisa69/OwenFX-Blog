@@ -120,7 +120,7 @@ export default function IntegrationDevices() {
         <input className="admin-input min-w-[220px] flex-1" value={name} onChange={event => setName(event.target.value)} maxLength={100} required aria-label="设备名称"/>
         <button className="owenfx-btn owenfx-btn-primary" disabled={busy}>{busy ? '创建中…' : '创建授权密钥'}</button>
       </form>
-      {token && <div className="rounded-xl border p-3 space-y-2" style={{ borderColor: 'var(--admin-accent)' }}>
+      {token && <div className="rounded-xl border p-3 space-y-2" style={{ borderColor: 'var(--accent)' }}>
         <p className="text-sm font-medium">新授权密钥（仅显示这一次）</p>
         <code className="block break-all text-xs">{token}</code>
         <button type="button" className="owenfx-btn owenfx-btn-ghost" onClick={() => void copyToken()}>复制密钥</button>
@@ -130,8 +130,8 @@ export default function IntegrationDevices() {
     <section className="admin-panel space-y-3">
       <h2 className="font-semibold">导入接口</h2>
       <p className="text-xs opacity-70">将 OpenAPI Schema 导入支持 Actions / OpenAPI 的 ChatGPT 连接器，并配置下面的 Bearer 授权。</p><a className="text-sm underline" href="https://raw.githubusercontent.com/yurisa69/OwenFX-Blog/main/docs/openapi/owenfx-article-import.yaml" target="_blank" rel="noreferrer">打开 OwenFX OpenAPI Schema</a>
-      <code className="block break-all rounded-lg p-3 text-xs" style={{ background: 'var(--admin-bg-secondary)' }}>{endpoint}</code>
-      <pre className="overflow-x-auto rounded-lg p-3 text-xs leading-6" style={{ background: 'var(--admin-bg-secondary)' }}>{`POST ${endpoint}
+      <code className="block break-all rounded-lg p-3 text-xs" style={{ background: 'var(--bg-secondary)' }}>{endpoint}</code>
+      <pre className="overflow-x-auto rounded-lg p-3 text-xs leading-6" style={{ background: 'var(--bg-secondary)' }}>{`POST ${endpoint}
 Authorization: Bearer <你的授权密钥>
 Content-Type: application/json
 
@@ -152,7 +152,7 @@ Content-Type: application/json
       {!devices.length ? <p className="text-sm opacity-60">尚未创建导入授权。</p> : devices.map(device => {
         const expired = Boolean(currentTime !== null && device.expires_at && new Date(device.expires_at).getTime() <= currentTime);
         const status = device.active ? (expired ? '已过期' : '已启用') : '已撤销';
-        return <div key={device.id} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--admin-border-color)' }}>
+        return <div key={device.id} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" style={{ borderColor: 'var(--border-color)' }}>
           <div className="min-w-0">
             <p className="font-medium text-sm">{device.name} <span className="ml-2 text-xs opacity-65">{status}</span></p>
             <p className="text-xs opacity-60">{device.scopes.join(', ')} · {device.last_used_at ? `最近使用 ${formatChineseDateTime(device.last_used_at)}` : '尚未使用'} · {device.expires_at ? `有效期至 ${formatChineseDateLocal(device.expires_at)}` : '无过期时间'}</p>
