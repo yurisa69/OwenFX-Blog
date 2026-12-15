@@ -146,8 +146,6 @@
   color:var(--text-primary);
   box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 0 1px rgba(192,132,252,.5),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
 }
-.admin-theme-root .admin-sidebar-link{transition-duration:100ms;transition-timing-function:ease-out}
-.admin-theme-root .admin-sidebar-link:active{transform:scale(.97);border-color:var(--accent);box-shadow:none}
 .admin-theme-root .admin-interactive-card:focus-visible,
 .admin-theme-root .admin-interactive-control:focus-visible,
 .admin-theme-root button:not(:disabled):focus-visible,

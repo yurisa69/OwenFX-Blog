@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createAdminClient } from '@/lib/supabase/admin-client';
 import AdminThemeToggle from './AdminThemeToggle';
 
@@ -71,6 +71,24 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
   const [expandedGroups, setExpandedGroups] = useState<string[]>(navGroups.map(group => group.title));
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const effectivePathname = pendingHref ?? pathname;
+  const navTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => {
+    if (navTimer.current) window.clearTimeout(navTimer.current);
+  }, []);
+
+  // 先完成按钮按压交互（沉降+辉光约 200ms），再切换界面，
+  // 避免秒切和多个加载界面；选中态只保留新项一个。
+  function navigateAfterPress(event: React.MouseEvent, href: string) {
+    if (href === pathname) { setMobileOpen(false); return; }
+    event.preventDefault();
+    setPendingHref(href);
+    if (navTimer.current) window.clearTimeout(navTimer.current);
+    navTimer.current = window.setTimeout(() => {
+      setMobileOpen(false);
+      router.push(href);
+    }, 200);
+  }
 
   useEffect(() => {
     const activeGroup = navGroups.find(group =>
@@ -122,7 +140,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
         <Link
           href="/admin"
           title={compact ? overview.label : undefined}
-          onClick={() => { setPendingHref('/admin'); setMobileOpen(false); }}
+          onClick={event => navigateAfterPress(event, '/admin')}
           aria-current={isActivePath(effectivePathname, '/admin') ? 'page' : undefined}
           className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
         >
@@ -156,7 +174,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       key={item.label}
                       href={item.href}
                       title={compact ? item.label : undefined}
-                      onClick={() => { setPendingHref(item.href); setMobileOpen(false); }}
+                      onClick={event => { if (item.href) navigateAfterPress(event, item.href); }}
                       aria-current={isActivePath(effectivePathname, item.href) ? 'page' : undefined}
                       className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
                     >
