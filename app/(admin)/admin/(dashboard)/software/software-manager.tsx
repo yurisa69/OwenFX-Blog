@@ -21,11 +21,17 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
   const [links, setLinks] = useState<LinkItem[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   async function load() {
-    const response = await fetch('/api/admin/software');
-    const body = await response.json();
-    if (response.ok) setRows(body.software || []); else setError(body.error || '读取软件列表失败');
+    setLoading(true);
+    try {
+      const response = await fetch('/api/admin/software');
+      const body = await response.json();
+      if (response.ok) setRows(body.software || []); else setError(body.error || '读取软件列表失败');
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => { void load(); }, []);
 
@@ -97,7 +103,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
           className="admin-panel admin-interactive-card block w-full text-left"
           style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}>
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
-          <p className="mt-3 text-3xl font-bold tabular-nums">{stat.value}</p>
+          <p className="mt-3 flex min-h-9 items-center text-3xl font-bold tabular-nums">{loading ? <LoadingSpinner size={24} label="正在加载软件统计" /> : stat.value}</p>
           <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{stat.hint}</p>
         </button>;
       })}
@@ -133,7 +139,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
         <h2 className="font-semibold">{filterLabels[activeFilter]}</h2>
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>最多显示 300 个，按最近更新时间排序</p>
       </div>
-      {visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
+      {loading ? <p className="flex items-center justify-center gap-2 py-8 text-center text-sm opacity-60"><LoadingSpinner size={18} />正在读取软件…</p> : visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
         <div className="flex min-w-0 items-center gap-3">
           <span aria-label={`第 ${index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{index + 1}</span>
           {row.image_url ? <img src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--bg-tertiary)' }} />}
