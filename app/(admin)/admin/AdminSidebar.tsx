@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { createAdminClient } from '@/lib/supabase/admin-client';
 import AdminThemeToggle from './AdminThemeToggle';
 import { useScrollLock } from '@/lib/use-scroll-lock';
@@ -282,7 +283,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
         {renderNavigation(collapsed)}
       </aside>
 
-      {mobileOpen && (
+      {mobileOpen && typeof document !== 'undefined' && document.getElementById('admin-root') && createPortal(
         <div className="admin-sidebar-mobile-overlay lg:hidden">
           <button
             type="button"
@@ -304,7 +305,8 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
             </div>
             {renderNavigation()}
           </aside>
-        </div>
+        </div>,
+        document.getElementById('admin-root')!,
       )}
     </>
   );
