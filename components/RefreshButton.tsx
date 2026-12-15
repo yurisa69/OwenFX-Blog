@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 type RefreshButtonProps = {
   onClick: () => void;
@@ -15,16 +15,52 @@ type RefreshButtonProps = {
  */
 export default function RefreshButton({ onClick, loading = false, label = '刷新', className = '' }: RefreshButtonProps) {
   const gradientId = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const [pulseKey, setPulseKey] = useState(0);
+  const pulseTimeout = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => {
+    if (pulseTimeout.current) window.clearTimeout(pulseTimeout.current);
+  }, []);
+
+  function handleClick() {
+    setPulseKey(key => key + 1);
+    if (pulseTimeout.current) window.clearTimeout(pulseTimeout.current);
+    pulseTimeout.current = window.setTimeout(() => setPulseKey(0), 1000);
+    onClick();
+  }
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={handleClick}
       disabled={loading}
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       style={{ borderColor: 'var(--border-color, rgba(148,163,184,0.35))' }}
     >
+      {pulseKey > 0 && (
+        <span key={pulseKey} aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <span
+            className="absolute inset-0 animate-ping rounded-full"
+            style={{
+              animationDuration: '0.9s',
+              background: 'conic-gradient(from 0deg,#f87171,#fb923c,#facc15,#4ade80,#38bdf8,#818cf8,#e879f9,#f87171)',
+              WebkitMask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
+              mask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
+            }}
+          />
+          <span
+            className="absolute inset-0 animate-ping rounded-full"
+            style={{
+              animationDuration: '0.9s',
+              animationDelay: '0.25s',
+              background: 'conic-gradient(from 180deg,#38bdf8,#818cf8,#e879f9,#f87171,#fb923c,#facc15,#4ade80,#38bdf8)',
+              WebkitMask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
+              mask: 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))',
+            }}
+          />
+        </span>
+      )}
       <svg
         width="18"
         height="18"
