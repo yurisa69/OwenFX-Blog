@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import RefreshButton from '@/components/RefreshButton';
 
 type CommentStatus = 'pending' | 'approved' | 'rejected' | 'spam' | 'deleted';
 type CommentRow = {
@@ -147,7 +148,7 @@ export default function CommentsManager() {
           {tab.label}<span className="ml-2 text-xs opacity-70">{counts[tab.value]}</span>
         </button>)}
       </div>
-      <button type="button" className="admin-nav-link" onClick={() => void load()} disabled={loading}>刷新</button>
+      <RefreshButton onClick={() => void load()} loading={loading} label="刷新评论" className="ml-auto" />
     </div>
 
     {error && <p role="alert" className="text-sm text-red-500">{error}</p>}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import RefreshButton from '@/components/RefreshButton';
 
 type SyncState = 'pending' | 'github_written' | 'failed' | 'conflict' | 'completed';
 
@@ -145,10 +146,7 @@ export default function ArticleSyncManager() {
               最近 100 条任务记录。冲突任务不会提供自动重试，以免旧版本覆盖新内容。
             </p>
           </div>
-          <button type="button" onClick={() => void loadJobs()} disabled={loading}
-            className="admin-nav-link disabled:cursor-not-allowed disabled:opacity-50">
-            {loading ? '刷新中…' : '刷新列表'}
-          </button>
+          <RefreshButton onClick={() => void loadJobs()} loading={loading} label="刷新列表" className="ml-auto" />
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" aria-label="任务状态筛选">
