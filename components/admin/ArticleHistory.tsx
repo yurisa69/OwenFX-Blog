@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatChineseDateTime } from '@/lib/date';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 type Revision = {
   id: string;
@@ -48,7 +49,7 @@ export default function ArticleHistory({ articleId, revisions }: { articleId: st
         </div>
         <button type="button" disabled={Boolean(busyId) || !revision.github_path || !revision.github_sha}
           className="admin-nav-link" onClick={() => void restore(revision)}>
-          {busyId === revision.id ? '恢复中…' : '恢复此版本'}
+          {busyId === revision.id ? <><LoadingSpinner size={14} className="mr-1.5" />恢复中…</> : '恢复此版本'}
         </button>
       </div>
     ))}

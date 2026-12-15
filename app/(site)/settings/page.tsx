@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabase';
 import PasswordInput from '@/components/PasswordInput';
 import Avatar from '@/components/Avatar';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import {
   isSupportedRegistrationEmail,
   REGISTRATION_EMAIL_UNSUPPORTED_MESSAGE,
@@ -264,7 +265,7 @@ export default function SettingsPage() {
   };
 
   if (loading) {
-    return <div className="account-settings-page"><div className="account-settings-loading">正在加载账号设置…</div></div>;
+    return <div className="account-settings-page"><div className="account-settings-loading flex items-center justify-center gap-2"><LoadingSpinner size={18} />正在加载账号设置…</div></div>;
   }
 
   return (
@@ -316,7 +317,7 @@ export default function SettingsPage() {
           <label htmlFor="account-email">新邮件地址</label>
           <input id="account-email" className="form-input" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="输入新的邮件地址" />
           <button type="submit" className="profile-primary-action account-settings-submit" disabled={emailBusy || !user?.email}>
-            {emailBusy ? '发送验证邮件中…' : '发送邮件验证'}
+            {emailBusy ? <><LoadingSpinner size={14} className="mr-1.5" />发送验证邮件中…</> : '发送邮件验证'}
           </button>
         </form>
       </section>

@@ -1,7 +1,10 @@
 'use client';
 
 import { Children, isValidElement, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import TrackLink from '@/components/TrackLink';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 const reasons = [
   { value: 'expired', label: '分享链接已失效' },
@@ -22,6 +25,7 @@ export default function SoftwareLinkFeedbackButton({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  useScrollLock(open);
   const [reason, setReason] = useState('expired');
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
@@ -96,15 +100,15 @@ export default function SoftwareLinkFeedbackButton({
         className="text-[10px] opacity-55 transition hover:opacity-100 hover:text-[var(--accent)]">
         反馈失效
       </button>
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+      {open && typeof document !== 'undefined' && document.getElementById('site-root') && createPortal(
+        <div className="support-modal-overlay"
           onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="link-feedback-title"
             className="w-full max-w-md rounded-2xl border p-5 shadow-2xl"
             style={{ background: 'var(--bg-primary)', borderColor: 'var(--border-color)' }}>
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 id="link-feedback-title" className="font-semibold">反馈网盘链接问题</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label="关闭" className="text-xl opacity-60">×</button>
+              <button type="button" onClick={() => setOpen(false)} aria-label="关闭" className="support-modal-close" style={{ position: 'static', flex: '0 0 auto' }}>×</button>
             </div>
             <form onSubmit={submit} className="space-y-3">
               <label className="block text-sm">
@@ -126,11 +130,12 @@ export default function SoftwareLinkFeedbackButton({
               {loginRequired && <a className="text-sm underline" href={'/auth/login?next=' + encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname : '/')}>前往登录</a>}
               <div className="flex justify-end gap-2 pt-1">
                 <button type="button" onClick={() => setOpen(false)} className="rounded-full border px-4 py-2 text-sm" style={{ borderColor: 'var(--border-color)' }}>取消</button>
-                <button type="submit" disabled={busy} className="owenfx-btn owenfx-btn-primary">{busy ? '提交中…' : '提交反馈'}</button>
+                <button type="submit" disabled={busy} className="owenfx-btn owenfx-btn-primary">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />提交中…</> : '提交反馈'}</button>
               </div>
             </form>
           </section>
-        </div>
+        </div>,
+        document.getElementById('site-root')!,
       )}
     </div>
   );

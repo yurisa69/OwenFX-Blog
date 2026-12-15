@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { markdownToHtml } from '@/lib/markdown';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import { sanitizePastedHtml } from '@/lib/pasted-html-sanitizer';
 import { htmlToMarkdown } from '@/lib/article-editor-conversion';
 import { autoFixArticleNumbering, validateArticleNumbering } from '@/lib/article-numbering';
@@ -355,13 +356,13 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       </div>
       <div className="flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => void uploadImage(event.target.files?.[0])} />
-        <button type="button" className="admin-tab" disabled={uploadBusy} onClick={() => fileRef.current?.click()}>{uploadBusy ? '上传中…' : '上传 R2 媒体'}</button>
+        <button type="button" className="admin-tab" disabled={uploadBusy} onClick={() => fileRef.current?.click()}>{uploadBusy ? <><LoadingSpinner size={14} className="mr-1.5" />上传中…</> : '上传 R2 媒体'}</button>
         <button type="button" className="admin-tab" onClick={() => setPreview(!preview)}>{preview ? '返回编辑' : '预览文章'}</button>
       </div>
     </div>
 
     {preview ? <article className="admin-preview prose-block">
-      {previewLoading ? <p>正在生成预览…</p> : previewError ? <p role="alert">{previewError}</p> : <div dangerouslySetInnerHTML={{ __html: previewHtml }} />}
+      {previewLoading ? <p className="flex items-center gap-2"><LoadingSpinner size={16} />正在生成预览…</p> : previewError ? <p role="alert">{previewError}</p> : <div dangerouslySetInnerHTML={{ __html: previewHtml }} />}
     </article> :
       mode === 'markdown' ? <textarea value={content} onChange={event => setContent(event.target.value)} rows={22} className="admin-input font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} /> :
         <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
@@ -458,8 +459,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
       <p className="text-sm" aria-live="polite" style={{ color: message.includes('失败') || message.includes('不能为空') ? 'var(--danger)' : 'var(--text-secondary)' }}>{message || `${content.length.toLocaleString()} 字符 · 当前状态：${status === 'published' ? '已发布' : '草稿'}`}</p>
       <div className="flex gap-2">
-        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? '保存中…' : '保存草稿'}</button>
-        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? '处理中…' : numberingIssues.length > 0 ? '修正更新' : status === 'published' ? '更新发布' : '发布文章'}</button>
+        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />保存中…</> : '保存草稿'}</button>
+        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : numberingIssues.length > 0 ? '修正更新' : status === 'published' ? '更新发布' : '发布文章'}</button>
       </div>
     </div>
 

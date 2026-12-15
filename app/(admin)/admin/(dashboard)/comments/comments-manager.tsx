@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import RefreshButton from '@/components/RefreshButton';
 
 type CommentStatus = 'pending' | 'approved' | 'rejected' | 'spam' | 'deleted';
 type CommentRow = {
@@ -137,22 +139,22 @@ export default function CommentsManager() {
   }
 
   return <section className="admin-panel space-y-4">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="评论状态">
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 flex-1 flex-wrap gap-2" role="tablist" aria-label="评论状态">
         {tabs.map(tab => <button key={tab.value} type="button" role="tab" aria-selected={filter === tab.value}
           onClick={() => setFilter(tab.value)}
-          className="rounded-lg border px-3 py-2 text-sm transition"
-          style={{ borderColor: filter === tab.value ? 'var(--accent)' : 'var(--border-color)', background: filter === tab.value ? 'var(--accent-bg)' : 'transparent', color: filter === tab.value ? 'var(--accent)' : 'var(--text-secondary)' }}>
+          className="admin-interactive-control rounded-lg border px-3 py-2 text-sm transition"
+          style={{ borderColor: filter === tab.value ? 'transparent' : 'var(--border-color)', background: filter === tab.value ? 'var(--accent-bg)' : 'transparent', color: filter === tab.value ? 'var(--accent)' : 'var(--text-secondary)' }}>
           {tab.label}<span className="ml-2 text-xs opacity-70">{counts[tab.value]}</span>
         </button>)}
       </div>
-      <button type="button" className="admin-nav-link" onClick={() => void load()} disabled={loading}>刷新</button>
+      <RefreshButton onClick={() => void load()} loading={loading} label="刷新评论" />
     </div>
 
     {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
     {notice && <p role="status" className="text-sm" style={{ color: 'var(--accent)' }}>{notice}</p>}
 
-    {loading ? <p className="py-8 text-center text-sm opacity-60">正在读取评论…</p>
+    {loading ? <p className="flex items-center justify-center gap-2 py-8 text-center text-sm opacity-60"><LoadingSpinner size={18} />正在读取评论…</p>
       : visibleRows.length === 0 ? <p className="py-10 text-center text-sm opacity-60">{filter === 'pending' ? '目前没有待审核评论。' : '此分类暂无评论。'}</p>
       : <div className="space-y-3">
         {visibleRows.map(row => {
@@ -178,16 +180,16 @@ export default function CommentsManager() {
               <div className="flex flex-wrap gap-2">
                 {row.status === 'spam' || row.status === 'deleted' ? (
                   <>
-                    <button type="button" disabled={busy} className="owenfx-btn owenfx-btn-primary !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'restore')}>{busy ? '处理中…' : '恢复'}</button>
+                    <button type="button" disabled={busy} className="owenfx-btn owenfx-btn-primary !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'restore')}>{busy ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '恢复'}</button>
                     <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void permanentlyDelete(row)}>永久删除</button>
                   </>
                 ) : (
                   <>
-                    {row.status !== 'approved' && <button type="button" disabled={busy} className="owenfx-btn owenfx-btn-primary !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'approved')}>{busy ? '处理中…' : '通过'}</button>}
+                    <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'delete')}>删除</button>
                     {row.status !== 'rejected' && <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'rejected')}>拒绝</button>}
                     <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'spam')}>标记垃圾</button>
-                    <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void runAction(row, 'delete')}>删除</button>
-                    {row.status !== 'pending' && <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'pending')}>退回待审核</button>}
+                    {row.status !== 'approved' && <button type="button" disabled={busy} className="owenfx-btn owenfx-btn-primary !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'approved')}>{busy ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '通过'}</button>}
+                    {row.status !== 'pending' && <button type="button" disabled={busy} className="admin-nav-link !px-3 !py-1.5 text-xs" onClick={() => void updateStatus(row, 'pending')}>审核评论</button>}
                   </>
                 )}
               </div>

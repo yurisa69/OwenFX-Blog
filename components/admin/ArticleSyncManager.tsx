@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import RefreshButton from '@/components/RefreshButton';
 
 type SyncState = 'pending' | 'github_written' | 'failed' | 'conflict' | 'completed';
 
@@ -20,7 +22,7 @@ type SyncJob = {
   retryable: boolean;
 };
 
-type Filter = 'all' | 'attention' | 'conflict' | 'completed';
+type Filter = 'all' | 'attention' | 'failed' | 'conflict' | 'completed';
 
 const stateLabels: Record<SyncState, string> = {
   pending: '待处理',
@@ -78,6 +80,7 @@ export default function ArticleSyncManager() {
 
   const visibleJobs = useMemo(() => jobs.filter(job => {
     if (filter === 'attention') return ['pending', 'github_written', 'failed'].includes(job.state);
+    if (filter === 'failed') return job.state === 'failed';
     if (filter === 'conflict') return job.state === 'conflict';
     if (filter === 'completed') return job.state === 'completed';
     return true;
@@ -111,46 +114,54 @@ export default function ArticleSyncManager() {
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { label: '任务总数', value: jobs.length },
-          { label: '待处理任务', value: counts.attention },
-          { label: '失败任务', value: counts.failed },
-          { label: '冲突任务', value: counts.conflict },
-        ].map(item => (
-          <div className="admin-panel" key={item.label}>
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {([
+          { label: '任务总数', value: jobs.length, filter: 'all' },
+          { label: '待处理任务', value: counts.attention, filter: 'attention' },
+          { label: '失败任务', value: counts.failed, filter: 'failed' },
+          { label: '冲突任务', value: counts.conflict, filter: 'conflict' },
+        ] as const).map(item => (
+          <button
+            type="button"
+            className="admin-panel admin-interactive-card text-left"
+            key={item.label}
+            aria-pressed={filter === item.filter}
+            onClick={() => {
+              setFilter(item.filter);
+              document.getElementById('sync-task-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{item.label}</p>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : item.value}</p>
-          </div>
+            <p className="mt-2 flex min-h-8 items-center text-2xl font-semibold tabular-nums">{loading ? <LoadingSpinner size={22} label="正在加载同步统计" /> : item.value}</p>
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>点击查看{item.label}</p>
+          </button>
         ))}
       </section>
 
-      <section className="admin-panel">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <section id="sync-task-list" className="admin-panel scroll-mt-24">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
             <h2 className="font-semibold">文章同步任务</h2>
             <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>
               最近 100 条任务记录。冲突任务不会提供自动重试，以免旧版本覆盖新内容。
             </p>
           </div>
-          <button type="button" onClick={() => void loadJobs()} disabled={loading}
-            className="admin-nav-link disabled:cursor-not-allowed disabled:opacity-50">
-            {loading ? '刷新中…' : '刷新列表'}
-          </button>
+          <RefreshButton onClick={() => void loadJobs()} loading={loading} label="刷新列表" />
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" aria-label="任务状态筛选">
           {([
             ['all', '全部'],
-            ['attention', '待处理 / 失败'],
-            ['conflict', '版本冲突'],
+            ['failed', '失败'],
+            ['attention', '待处理'],
             ['completed', '已完成'],
+            ['conflict', '版本冲突'],
           ] as const).map(([value, label]) => (
             <button key={value} type="button" onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className="rounded-lg border px-3 py-2 text-xs transition-colors"
+              className="admin-interactive-control rounded-lg border px-3 py-2 text-xs transition-colors"
               style={{
-                borderColor: filter === value ? 'var(--accent)' : 'var(--border-color)',
+                borderColor: filter === value ? 'transparent' : 'var(--border-color)',
                 background: filter === value ? 'var(--accent-bg)' : 'transparent',
                 color: filter === value ? 'var(--accent)' : 'var(--text-secondary)',
               }}>
@@ -163,7 +174,7 @@ export default function ArticleSyncManager() {
           style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{notice}</p>}
 
         {loading ? (
-          <p className="py-10 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}>正在读取任务…</p>
+          <p className="flex items-center justify-center gap-2 py-10 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}><LoadingSpinner size={18} />正在读取任务…</p>
         ) : visibleJobs.length === 0 ? (
           <div className="py-12 text-center">
             <p className="font-medium">当前筛选下没有任务</p>
@@ -209,7 +220,7 @@ export default function ArticleSyncManager() {
                     <button type="button" disabled={busyId !== null}
                       onClick={() => void retryJob(job)}
                       className="owenfx-btn owenfx-btn-ghost shrink-0 disabled:cursor-not-allowed disabled:opacity-50">
-                      {busyId === job.id ? '处理中…' : '安全重试'}
+                      {busyId === job.id ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '安全重试'}
                     </button>
                   )}
                 </div>

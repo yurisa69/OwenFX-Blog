@@ -14,6 +14,7 @@ const splash = Splash({ variable: '--font-splash', subsets: ['latin'], weight: '
 const caramel = Caramel({ variable: '--font-caramel', subsets: ['latin'], weight: '400', display: 'swap' });
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://owenfx-blog.vercel.app';
 
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'OwenFX — 软件与文章', template: '%s' },
@@ -32,15 +33,26 @@ export const metadata: Metadata = {
 const themeInitScript = `(() => {
   try {
     const theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', theme);
+    const root = document.getElementById('site-root');
+    if (!root) return;
+    const background = theme === 'light' ? '#f8fafc' : '#0b0f1a';
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
     document.documentElement.style.colorScheme = theme;
+    document.documentElement.style.backgroundColor = background;
+    document.body.style.backgroundColor = background;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
   } catch {
-    document.documentElement.setAttribute('data-theme', 'dark');
+    const root = document.getElementById('site-root');
+    if (root) { root.setAttribute('data-theme', 'dark'); root.style.colorScheme = 'dark'; }
     document.documentElement.style.colorScheme = 'dark';
+    document.documentElement.style.backgroundColor = '#0b0f1a';
+    document.body.style.backgroundColor = '#0b0f1a';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0f1a');
   }
 })();`;
 
-const criticalLayoutStyle = `html{overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable}body{margin:0;background:var(--bg-primary,#0b0f1a);color:var(--text-primary,#f1f5f9)}`;
+const criticalLayoutStyle = `#site-root{min-height:100vh;box-sizing:border-box;background:var(--bg-primary,#0b0f1a);color:var(--text-primary,#f1f5f9)}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let initialUser: { id: string; name: string; email?: string | null; avatar_url: string | null } | null = null;
@@ -76,20 +88,28 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {}
 
   return (
-    <html lang="zh-CN" className={`${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable} h-full antialiased`} style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable' }} data-theme="dark" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /><style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} /></head>
-      <body style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
-        <ThemeProvider>
-          <Navbar initialUser={initialUser} />
-          <PageViewTracker />
-          <main style={{ paddingTop: '56px', overflowX: 'hidden' }}>
-            <div className="max-w-6xl mx-auto min-h-[calc(100vh-3.5rem)] pb-[5.5rem] md:pb-0" style={{ paddingLeft: '24px', paddingRight: '24px' }}>
-              {children}
-            </div>
-          </main>
-          <BackToTop />
-          <ScrollToTop />
-        </ThemeProvider>
+    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth', backgroundColor: '#0b0f1a', colorScheme: 'dark' }} suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" content="#0b0f1a" />
+        <style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} />
+      </head>
+      <body style={{ margin: 0, backgroundColor: '#0b0f1a', colorScheme: 'dark' }}>
+        <div id="site-root" className={`site-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`} data-theme="dark" suppressHydrationWarning>
+          <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+          <div className="min-h-screen antialiased">
+            <ThemeProvider>
+              <Navbar initialUser={initialUser} />
+              <PageViewTracker />
+              <main style={{ paddingTop: '56px', overflowX: 'hidden' }}>
+                <div className="max-w-6xl mx-auto min-h-[calc(100vh-3.5rem)] pb-[5.5rem] md:pb-0" style={{ paddingLeft: '24px', paddingRight: '24px' }}>
+                  {children}
+                </div>
+              </main>
+              <BackToTop />
+              <ScrollToTop />
+            </ThemeProvider>
+          </div>
+        </div>
       </body>
     </html>
   );

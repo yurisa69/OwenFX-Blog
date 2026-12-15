@@ -75,7 +75,7 @@ export default async function AdminArticlesPage({
       href: '/admin/articles?status=archived',
     },
     {
-      key: 'trash' as const,
+      key: 'trashed' as const,
       label: '回收站',
       value: trashError ? null : trashCount,
       hint: '已删除、可恢复的文章',
@@ -101,7 +101,7 @@ export default async function AdminArticlesPage({
         </div>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         {stats.map(stat => {
           const isActive = stat.key === activeFilter;
           const cardContent = (
@@ -117,10 +117,10 @@ export default async function AdminArticlesPage({
           return stat.href ? (
             <Link
               aria-current={isActive ? 'page' : undefined}
-              className="admin-panel block transition-colors hover:border-[var(--accent)]"
+              className="admin-panel admin-interactive-card block"
               href={stat.href}
               key={stat.key}
-              style={isActive ? { borderColor: 'var(--accent)', background: 'var(--accent-bg)' } : undefined}
+              style={isActive ? { borderColor: 'transparent', background: 'var(--accent-bg)' } : undefined}
             >
               {cardContent}
             </Link>

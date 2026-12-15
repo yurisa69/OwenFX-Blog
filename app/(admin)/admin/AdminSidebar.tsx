@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createAdminClient } from '@/lib/supabase/admin-client';
 import AdminThemeToggle from './AdminThemeToggle';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 type NavItem = {
   label: string;
@@ -21,9 +22,9 @@ const navGroups: Array<{
   items: NavItem[];
 }> = [
   {
-    title: 'Studio',
-    description: '内容创作',
-    short: 'S',
+    title: '内容创作',
+    description: '',
+    short: '✎',
     items: [
       { label: '文章管理', href: '/admin/articles', icon: '▤' },
       { label: '同步任务', href: '/admin/article-sync', icon: '↻' },
@@ -69,6 +70,48 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<string[]>(navGroups.map(group => group.title));
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [sweepHref, setSweepHref] = useState<string | null>(null);
+  const effectivePathname = pendingHref ?? pathname;
+  const navTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => {
+    if (navTimer.current) window.clearTimeout(navTimer.current);
+  }, []);
+
+  // 侧边栏出现后空闲时预取所有功能页，点击时界面已备好，
+  // 按压交互一完成就直接显示，不在旧页面停留等待。
+  useEffect(() => {
+    const hrefs = ['/admin', ...navGroups.flatMap(group => group.items.map(item => item.href).filter((href): href is string => Boolean(href)))];
+    const prefetchAll = () => hrefs.forEach(href => router.prefetch(href));
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (idleWindow.requestIdleCallback) {
+      const idleId = idleWindow.requestIdleCallback(prefetchAll, { timeout: 2000 });
+      return () => idleWindow.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(prefetchAll, 300);
+    return () => window.clearTimeout(timer);
+  }, [router]);
+
+  // 先完成按钮按压交互（沉降+辉光约 200ms），再切换界面，
+  // 避免秒切和多个加载界面；选中态只保留新项一个。
+  function navigateAfterPress(event: React.MouseEvent, href: string) {
+    if (href === pathname) { setMobileOpen(false); return; }
+    event.preventDefault();
+    router.prefetch(href);
+    setPendingHref(href);
+    setSweepHref(null);
+    requestAnimationFrame(() => setSweepHref(href));
+    window.setTimeout(() => setSweepHref(current => (current === href ? null : current)), 900);
+    if (navTimer.current) window.clearTimeout(navTimer.current);
+    navTimer.current = window.setTimeout(() => {
+      setMobileOpen(false);
+      router.push(href);
+    }, 180);
+  }
 
   useEffect(() => {
     const activeGroup = navGroups.find(group =>
@@ -80,18 +123,10 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
         : [...current, activeGroup.title]);
     }
     setMobileOpen(false);
+    setPendingHref(null);
   }, [pathname]);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileOpen]);
+  useScrollLock(mobileOpen);
 
   async function signOutAdmin() {
     setLogoutBusy(true);
@@ -119,8 +154,9 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
         <Link
           href="/admin"
           title={compact ? overview.label : undefined}
-          aria-current={isActivePath(pathname, '/admin') ? 'page' : undefined}
-          className={`admin-sidebar-link ${isActivePath(pathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
+          onClick={event => navigateAfterPress(event, '/admin')}
+          aria-current={isActivePath(effectivePathname, '/admin') ? 'page' : undefined}
+          className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, '/admin') ? 'admin-sidebar-link-active' : ''} ${sweepHref === '/admin' ? 'admin-sidebar-link-sweep' : ''}`}
         >
           <span className="admin-sidebar-icon" aria-hidden="true">{overview.icon}</span>
           <span className="admin-sidebar-link-label">{overview.label}</span>
@@ -128,13 +164,13 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
 
         {navGroups.map(group => {
           const expanded = expandedGroups.includes(group.title);
-          const hasActiveItem = group.items.some(item => item.href && isActivePath(pathname, item.href));
+          const hasActiveItem = group.items.some(item => item.href && isActivePath(effectivePathname, item.href));
 
           return (
             <div className="admin-sidebar-group" key={group.title}>
               <button
                 type="button"
-                className={`admin-sidebar-group-toggle ${hasActiveItem ? 'admin-sidebar-group-active' : ''}`}
+                className={`admin-sidebar-group-toggle admin-interactive-control ${hasActiveItem ? 'admin-sidebar-group-active' : ''}`}
                 onClick={() => toggleGroup(group.title)}
                 aria-expanded={expanded}
                 title={compact ? group.title : undefined}
@@ -152,8 +188,9 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       key={item.label}
                       href={item.href}
                       title={compact ? item.label : undefined}
-                      aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                      className={`admin-sidebar-link ${isActivePath(pathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
+                      onClick={event => { if (item.href) navigateAfterPress(event, item.href); }}
+                      aria-current={isActivePath(effectivePathname, item.href) ? 'page' : undefined}
+                      className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, item.href) ? 'admin-sidebar-link-active' : ''} ${sweepHref === item.href ? 'admin-sidebar-link-sweep' : ''}`}
                     >
                       <span className="admin-sidebar-icon" aria-hidden="true">{item.icon}</span>
                       <span className="admin-sidebar-link-label">{item.label}</span>
@@ -190,16 +227,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
     );
   }
 
-  function renderFooter() {
-    return (
-      <div className="admin-sidebar-footer">
-        <Link href="/" className="admin-sidebar-link" title={collapsed ? "BLOG" : undefined}>
-          <span className="admin-gradient-text font-semibold tracking-wide">BLOG »</span>
-        </Link>
-      </div>
-    );
-  }
-
   return (
     <>
       <div className="admin-glass-nav fixed inset-x-0 top-0 z-50">
@@ -207,7 +234,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           <div className="flex items-center gap-2">
           <button
             type="button"
-            className="admin-nav-icon-btn md:hidden"
+            className="admin-nav-icon-btn lg:hidden"
             aria-label={mobileOpen ? '关闭管理菜单' : '打开管理菜单'}
             aria-expanded={mobileOpen}
             aria-controls="admin-mobile-navigation"
@@ -235,10 +262,11 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           </button>
           </div>
           {logoutError && <span role="status" className="px-2 text-xs text-red-400">{logoutError}</span>}
+          <Link href="/" className="admin-gradient-text ml-auto text-sm font-semibold tracking-wide">BLOG »</Link>
         </header>
       </div>
 
-      <aside className={`admin-sidebar admin-sidebar-desktop hidden md:flex ${collapsed ? 'admin-sidebar-collapsed' : ''}`}>
+      <aside className={`admin-sidebar admin-sidebar-desktop hidden lg:flex ${collapsed ? 'admin-sidebar-collapsed' : ''}`}>
         <div className="admin-sidebar-brand-row">
           {renderBrand()}
           <button
@@ -252,11 +280,10 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           </button>
         </div>
         {renderNavigation(collapsed)}
-        {renderFooter()}
       </aside>
 
       {mobileOpen && (
-        <div className="admin-sidebar-mobile-overlay md:hidden">
+        <div className="admin-sidebar-mobile-overlay lg:hidden">
           <button
             type="button"
             className="admin-sidebar-mobile-backdrop"
@@ -276,7 +303,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
               </button>
             </div>
             {renderNavigation()}
-            {renderFooter()}
           </aside>
         </div>
       )}

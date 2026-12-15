@@ -6,9 +6,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import ThemeToggle from '@/components/ThemeToggle';
 import ArticleActionIcon from '@/components/ArticleActionIcon';
 import Avatar from '@/components/Avatar';
+import LoadingSpinner from '@/components/LoadingSpinner';
 import { getSupabaseBrowser } from '@/lib/supabase';
 import { getDisplayNameLength, limitDisplayName, MAX_DISPLAY_NAME_LENGTH } from '@/lib/display-name';
 import { formatChineseDateLocal } from '@/lib/date';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 type NavUser = { id?: string; name: string; email?: string | null; avatar_url: string | null };
 type Profile = { display_name: string; bio: string; avatar_url: string | null };
@@ -99,13 +101,12 @@ function SiteNavbarContent({ initialUser = null }: { initialUser?: NavUser | nul
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, [searchOpen]);
+  useScrollLock(drawerOpen);
   useEffect(() => {
     if (!drawerOpen) return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
     document.addEventListener('keydown', close);
-    const oldOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', close); document.body.style.overflow = oldOverflow; };
+    return () => { document.removeEventListener('keydown', close); };
   }, [drawerOpen]);
   // Warm the account profile as soon as the authenticated Navbar mounts.
   // The server-provided Session remains the immediate fallback; profile data
@@ -428,7 +429,7 @@ function SiteNavbarContent({ initialUser = null }: { initialUser?: NavUser | nul
                   <textarea className="profile-input min-h-24 resize-none" maxLength={240} value={profile.bio} onChange={event => setProfile(value => ({...value, bio:event.target.value}))} placeholder="介绍一下自己…"/>
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     <button type="button" className="profile-secondary-action" onClick={() => {setEditing(false);setNotice('');}}>取消</button>
-                    <button type="button" className="profile-primary-action" disabled={saving || uploading} onClick={handleProfileSave}>{saving ? '保存中…' : '保存资料'}</button>
+                    <button type="button" className="profile-primary-action" disabled={saving || uploading} onClick={handleProfileSave}>{saving ? <><LoadingSpinner size={14} className="mr-1.5" />保存中…</> : '保存资料'}</button>
                   </div>
                 </section>
               ) : (
@@ -471,12 +472,12 @@ function SiteNavbarContent({ initialUser = null }: { initialUser?: NavUser | nul
                       onClick={() => void markAllNotificationsRead()}
                       disabled={notificationActionBusy !== null}
                     >
-                      {notificationActionBusy === 'all' ? '处理中…' : '全部标记已读'}
+                      {notificationActionBusy === 'all' ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '全部标记已读'}
                     </button>
                   )}
                   {profileTab !== 'profile' && <section className="profile-activity-list" aria-live="polite">
                     {profileListsLoading ? (
-                      <div className="profile-list-empty">正在加载记录…</div>
+                      <div className="profile-list-empty flex items-center justify-center gap-2"><LoadingSpinner size={16} />正在加载记录…</div>
                     ) : profileTab === 'notifications' ? (
                       profileNotifications.length === 0 ? (
                         <div className="profile-list-empty">暂时没有人回复你的评论</div>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabase';
 import { formatChineseDateLocal } from '@/lib/date';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 type CommentAuthor = { display_name?: string | null; avatar_url?: string | null } | null;
 type CommentRow = {
@@ -278,7 +279,7 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
             aria-label={!user ? '登录后评论' : submitting ? '正在发送评论' : replyingTo ? '发送回复' : '发表评论'}
             title={!user ? '登录后评论' : submitting ? '正在发送' : replyingTo ? '发送回复' : '发表评论'}
             className="article-comment-submit-desktop owenfx-btn owenfx-btn-primary hidden w-full rounded-xl !px-5 !py-2.5 text-sm md:block">
-            {!user ? '登录后评论' : submitting ? '提交中…' : replyingTo ? '发送回复' : '发表评论'}
+            {!user ? '登录后评论' : submitting ? <><LoadingSpinner size={14} className="mr-1.5" />提交中…</> : replyingTo ? '发送回复' : '发表评论'}
           </button>
           <button type="button" onClick={() => user ? void submitComment() : login()}
             disabled={Boolean(user && (!commentText.trim() || submitting))}
@@ -315,8 +316,9 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
           </select>
         </div>
         {!commentsLoaded ? (
-          <div className="space-y-4" aria-hidden="true">
-            {[0, 1].map(item => <div key={item} className="flex gap-3"><div className="h-8 w-8 animate-pulse rounded-full" style={{ background: 'var(--bg-tertiary)' }} /><div className="flex-1 space-y-2 pt-1"><div className="h-3 w-24 animate-pulse rounded" style={{ background: 'var(--bg-tertiary)' }} /><div className="h-3 w-3/4 animate-pulse rounded" style={{ background: 'var(--bg-tertiary)' }} /></div></div>)}
+          <div className="flex min-h-28 items-center justify-center gap-2 py-8 text-sm" style={{ color: 'var(--text-tertiary)' }}>
+            <LoadingSpinner size={20} label="正在加载评论" />
+            正在加载评论…
           </div>
         ) : comments.length === 0 ? (
           <p className="py-4 text-center text-sm" style={{ color: 'var(--text-tertiary)' }}>暂无评论，来发表第一条评论吧。</p>

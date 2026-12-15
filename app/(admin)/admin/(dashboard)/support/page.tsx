@@ -28,7 +28,7 @@ export default async function SupportPage() {
           <Link
             key={item.href}
             href={item.href}
-            className="admin-panel group block space-y-3 transition-colors hover:border-[var(--accent)]"
+            className="admin-panel admin-interactive-card group block space-y-3"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{item.title}</h2>

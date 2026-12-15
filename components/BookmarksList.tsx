@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import ArticleActionIcon from '@/components/ArticleActionIcon';
+import LoadingSpinner from '@/components/LoadingSpinner';
+import ArticleCard from '@/components/ArticleCard';
 import { getSupabaseBrowser } from '@/lib/supabase';
 import { formatChineseDateLocal } from '@/lib/date';
 
@@ -13,6 +15,7 @@ type BookmarkArticle = {
   title: string;
   slug: string;
   excerpt: string;
+  cover_url: string | null;
   published_at: string | null;
   category: { name: string; slug: string } | null;
 };
@@ -58,7 +61,7 @@ export default function BookmarksList({
     const { data, error: queryError, count } = await supabase
       .from('article_interactions')
       .select(
-        'id,created_at,article:articles!inner(id,title,slug,excerpt,published_at,category:categories!articles_category_id_fkey(name,slug))',
+        'id,created_at,article:articles!inner(id,title,slug,excerpt,cover_url,published_at,category:categories!articles_category_id_fkey(name,slug))',
         { count: 'exact' },
       )
       .eq('user_id', userId)
@@ -144,7 +147,7 @@ export default function BookmarksList({
             请检查网络连接后重试，现有收藏记录不会受到影响。
           </p>
           <button type="button" onClick={() => void loadPage(page)} disabled={loading} className="mt-5 rounded-xl border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-50">
-            {loading ? '正在加载…' : '重新加载'}
+            {loading ? <><LoadingSpinner size={14} className="mr-1.5" />正在加载…</> : '重新加载'}
           </button>
         </div>
       ) : items.length === 0 ? (
@@ -166,40 +169,19 @@ export default function BookmarksList({
             const article = getArticle(item.article);
             if (!article) return null;
             return (
-              <article key={item.id} className="owenfx-card flex min-w-0 flex-col p-5">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <span className="rounded-full border border-[var(--border-color)] px-2.5 py-1 text-[11px] text-[var(--text-tertiary)]">
-                    {article.category?.name || '文章'}
-                  </span>
-                  <span className="text-[11px] text-[var(--text-tertiary)]">
-                    收藏于 {formatChineseDateLocal(item.created_at)}
-                  </span>
-                </div>
-                <Link href={'/articles/' + article.id} className="group min-w-0 flex-1">
-                  <h2 className="line-clamp-2 text-base font-semibold leading-7 text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                    {article.title}
-                  </h2>
-                  {article.excerpt && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">
-                      {article.excerpt}
-                    </p>
-                  )}
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs text-[var(--text-tertiary)]">
-                    {article.published_at ? '发布于 ' + formatChineseDateLocal(article.published_at) : '继续阅读'}
-                    <span aria-hidden="true">›</span>
-                  </span>
-                </Link>
-                <div className="mt-4 flex justify-end border-t border-[var(--border-color)] pt-3">
+              <ArticleCard key={item.id} article={{ id: article.id, title: article.title, coverUrl: article.cover_url, category: article.category?.name || '文章', description: article.excerpt, dateLabel: article.published_at ? '发布于 ' + formatChineseDateLocal(article.published_at) : null }} footer={
+                <div className="flex items-center justify-between border-t border-[var(--border-color)] px-5 py-3">
+                  <span className="text-[11px] text-[var(--text-tertiary)]">收藏于 {formatChineseDateLocal(item.created_at)}</span>
                   <button
                     type="button"
                     onClick={() => void removeBookmark(item.id)}
                     disabled={removingId !== null}
                     className="rounded-lg px-3 py-2 text-xs text-[var(--text-tertiary)] transition hover:bg-[var(--accent-bg)] hover:text-[var(--accent)] disabled:cursor-wait disabled:opacity-50"
                   >
-                    {removingId === item.id ? '处理中…' : '取消收藏'}
+                    {removingId === item.id ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : '取消收藏'}
                   </button>
                 </div>
-              </article>
+              } />
             );
           })}
         </div>

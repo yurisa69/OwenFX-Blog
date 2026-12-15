@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useScrollLock } from '@/lib/use-scroll-lock';
 
 type Method = { enabled?: boolean; qr_url?: string; address?: string; network?: string };
 type Config = { enabled: boolean; methods: Record<string, Method> };
@@ -35,16 +36,14 @@ export default function SoftwareSupport({ className = '', placement = 'software'
     return () => { cancelled = true; };
   }, [placement]);
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
@@ -57,7 +56,8 @@ export default function SoftwareSupport({ className = '', placement = 'software'
     usdt: 'USDT',
   };
   const enabledMethods = methods.filter(key => config?.methods?.[key]?.enabled);
-  const dialog = open && typeof document !== 'undefined' ? createPortal(
+  const siteRoot = typeof document !== 'undefined' ? document.getElementById('site-root') : null;
+  const dialog = open && siteRoot ? createPortal(
     <div className="support-modal-overlay" role="presentation" onClick={() => setOpen(false)}>
       <div className="support-modal-card" role="dialog" aria-modal="true" aria-labelledby="support-modal-title"
         onClick={event => event.stopPropagation()}>
@@ -97,7 +97,7 @@ export default function SoftwareSupport({ className = '', placement = 'software'
         </p>
       </div>
     </div>,
-    document.body
+    siteRoot
   ) : null;
 
   if (!config?.enabled) return null;

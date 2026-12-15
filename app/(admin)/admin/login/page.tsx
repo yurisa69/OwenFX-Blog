@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin-client';
+import LoadingSpinner from '@/components/LoadingSpinner';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -92,7 +93,7 @@ export default function AdminLoginPage() {
             disabled={busy}
             className="owenfx-btn owenfx-btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? '登录中…' : '登录管理后台'}
+            {busy ? <><LoadingSpinner size={14} className="mr-1.5" />登录中…</> : '登录管理后台'}
           </button>
         </form>
 
