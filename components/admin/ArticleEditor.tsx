@@ -322,7 +322,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium">文章封面</p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>支持 JPG、PNG、WebP、GIF、AVIF，最大 20 MB；文章卡片统一使用 16:9 展示，推荐封面尺寸 1920 × 1080。其他比例图片会按 16:9 封面框裁切显示，保持卡片视觉统一。</p>
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-tertiary)' }}>支持 JPG、PNG、WebP、GIF、AVIF，最大 20 MB；文章卡片统一使用 16:9 展示，推荐封面尺寸 1920 × 1080。其他比例图片会完整显示，不会裁切，空余区域由背景填充。</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <input
@@ -345,7 +345,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       {coverUrl ? (
         <div className="relative aspect-video w-full max-w-2xl overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-contain" />
         </div>
       ) : (
         <div className="flex aspect-video w-full max-w-2xl items-center justify-center rounded-xl border border-dashed text-sm" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)', background: 'var(--bg-secondary)' }}>
