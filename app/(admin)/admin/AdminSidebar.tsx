@@ -69,6 +69,8 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<string[]>(navGroups.map(group => group.title));
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const effectivePathname = pendingHref ?? pathname;
 
   useEffect(() => {
     const activeGroup = navGroups.find(group =>
@@ -80,6 +82,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
         : [...current, activeGroup.title]);
     }
     setMobileOpen(false);
+    setPendingHref(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -119,8 +122,9 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
         <Link
           href="/admin"
           title={compact ? overview.label : undefined}
-          aria-current={isActivePath(pathname, '/admin') ? 'page' : undefined}
-          className={`admin-sidebar-link admin-interactive-control ${isActivePath(pathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
+          onClick={() => { setPendingHref('/admin'); setMobileOpen(false); }}
+          aria-current={isActivePath(effectivePathname, '/admin') ? 'page' : undefined}
+          className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
         >
           <span className="admin-sidebar-icon" aria-hidden="true">{overview.icon}</span>
           <span className="admin-sidebar-link-label">{overview.label}</span>
@@ -128,7 +132,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
 
         {navGroups.map(group => {
           const expanded = expandedGroups.includes(group.title);
-          const hasActiveItem = group.items.some(item => item.href && isActivePath(pathname, item.href));
+          const hasActiveItem = group.items.some(item => item.href && isActivePath(effectivePathname, item.href));
 
           return (
             <div className="admin-sidebar-group" key={group.title}>
@@ -152,8 +156,9 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       key={item.label}
                       href={item.href}
                       title={compact ? item.label : undefined}
-                      aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}
-                      className={`admin-sidebar-link admin-interactive-control ${isActivePath(pathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
+                      onClick={() => { setPendingHref(item.href); setMobileOpen(false); }}
+                      aria-current={isActivePath(effectivePathname, item.href) ? 'page' : undefined}
+                      className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
                     >
                       <span className="admin-sidebar-icon" aria-hidden="true">{item.icon}</span>
                       <span className="admin-sidebar-link-label">{item.label}</span>
