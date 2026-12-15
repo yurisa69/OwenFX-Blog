@@ -9,8 +9,9 @@ export default function AdminSweepClick() {
       const target = (event.target as HTMLElement).closest<HTMLElement>(
         '.admin-interactive-card, .admin-interactive-control',
       );
-      if (!target) return;
-      target.parentElement?.querySelectorAll('.admin-sweep-loop').forEach(el => {
+      // 侧边栏选中态由路由决定，不参与点击循环，避免两个同时选中。
+      if (!target || target.closest('.admin-sidebar-nav')) return;
+      document.querySelectorAll('.admin-sweep-loop').forEach(el => {
         if (el !== target) el.classList.remove('admin-sweep-loop');
       });
       target.classList.add('admin-sweep-loop');
