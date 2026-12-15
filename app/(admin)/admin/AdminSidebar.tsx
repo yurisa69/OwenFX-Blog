@@ -70,6 +70,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<string[]>(navGroups.map(group => group.title));
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [sweepHref, setSweepHref] = useState<string | null>(null);
   const effectivePathname = pendingHref ?? pathname;
   const navTimer = useRef<number | undefined>(undefined);
 
@@ -101,6 +102,9 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
     event.preventDefault();
     router.prefetch(href);
     setPendingHref(href);
+    setSweepHref(null);
+    requestAnimationFrame(() => setSweepHref(href));
+    window.setTimeout(() => setSweepHref(current => (current === href ? null : current)), 900);
     if (navTimer.current) window.clearTimeout(navTimer.current);
     navTimer.current = window.setTimeout(() => {
       setMobileOpen(false);
@@ -160,7 +164,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           title={compact ? overview.label : undefined}
           onClick={event => navigateAfterPress(event, '/admin')}
           aria-current={isActivePath(effectivePathname, '/admin') ? 'page' : undefined}
-          className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, '/admin') ? 'admin-sidebar-link-active' : ''}`}
+          className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, '/admin') ? 'admin-sidebar-link-active' : ''} ${sweepHref === '/admin' ? 'admin-sidebar-link-sweep' : ''}`}
         >
           <span className="admin-sidebar-icon" aria-hidden="true">{overview.icon}</span>
           <span className="admin-sidebar-link-label">{overview.label}</span>
@@ -194,7 +198,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       title={compact ? item.label : undefined}
                       onClick={event => { if (item.href) navigateAfterPress(event, item.href); }}
                       aria-current={isActivePath(effectivePathname, item.href) ? 'page' : undefined}
-                      className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, item.href) ? 'admin-sidebar-link-active' : ''}`}
+                      className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, item.href) ? 'admin-sidebar-link-active' : ''} ${sweepHref === item.href ? 'admin-sidebar-link-sweep' : ''}`}
                     >
                       <span className="admin-sidebar-icon" aria-hidden="true">{item.icon}</span>
                       <span className="admin-sidebar-link-label">{item.label}</span>

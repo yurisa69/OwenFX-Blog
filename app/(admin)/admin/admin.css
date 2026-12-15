@@ -134,18 +134,20 @@
 }
 .admin-theme-root .admin-interactive-card:active{
   transform:scale(.96) translateY(1px);
-  border-color:rgba(192,132,252,.8);
-  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
+  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 3px 10px rgba(2,6,23,.12);
 }
 .admin-theme-root .admin-interactive-control:active,
 .admin-theme-root button:not(:disabled):active,
 .admin-theme-root .admin-nav-link:active,
 .admin-theme-root .owenfx-btn:active{
   transform:scale(.96) translateY(1px);
-  border-color:rgba(192,132,252,.8);
   color:var(--text-primary);
-  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 0 22px rgba(129,140,248,.45),0 3px 10px rgba(2,6,23,.12);
+  box-shadow:inset 0 1px 3px rgba(2,6,23,.14),0 3px 10px rgba(2,6,23,.12);
 }
+@property --owenfx-sweep-angle{syntax:'<angle>';initial-value:-90deg;inherits:false}
+@keyframes owenfx-border-sweep{0%{--owenfx-sweep-angle:-90deg;opacity:0}15%{opacity:1}100%{--owenfx-sweep-angle:270deg;opacity:0}}
+.admin-theme-root .admin-interactive-card,.admin-theme-root .admin-interactive-control,.admin-theme-root .admin-sidebar-link{position:relative}
+.admin-theme-root .admin-interactive-card:active::after,.admin-theme-root .admin-interactive-control:active::after,.admin-theme-root .admin-sidebar-link-sweep::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--owenfx-sweep-angle),transparent 0 62%,#4285f4 76%,#9b72cb 85%,#d96570 92%,#f9ab00 97%,transparent 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 6px rgba(155,114,203,.55));animation:owenfx-border-sweep .8s ease-out forwards;pointer-events:none}
 .admin-theme-root .admin-interactive-card:focus-visible,
 .admin-theme-root .admin-interactive-control:focus-visible,
 .admin-theme-root button:not(:disabled):focus-visible,
