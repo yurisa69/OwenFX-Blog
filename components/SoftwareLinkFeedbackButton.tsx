@@ -1,6 +1,7 @@
 'use client';
 
 import { Children, isValidElement, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import TrackLink from '@/components/TrackLink';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useScrollLock } from '@/lib/use-scroll-lock';
@@ -99,8 +100,8 @@ export default function SoftwareLinkFeedbackButton({
         className="text-[10px] opacity-55 transition hover:opacity-100 hover:text-[var(--accent)]">
         反馈失效
       </button>
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" style={{ background: 'rgba(2,6,23,.70)', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)' }}
+      {open && typeof document !== 'undefined' && document.getElementById('site-root') && createPortal(
+        <div className="support-modal-overlay"
           onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="link-feedback-title"
             className="w-full max-w-md rounded-2xl border p-5 shadow-2xl"
@@ -133,7 +134,8 @@ export default function SoftwareLinkFeedbackButton({
               </div>
             </form>
           </section>
-        </div>
+        </div>,
+        document.getElementById('site-root')!,
       )}
     </div>
   );
