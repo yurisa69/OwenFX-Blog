@@ -33,10 +33,10 @@ export default function ArticleCard({
         </span>
         <span className="flex min-w-0 flex-1 flex-col p-5">
           <span className="mb-3 line-clamp-2 min-h-[3.5rem] font-semibold leading-snug" style={{ fontWeight: 650 }}>{article.title}</span>
-          <span className="mt-auto inline-flex min-h-5 items-center gap-1.5 border-t pt-3 text-xs" style={{ color: 'var(--text-tertiary)' }}>
+          <span className="mt-auto inline-flex min-h-5 items-center gap-1.5 border-t pt-3 text-base" style={{ color: 'var(--text-tertiary)' }}>
             {article.dateLabel ? (
               <>
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>
                 {article.dateLabel}
               </>
             ) : null}
