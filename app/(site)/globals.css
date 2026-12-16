@@ -906,3 +906,5 @@ html[data-theme="light"] .code-copy-button {
 .profile-bookmarks-more{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border-color);border-radius:12px;padding:10px;color:var(--text-secondary);font-size:11px;transition:border-color .18s,color .18s}
 .profile-bookmarks-more:hover{border-color:rgba(212,212,216,.45);color:var(--accent)}
 @media(max-width:767px){.profile-notification-item{gap:7px;padding:10px}.profile-notification-action{padding:6px 7px;font-size:9px}}
+
+@media (min-width:768px) and (max-width:1023px){.nav-search-capsule,.nav-search-capsule-inline{width:152px;min-width:152px}}
