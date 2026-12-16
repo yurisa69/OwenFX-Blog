@@ -910,3 +910,6 @@ html[data-theme="light"] .code-copy-button {
 @media (min-width:768px) and (max-width:1023px){.nav-search-capsule,.nav-search-capsule-inline{width:152px;min-width:152px}}
 
 @media (min-width:768px) and (max-width:1023px){.nav-search-capsule{gap:8px}}
+
+.nav-search-submit{animation:nav-search-submit-guard .35s step-end}
+@keyframes nav-search-submit-guard{from{pointer-events:none}to{pointer-events:auto}}
