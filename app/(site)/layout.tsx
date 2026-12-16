@@ -54,7 +54,7 @@ const themeInitScript = `(() => {
   }
 })();`;
 
-const criticalLayoutStyle = `#site-root{min-height:100vh;box-sizing:border-box;background:var(--bg-primary,#0a0a0b);color:var(--text-primary,#f4f4f5)}`;
+const criticalLayoutStyle = `#site-root{min-height:100vh;box-sizing:border-box;background:var(--bg-primary,#0a0a0b);color:var(--text-primary,#f4f4f5);padding-bottom:env(safe-area-inset-bottom)}html,body{background:var(--bg-primary,#0a0a0b)}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let initialUser: { id: string; name: string; email?: string | null; avatar_url: string | null } | null = null;
@@ -92,6 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth', backgroundColor: '#0a0a0b', colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#0a0a0b" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'OwenFX', url: siteUrl, inLanguage: 'zh-CN' }).replace(/</g, '\\u003c') }} />
         <style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} />
