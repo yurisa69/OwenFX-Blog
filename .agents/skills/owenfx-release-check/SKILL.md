@@ -52,19 +52,21 @@ Node 主版本由仓库根目录 `.nvmrc` 指定；当前为 Node.js 24。安装
 
 不要把未执行的命令写成通过。测试失败时先定位原因，不通过删除测试或放宽安全约束来获得绿色结果。
 
-## 4. GitHub 完整提交与一次更新 main
+## 4. GitHub Actions 质量验证与一次更新 main
 
-OwenFX 在 Sandbox 中完成代码修改和验证后，统一使用 GitHub Git Data API 发布。此流程是唯一标准方式，不得采用其他 Sandbox→GitHub 传输或提交替代方案。
+OwenFX 不使用 Vercel Sandbox 作为源码修改或质量检查前置环境。全部修改完成并统一审查后，按 GitHub Git Data API 流程创建一个完整 Commit，并一次性更新 \x60main\x60；Push 后由 GitHub Actions 自动验证。
 
-1. 读取并记录 Sandbox 基准的远程 main Commit SHA 与其完整 Tree SHA；发布前重新读取 main，确认 HEAD 未变化。
-2. 对比 Sandbox 基准生成最终完整 diff，列出所有新增、修改、删除文件及文件模式变化。确保每个新增/修改文件的完整内容可读取、编码正确、无截断；无法核验时停止。
-3. 对所有新增/修改文件调用 create_blob 创建 Blob（可并行）；Blob 不是 Commit，不得逐文件创建 Commit。
-4. 以基准 Tree SHA 为 base_tree_sha，一次调用 create_tree 构建完整 Tree，准确处理新增、修改、删除和文件模式，继承全部未修改文件。
-5. 一次调用 create_commit 创建唯一 Commit：Tree 指向步骤 4 的完整 Tree，父提交为步骤 1 的基准 main SHA，提交说明使用简体中文。
-6. 更新前再次读取远程 main；仅当 HEAD 仍等于基准 SHA 时，一次调用非强制 update_ref 更新 main，设置 force: false 和 expected_sha。发生并发变化、冲突或更新失败时立即停止，不强制、不绕过、不重复覆盖。
-7. 更新后重新读取 main，核对新 Commit SHA、父提交、Tree SHA、文件清单和关键 Blob SHA；再核对 GitHub Actions 与 Vercel 自动生产部署。
+1. 读取并记录远程 \x60main\x60 Commit SHA 与完整 Tree SHA；发布前重新读取 \x60main\x60，确认 HEAD 未变化。
+2. 对比候选修改与基准 Tree 的完整差异，列出所有新增、修改、删除文件及文件模式变化。确保每个新增/修改文件的完整内容可读取、编码正确、无截断；无法核验时停止。
+3. 对所有新增/修改文件调用 \x60create_blob\x60 创建 Blob（可并行）；Blob 不是 Commit，不得逐文件创建 Commit。
+4. 以基准 Tree SHA 为 \x60base_tree_sha\x60，一次调用 \x60create_tree\x60 构建完整 Tree，准确处理新增、修改、删除和文件模式，继承全部未修改文件。
+5. 一次调用 \x60create_commit\x60 创建唯一 Commit：Tree 指向步骤 4 的完整 Tree，父提交为步骤 1 的基准 \x60main\x60 SHA，提交说明使用简体中文。
+6. 更新前再次读取远程 \x60main\x60；仅当 HEAD 仍等于基准 SHA 时，一次调用非强制 \x60update_ref\x60 更新 \x60main\x60，设置 \x60force: false\x60 和 \x60expected_sha\x60。发生并发变化、冲突或更新失败时立即停止，不强制、不绕过、不重复覆盖。
+7. Push 后由 \x60.github/workflows/quality-check.yml\x60 自动运行 \x60npm ci\x60、ESLint、TypeScript、\x60npm test\x60 和 Next.js Build。该工作流是 Push 后检查，不是 Push 前门禁；运行中不得报告通过。
+8. 若 Actions 失败，读取具体失败步骤和日志，立即暂停并报告；未经用户再次授权，不追加 Commit、不再次 Push、不手动重跑工作流。
+9. 更新后核对远程 \x60main\x60、Commit SHA、父提交、Tree SHA 和变更文件；再分别核对 Vercel 自动构建、Production Deployment 与网站实际运行状态。
 
-**禁止：** 使用 Sandbox 文件读取接口全量回传源码；把源码分块后跨多次工具调用拼接；使用 Contents API 逐文件更新造成多个 Commit；分批更新 main；在文件内容不完整时猜测或继续发布。遇到读取、传输或 API 限制时停止并报告，不得切换到这些旧方式。
+**禁止：** 使用 Sandbox 文件读取接口全量回传源码；把源码分块后跨多次工具调用拼接；使用 Contents API 逐文件更新造成多个 Commit；分批更新 \x60main\x60；在文件内容不完整时猜测或继续发布。遇到读取、传输或 API 限制时停止并报告，不得切换到这些旧方式。
 
 ## 4.1 Commit 与 Push 的验收要求
 
@@ -127,15 +129,10 @@ OwenFX 在 Sandbox 中完成代码修改和验证后，统一使用 GitHub Git D
 9. 发布报告必须列出目标 SHA、回退 Commit SHA、原 main HEAD、Tree SHA、旧历史保留状态、测试及部署结果；未完成的检查不得写成通过。
 
 
-## 9. Vercel Sandbox、Speed Insights 与 Toolbar 验收
+## 9. GitHub Actions、Speed Insights 与 Toolbar 验收
 
-发布前涉及 AI 生成代码、依赖或复杂源码改动时，遵循 `.agents/skills/owenfx-vercel-tooling/SKILL.md`：
-
-- 先从 GitHub 最新 `main` 的准确 SHA 创建一次性非持久化 Sandbox，导入候选改动，使用锁文件安装依赖，运行适用 lint、typecheck、测试和 build。
-- Sandbox 不得访问生产密钥、生产数据库、真实用户数据或真实 R2 对象；不得创建快照/Drive。
-- Sandbox 通过后再纳入正式源码流程；统一检查、一个 Commit、一次 Push。Sandbox 检查不代替 GitHub Actions、Vercel 自动构建、生产部署和网站运行核验。
-- 任务结束（包括失败或中止）必须停止 session、删除本次 Sandbox 及其元数据，并删除意外产生的快照/Drive；核验无本次遗留资源。
+- 源码质量检查遵循第 4 节，通过 Push 到 \x60main\x60 触发 GitHub Actions；不创建 Vercel Sandbox。
 - 需要真实用户性能数据时使用 Speed Insights，按设备、环境、路由/路径、时间范围和样本量分析首页、软件详情、文章详情的 Web Vitals。
 - 需要定位视觉/交互/无障碍问题时使用 Vercel Toolbar 的 Layout Shifts、Interaction Timing、Accessibility Audit；不得将其当作完整无障碍认证。
 - 不擅自创建 Preview Deployment、启用新功能、安装依赖、改变项目设置或产生未经批准的费用。
-- 报告 Sandbox、Speed Insights、Toolbar 各自的执行与结果状态；未执行、数据不足和无法验证必须明确标记。
+- 报告 GitHub Actions、Speed Insights、Toolbar 各自的执行与结果状态；未执行、数据不足和无法验证必须明确标记。

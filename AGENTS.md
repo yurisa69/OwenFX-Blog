@@ -38,7 +38,7 @@
 | `.agents/skills/owenfx-performance/SKILL.md` | 性能测量、渲染、媒体加载、动画实现和性能回归 |
 | `.agents/skills/owenfx-release-check/SKILL.md` | 修改完成后的测试、提交、推送、构建和生产部署核对 |
 
-| `.agents/skills/owenfx-vercel-tooling/SKILL.md` | `Vercel Sandbox` 隔离验证、Speed Insights 真实用户性能分析、Vercel Toolbar 布局/交互/无障碍验收及 Sandbox 清理 |
+| `.agents/skills/owenfx-vercel-tooling/SKILL.md` | Speed Insights 真实用户性能分析、Vercel Toolbar 布局/交互/无障碍验收 |
 | `.agents/skills/owenfx-unified-language/SKILL.md` | 面向用户/协作者的语言、Git 术语、提交说明和发布报告表达 |
 
 用户只要求审查时，保持只读：不修改文件、不提交、不推送、不部署。只有用户明确要求实施时，才进入修改流程。
@@ -77,7 +77,7 @@
 
 - 默认直接更新 `main`；不得擅自创建分支、Pull Request 或预览部署。
 - 禁止逐文件提交、分批 Commit 和分批 Push。全部修改完成并统一检查后，一个完整 Commit、一次 Push。
-- **Sandbox 修改后的唯一 GitHub 发布方式：** 使用 GitHub Git Data API 的 create_blob 创建文件 Blob、create_tree 基于原 Tree 创建完整 Tree、create_commit 创建一个完整 Commit，再通过一次非强制 update_ref 更新 main。禁止 Sandbox 文件读取 API 全量传输、分块拼接源码、逐文件 Contents API 提交或其他替代发布方式；完整步骤见 docs/DEVELOPMENT_GUIDELINES.md 第 10.1 节及 .agents/skills/owenfx-vercel-tooling/SKILL.md。
+- **统一验证方式：** 代码修改完成并统一审查后，按仓库 Git 规范创建一个完整 Commit、一次推送 `main`；由 `.github/workflows/quality-check.yml` 自动运行 GitHub Actions，执行依赖安装、ESLint、TypeScript、自动化测试和 Next.js Build。该检查在 Push 后运行，不是 Push 前门禁；若失败，先暂停并报告，不擅自追加提交。GitHub Git Data API 的单次完整提交步骤见 `docs/DEVELOPMENT_GUIDELINES.md`。
 - 提交说明及面向用户的 Git 操作报告使用简体中文；Git 命令、固定分支名、路径、SHA 和配置键保留原文。
 - 不使用强制推送，不重写或覆盖未知远程提交。推送前核对远程 `main`；若出现新提交、冲突或权限阻断，停止并报告。
 - GitHub 推送成功后核对远程提交。Vercel 按现有集成自动部署，不重复触发部署。
@@ -105,9 +105,6 @@
 
 ## 10. Vercel 工具使用
 
-涉及 Vercel Sandbox、Speed Insights 或 Vercel Toolbar 时，必须先阅读 `.agents/skills/owenfx-vercel-tooling/SKILL.md`，遵守隔离验证、真实用户性能分析、视觉/无障碍验收和一次性资源清理要求。
+涉及 Speed Insights 或 Vercel Toolbar 时，必须先阅读 \x60.agents/skills/owenfx-vercel-tooling/SKILL.md\x60，遵守真实用户性能分析、视觉/交互/无障碍验收要求。
 
-Sandbox 额度判断与停止边界：
-- 创建前尽可能读取当前套餐、官方额度规则、Usage Dashboard 和本次相关资源用量；分别核算 Sandbox CPU、配置内存、创建次数、数据传输及可能产生费用的存储/其他资源，不得混用不同计量项。
-- 额度或用量数据暂时无法读取时，不得把未知值记为 0，也不得直接把“无法核实”判定为“额度不足”。应使用最近一次可验证数据、期间已知用量和本次资源上限进行保守估算；优先限制 vCPU、内存和运行超时，不开放端口、不创建 Snapshot/Drive、不进行非必要数据传输，并记录无法核实的项目。若当前套餐及官方计费规则已确认，且本次操作可在已知免费/无额外费用边界内受控执行，可以继续，不要求用户逐次确认。
-- 只有在确认额度耗尽、平台明确提示限额/暂停或拒绝创建、预计用量超过可用额度，或当前套餐/计费状态导致无法排除未经授权费用时，才停止对应 Sandbox 操作。停止后不得反复重试、切换项目或团队、升级套餐或绕过限制；可继续不依赖该资源的安全工作，并在报告中区分已确认数据与估算数据。
+**源码质量验证统一使用 GitHub Actions，不使用 Vercel Sandbox。** 代码修改完成后按 Git 规范统一检查、创建一个 Commit 并一次推送 \x60main\x60；由 \x60.github/workflows/quality-check.yml\x60 自动执行 \x60npm ci\x60、\x60npm run lint\x60、\x60npm run typecheck\x60、\x60npm test\x60 和 \x60npm run build\x60。Actions 在 Push 后运行；若失败，暂停并报告，不擅自追加提交。Vercel 仅负责既有 Git 集成下的构建与生产部署，以及 Speed Insights / Toolbar 对应的性能和体验检查。
