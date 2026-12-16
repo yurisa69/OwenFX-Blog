@@ -2,9 +2,9 @@ import { requireAdmin } from '@/lib/admin-auth';
 
 const plannedSignals = [
   ['安全事件', 'Cloudflare 安全规则触发的请求记录'],
-  ['拦截与挑战', '被 WAF 拦截或要求验证的请求'],
   ['来源信息', '来源 IP、国家/地区、ASN'],
   ['请求详情', '请求路径、触发规则、User-Agent 与发生时间'],
+  ['拦截与挑战', '被 WAF 拦截或要求验证的请求'],
 ];
 
 export default async function SecurityPage() {
