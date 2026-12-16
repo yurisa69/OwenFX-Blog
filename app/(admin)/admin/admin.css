@@ -42,7 +42,7 @@
 .admin-sidebar-mobile-trigger{display:flex;width:100%;min-height:42px;align-items:center;gap:10px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-glass);padding:9px 12px;color:var(--text-secondary);font-size:14px}
 .admin-sidebar-mobile-overlay{position:fixed;inset:0;z-index:70;overflow:hidden}
 .admin-sidebar-mobile-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(10,10,11,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.admin-sidebar-mobile-panel{position:absolute;top:0;bottom:0;left:0;display:flex;width:269px;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-right:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,rgb(20,20,22),rgb(10,10,11));padding:18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.58)}
+.admin-sidebar-mobile-panel{position:absolute;top:0;bottom:0;left:0;display:flex;width:229px;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-right:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,rgb(20,20,22),rgb(10,10,11));padding:18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.58)}
 .admin-theme-root[data-admin-theme="light"] .admin-sidebar-mobile-panel{border-right-color:rgba(0,0,0,.10);background:linear-gradient(160deg,rgb(250,250,250),rgb(244,244,245))}
 .admin-sidebar-mobile-panel .admin-sidebar-brand-row{margin:0 0 14px;padding:0 0 14px}
 .admin-sidebar-mobile-panel .admin-brand{transform:none}
