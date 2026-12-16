@@ -913,3 +913,5 @@ html[data-theme="light"] .code-copy-button {
 
 .nav-search-submit{animation:nav-search-submit-guard .36s step-end}
 @keyframes nav-search-submit-guard{from{pointer-events:none}to{pointer-events:auto}}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

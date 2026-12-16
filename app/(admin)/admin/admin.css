@@ -167,3 +167,5 @@
 
 .admin-sidebar-brand-row{justify-content:center}
 .admin-sidebar-mobile-panel .admin-sidebar-brand-row{justify-content:center}
+
+.admin-theme-root :focus-visible{outline:2px solid var(--admin-accent,#fafafa);outline-offset:2px}
