@@ -73,7 +73,7 @@ export default function SoftwareSupport({ className = '', placement = 'software'
                 <strong className="support-method-label">{labels[key]}</strong>
                 {enabled ? (
                   key === 'alipay' || key === 'wechat' ? (
-                    method.qr_url ? <img src={method.qr_url} alt={labels[key] + '收款二维码'}
+                    method.qr_url ? <img loading="lazy" decoding="async" src={method.qr_url} alt={labels[key] + '收款二维码'}
                       className="mx-auto mt-2 h-36 w-36 rounded-lg object-contain" /> :
                       <p className="mt-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>尚未配置收款二维码</p>
                   ) : (

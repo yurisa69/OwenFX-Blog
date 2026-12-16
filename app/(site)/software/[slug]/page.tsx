@@ -316,7 +316,7 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
                 style={{ background: 'var(--bg-secondary)' }}>
                 <div className="software-icon-frame flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg">
                   {item.image_url
-                    ? <img src={item.image_url} alt={item.title + ' 图标'} className="h-full w-full object-cover" />
+                    ? <img loading="lazy" decoding="async" src={item.image_url} alt={item.title + ' 图标'} className="h-full w-full object-cover" />
                     : <span className="font-semibold" style={{ color: 'var(--accent)' }}>{item.title.slice(0, 1)}</span>}
                 </div>
                 <div className="min-w-0">

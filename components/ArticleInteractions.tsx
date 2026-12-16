@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabaseBrowser } from '@/lib/supabase';
-import ArticleComments from '@/components/ArticleComments';
+import dynamic from 'next/dynamic';
+const ArticleComments = dynamic(() => import('@/components/ArticleComments'));
 import ArticleActionIcon from '@/components/ArticleActionIcon';
 
 type InteractionType = 'bookmark' | 'like';

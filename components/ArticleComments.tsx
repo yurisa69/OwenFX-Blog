@@ -256,7 +256,7 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
         <div className="article-comments-identity mb-5 flex flex-col items-center justify-center text-center md:mb-0">
           <div className="flex h-[46px] w-[46px] shrink-0 items-center justify-center overflow-hidden rounded-full text-sm font-medium"
             style={{ background: 'var(--accent-bg)', color: 'var(--accent)' }}>
-            {user?.avatar ? <img src={user.avatar} alt="头像" className="h-full w-full object-cover" /> : initial}
+            {user?.avatar ? <img loading="lazy" decoding="async" src={user.avatar} alt="头像" className="h-full w-full object-cover" /> : initial}
           </div>
           <p className={user ? "mt-2 max-w-full truncate text-sm font-semibold monet-waterlily-flow" : "mt-2 max-w-full truncate text-sm font-semibold"}
             style={!user ? { color: 'var(--text-secondary)' } : undefined}>
@@ -333,7 +333,7 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
                 <article key={comment.id} className="flex gap-3 border-b pb-5 last:border-b-0 last:pb-0" style={{ borderColor: "var(--border-color)" }}>
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs"
                     style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>
-                    {author?.avatar_url ? <img src={author.avatar_url} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1).toUpperCase()}
+                    {author?.avatar_url ? <img loading="lazy" decoding="async" src={author.avatar_url} alt="" className="h-full w-full object-cover" /> : name.slice(0, 1).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -391,7 +391,7 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
                             <div key={reply.id} className="flex gap-2.5 border-b pb-3 last:border-b-0 last:pb-0" style={{ borderColor: "var(--border-color)" }}>
                               <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-[10px]"
                                 style={{ background: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }}>
-                                {replyAuthor?.avatar_url ? <img src={replyAuthor.avatar_url} alt="" className="h-full w-full object-cover" /> : replyName.slice(0, 1).toUpperCase()}
+                                {replyAuthor?.avatar_url ? <img loading="lazy" decoding="async" src={replyAuthor.avatar_url} alt="" className="h-full w-full object-cover" /> : replyName.slice(0, 1).toUpperCase()}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="mb-1 flex flex-wrap items-center gap-2">

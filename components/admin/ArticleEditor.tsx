@@ -345,7 +345,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       {coverUrl ? (
         <div className="relative aspect-video w-full max-w-2xl overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={coverUrl} alt={`${title || '文章'}封面预览`} className="absolute inset-0 h-full w-full object-cover" />
         </div>
       ) : (
         <div className="flex aspect-video w-full max-w-2xl items-center justify-center rounded-xl border border-dashed text-sm" style={{ borderColor: 'var(--border-color)', color: 'var(--text-tertiary)', background: 'var(--bg-secondary)' }}>

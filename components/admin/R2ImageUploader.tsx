@@ -67,7 +67,7 @@ export default function R2ImageUploader({ kind, label, alt, value, onChange }: P
     <label className="block text-sm font-medium">{label}</label>
     <div className="flex flex-wrap items-center gap-3 rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl" style={{ background: 'var(--bg-tertiary)' }}>
-        {value ? <img src={value} alt={alt} className="h-full w-full object-contain" /> : <span className="text-xs opacity-50">暂无图片</span>}
+        {value ? <img loading="lazy" decoding="async" src={value} alt={alt} className="h-full w-full object-contain" /> : <span className="text-xs opacity-50">暂无图片</span>}
       </div>
       <div className="min-w-0 flex-1 space-y-2">
         <input type="url" className="w-full rounded-lg border bg-transparent p-2 text-sm" placeholder="也可以直接填写 HTTPS 图片地址" value={value} onChange={event => onChange(event.target.value)} />

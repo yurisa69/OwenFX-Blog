@@ -142,7 +142,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
       {loading ? <p className="flex items-center justify-center gap-2 py-8 text-center text-sm opacity-60"><LoadingSpinner size={18} />正在读取软件…</p> : visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
         <div className="flex min-w-0 items-center gap-3">
           <span aria-label={`第 ${index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{index + 1}</span>
-          {row.image_url ? <img src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--bg-tertiary)' }} />}
+          {row.image_url ? <img loading="lazy" decoding="async" src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--bg-tertiary)' }} />}
           <div className="min-w-0">
             <p className="font-medium">{row.title}</p>
             <p className="mt-1 text-xs opacity-60">{row.slug} · {({ published: '已发布', draft: '草稿', archived: '已归档', trashed: '回收站' } as Record<string, string>)[row.status] || row.status}</p>
