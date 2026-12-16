@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -19,7 +20,7 @@ function sortTagsByLength(tags: string[]) {
 
 const getPublishedArticle = cache(async (id: string) => {
   const supabase = await createClient();
-  const columns = 'id,legacy_id,title,slug,excerpt,seo_title,seo_description,cover_url,github_path,github_sha,published_at,created_at,updated_at,legacy_author,category:categories!articles_category_id_fkey(name),tags:article_tags(tag:tags(name))';
+  const columns = 'id,legacy_id,title,slug,category_id,excerpt,seo_title,seo_description,cover_url,github_path,github_sha,published_at,created_at,updated_at,legacy_author,category:categories!articles_category_id_fkey(name),tags:article_tags(tag:tags(name))';
   const publishedAt = new Date().toISOString();
   const { data: articleById } = await supabase.from('articles').select(columns)
     .eq('id', id).eq('status', 'published').lte('published_at', publishedAt).maybeSingle();
@@ -87,6 +88,27 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     })
     .filter(Boolean));
   const publishedDate = formatChineseDate(article.published_at || article.created_at);
+  const supabase = await createClient();
+  const relatedPublishedAt = new Date().toISOString();
+  const [{ data: relatedArticles }, { data: relatedSoftware }] = article.category_id
+    ? await Promise.all([
+        supabase.from('articles')
+          .select('id,title,slug,excerpt')
+          .eq('category_id', article.category_id)
+          .eq('status', 'published')
+          .lte('published_at', relatedPublishedAt)
+          .neq('id', article.id)
+          .order('published_at', { ascending: false })
+          .limit(3),
+        supabase.from('software')
+          .select('id,title,slug,description,version')
+          .eq('category_id', article.category_id)
+          .eq('status', 'published')
+          .or(`published_at.is.null,published_at.lte.${relatedPublishedAt}`)
+          .order('updated_at', { ascending: false })
+          .limit(3),
+      ])
+    : [{ data: [] }, { data: [] }];
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -134,6 +156,43 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
         <ArticleSupport className="mt-7" />
         <ArticleInteractions articleId={article.id} />
       </article>
+      {(relatedArticles?.length || relatedSoftware?.length) ? (
+        <section className="owenfx-card mt-5 rounded-xl p-5 sm:p-6">
+          <h2 className="mb-4 text-lg font-semibold">延伸阅读</h2>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {relatedArticles?.length ? (
+              <div>
+                <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>相关文章</h3>
+                <div className="space-y-2">
+                  {relatedArticles.map(item => (
+                    <Link key={item.id} href={'/articles/' + (item.slug || item.id)}
+                      className="block rounded-lg px-3 py-2 transition hover:brightness-110"
+                      style={{ background: 'var(--bg-secondary)' }}>
+                      <p className="text-sm font-medium">{item.title}</p>
+                      {item.excerpt && <p className="mt-1 line-clamp-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{item.excerpt}</p>}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {relatedSoftware?.length ? (
+              <div>
+                <h3 className="mb-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>相关软件</h3>
+                <div className="space-y-2">
+                  {relatedSoftware.map(item => (
+                    <Link key={item.id} href={'/software/' + item.slug}
+                      className="block rounded-lg px-3 py-2 transition hover:brightness-110"
+                      style={{ background: 'var(--bg-secondary)' }}>
+                      <p className="text-sm font-medium">{item.title}</p>
+                      <p className="mt-1 line-clamp-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{item.description || item.version || '查看软件详情'}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
     </div>
     </>
   );

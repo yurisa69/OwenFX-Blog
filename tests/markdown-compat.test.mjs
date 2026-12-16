@@ -245,3 +245,19 @@ test('preserves Unicode circled Arabic numerals in H3 headings as plain text', a
   assert.match(html, /<h3>② 检查磁盘空间<\/h3>/);
   assert.doesNotMatch(html, /article-heading-number|<span/);
 });
+
+
+test('escapes raw HTML instead of rendering executable elements', async () => {
+  const rawHtml = ['<script>alert(1)</script>', '<img src="x" onerror="alert(1)">'].join('\n\n');
+  const html = await markdownToHtml(rawHtml);
+  assert.doesNotMatch(html, /<script\b/i);
+  assert.doesNotMatch(html, /<img\b/i);
+  assert.match(html, /&lt;script&gt;/i);
+});
+
+test('removes executable URL protocols from Markdown links and images', async () => {
+  const source = '[malicious](javascript:alert%281%29)\n\n![malicious](javascript:alert%281%29)';
+  const html = await markdownToHtml(source);
+  assert.doesNotMatch(html, /href=["']javascript:/i);
+  assert.doesNotMatch(html, /src=["']javascript:/i);
+});

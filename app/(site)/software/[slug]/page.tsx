@@ -175,6 +175,16 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
         .limit(4)
     : { data: [] };
 
+  const { data: relatedArticles } = software.category_id
+    ? await supabase.from('articles')
+        .select('id,title,slug,excerpt,published_at')
+        .eq('category_id', software.category_id)
+        .eq('status', 'published')
+        .lte('published_at', new Date().toISOString())
+        .order('published_at', { ascending: false })
+        .limit(4)
+    : { data: [] };
+
   const softwareJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -325,6 +335,21 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
                     {item.description || item.version || '查看软件详情'}
                   </p>
                 </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {relatedArticles && relatedArticles.length > 0 && (
+        <section className="owenfx-card mt-5 rounded-xl p-5 sm:p-6">
+          <h2 className="mb-4 text-lg font-semibold">相关教程</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {relatedArticles.map(item => (
+              <Link key={item.id} href={'/articles/' + (item.slug || item.id)}
+                className="block rounded-xl p-3 text-sm transition hover:brightness-110"
+                style={{ background: 'var(--bg-secondary)' }}>
+                <p className="font-medium">{item.title}</p>
+                {item.excerpt && <p className="mt-1 line-clamp-2 text-xs" style={{ color: 'var(--text-tertiary)' }}>{item.excerpt}</p>}
               </Link>
             ))}
           </div>
