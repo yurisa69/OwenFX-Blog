@@ -293,15 +293,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
       <aside className={`admin-sidebar admin-sidebar-desktop hidden lg:flex ${collapsed ? 'admin-sidebar-collapsed' : ''}`}>
         <div className="admin-sidebar-brand-row">
           {renderBrand()}
-          <button
-            type="button"
-            className="admin-sidebar-collapse"
-            onClick={() => setCollapsed(value => !value)}
-            aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
-            title={collapsed ? '展开侧边栏' : '收起侧边栏'}
-          >
-            {collapsed ? '›' : '‹'}
-          </button>
         </div>
         {renderNavigation(collapsed)}
       </aside>
@@ -317,14 +308,6 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           <aside id="admin-mobile-navigation" className="admin-sidebar admin-sidebar-mobile-panel">
             <div className="admin-sidebar-brand-row">
               {renderBrand()}
-              <button
-                type="button"
-                className="admin-sidebar-collapse"
-                onClick={() => setMobileOpen(false)}
-                aria-label="关闭菜单"
-              >
-                ×
-              </button>
             </div>
             {renderNavigation()}
           </aside>
