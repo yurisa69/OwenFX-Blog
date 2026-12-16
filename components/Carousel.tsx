@@ -9,9 +9,9 @@ const slides = [
 ];
 
 const glowPalettes = [
-  ['#818cf8', '#22d3ee', '#a78bfa'],
-  ['#f472b6', '#60a5fa', '#c084fc'],
-  ['#34d399', '#fbbf24', '#fb7185'],
+  ['#f5f5f5', '#a3a3a3', '#525252'],
+  ['#d4d4d4', '#737373', '#262626'],
+  ['#e5e5e5', '#a3a3a3', '#404040'],
 ];
 
 type Glow = { x: number; y: number };
@@ -94,7 +94,7 @@ export default function Carousel() {
           <div className="flex flex-wrap gap-2">
             {slide.tags.map(tag => (
               <span key={tag} className="rounded-full border px-3 py-1 text-xs"
-                style={{ borderColor: 'var(--border-color)', background: 'rgba(129,140,248,0.07)', color: 'var(--text-secondary)' }}>
+                style={{ borderColor: 'var(--border-color)', background: 'rgba(212,212,212,0.07)', color: 'var(--text-secondary)' }}>
                 {tag}
               </span>
             ))}
@@ -122,7 +122,7 @@ export default function Carousel() {
         .home-feature { box-shadow:0 12px 44px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.07); animation:home-breathe 6s ease-in-out infinite; }
         .home-feature-glow { position:absolute; z-index:0; width:220px; height:170px; border-radius:999px; filter:blur(58px); pointer-events:none; opacity:.2; transform:translate(-50%,-50%); transition:left 3.9s cubic-bezier(.2,.7,.2,1),top 3.9s cubic-bezier(.2,.7,.2,1),background-color 1.8s ease; animation:home-glow-pulse 5.5s ease-in-out infinite; }
         .home-feature-copy { animation:home-copy-in .45s ease both; }
-        @keyframes home-breathe { 0%,100% { box-shadow:0 12px 44px rgba(0,0,0,.12),0 0 18px rgba(129,140,248,.07),inset 0 1px 0 rgba(255,255,255,.07); } 50% { box-shadow:0 16px 52px rgba(0,0,0,.16),0 0 34px rgba(129,140,248,.13),inset 0 1px 0 rgba(255,255,255,.12); } }
+        @keyframes home-breathe { 0%,100% { box-shadow:0 12px 44px rgba(0,0,0,.12),0 0 18px rgba(212,212,212,.07),inset 0 1px 0 rgba(255,255,255,.07); } 50% { box-shadow:0 16px 52px rgba(0,0,0,.16),0 0 34px rgba(212,212,212,.13),inset 0 1px 0 rgba(255,255,255,.12); } }
         @keyframes home-glow-pulse { 0%,100% { opacity:.12; scale:.88; } 50% { opacity:.28; scale:1.18; } }
         @keyframes home-copy-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
         @media (max-width: 640px) {
