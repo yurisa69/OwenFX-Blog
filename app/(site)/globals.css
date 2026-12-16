@@ -24,9 +24,9 @@
   --input-bg: #ffffff;
   --bg-tertiary: #e2e8f0;
   --bg-glass: rgba(248,250,252,0.7);
-  --nav-control-glass: rgba(15,23,42,0.07);
-  --nav-control-glass-active: rgba(15,23,42,0.13);
-  --nav-control-border: rgba(15,23,42,0.10);
+  --nav-control-glass: rgba(15,23,42,0.035);
+  --nav-control-glass-active: rgba(15,23,42,0.08);
+  --nav-control-border: rgba(99,102,241,0.16);
   --border-color: rgba(99,102,241,0.2);
   --text-primary: #0f172a;
   --text-secondary: #475569;
