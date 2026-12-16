@@ -13,7 +13,31 @@ type NavItem = {
   icon: string;
 };
 
-const overview: NavItem = { label: '工作概览', href: '/admin', icon: '⌂' };
+const iconPaths: Record<string, React.ReactNode> = {
+  home: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></>,
+  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></>,
+  sync: <><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></>,
+  spark: <><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></>,
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
+  image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></>,
+  tag: <><path d="M12 2H2v10l9.3 9.3a1 1 0 0 0 1.4 0l8.6-8.6a1 1 0 0 0 0-1.4z"/><circle cx="7" cy="7" r="1.4"/></>,
+  chart: <><path d="M3 3v18h18M8 17V9M13 17V5M18 17v-7"/></>,
+  shield: <><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></>,
+  msg: <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></>,
+  users: <><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 15.3c2 .6 3.5 2.2 4 4.7"/></>,
+  heart: <><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8.5 3.6c0 5.8-8.5 10.9-8.5 10.9z"/></>,
+  cloud: <><path d="M17.5 19a4.5 4.5 0 0 0 .4-9A6 6 0 0 0 6.2 11.6 4 4 0 0 0 7 19zM12 12v6M9.5 15.5 12 13l2.5 2.5"/></>,
+};
+
+function SidebarIcon({ name }: { name: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {iconPaths[name]}
+    </svg>
+  );
+}
+
+const overview: NavItem = { label: '工作概览', href: '/admin', icon: 'home' };
 
 const navGroups: Array<{
   title: string;
@@ -26,9 +50,9 @@ const navGroups: Array<{
     description: '',
     short: '✎',
     items: [
-      { label: '文章管理', href: '/admin/articles', icon: '▤' },
-      { label: '同步任务', href: '/admin/article-sync', icon: '↻' },
-      { label: 'AI 文章导入', href: '/admin/integrations', icon: '✧' },
+      { label: '文章管理', href: '/admin/articles', icon: 'file' },
+      { label: '同步任务', href: '/admin/article-sync', icon: 'sync' },
+      { label: 'AI 文章导入', href: '/admin/integrations', icon: 'spark' },
     ],
   },
   {
@@ -36,9 +60,9 @@ const navGroups: Array<{
     description: '',
     short: '▦',
     items: [
-      { label: '软件管理', href: '/admin/software', icon: '▦' },
-      { label: '媒体资源', href: null, icon: '▧' },
-      { label: '分类标签', href: null, icon: '◇' },
+      { label: '软件管理', href: '/admin/software', icon: 'grid' },
+      { label: '媒体资源', href: null, icon: 'image' },
+      { label: '分类标签', href: null, icon: 'tag' },
     ],
   },
   {
@@ -46,12 +70,12 @@ const navGroups: Array<{
     description: '',
     short: '◈',
     items: [
-      { label: '流量统计', href: '/admin/analytics', icon: '▥' },
-      { label: '安全监控', href: '/admin/security', icon: '◈' },
-      { label: '评论管理', href: '/admin/comments', icon: '◌' },
-      { label: '用户管理', href: null, icon: '♙' },
-      { label: '赞赏设置', href: '/admin/support', icon: '⚙' },
-      { label: '失效反馈', href: '/admin/link-feedback', icon: '☁' },
+      { label: '流量统计', href: '/admin/analytics', icon: 'chart' },
+      { label: '安全监控', href: '/admin/security', icon: 'shield' },
+      { label: '评论管理', href: '/admin/comments', icon: 'msg' },
+      { label: '用户管理', href: null, icon: 'users' },
+      { label: '赞赏设置', href: '/admin/support', icon: 'heart' },
+      { label: '失效反馈', href: '/admin/link-feedback', icon: 'cloud' },
     ],
   },
 ];
@@ -158,7 +182,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
           aria-current={isActivePath(effectivePathname, '/admin') ? 'page' : undefined}
           className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, '/admin') ? 'admin-sidebar-link-active' : ''} ${sweepHref === '/admin' ? 'admin-sidebar-link-sweep' : ''}`}
         >
-          <span className="admin-sidebar-icon" aria-hidden="true">{overview.icon}</span>
+          <span className="admin-sidebar-icon" aria-hidden="true"><SidebarIcon name={overview.icon} /></span>
           <span className="admin-sidebar-link-label">{overview.label}</span>
         </Link>
 
@@ -192,7 +216,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       aria-current={isActivePath(effectivePathname, item.href) ? 'page' : undefined}
                       className={`admin-sidebar-link admin-interactive-control ${isActivePath(effectivePathname, item.href) ? 'admin-sidebar-link-active' : ''} ${sweepHref === item.href ? 'admin-sidebar-link-sweep' : ''}`}
                     >
-                      <span className="admin-sidebar-icon" aria-hidden="true">{item.icon}</span>
+                      <span className="admin-sidebar-icon" aria-hidden="true"><SidebarIcon name={item.icon} /></span>
                       <span className="admin-sidebar-link-label">{item.label}</span>
                     </Link>
                   ) : (
@@ -202,7 +226,7 @@ export default function AdminSidebar({ initialTheme }: { initialTheme: 'dark' | 
                       title={item.label + '（规划中）'}
                       className="admin-sidebar-link admin-sidebar-link-disabled"
                     >
-                      <span className="admin-sidebar-icon" aria-hidden="true">{item.icon}</span>
+                      <span className="admin-sidebar-icon" aria-hidden="true"><SidebarIcon name={item.icon} /></span>
                       <span className="admin-sidebar-link-label">{item.label}</span>
                       <span className="admin-sidebar-planned">规划中</span>
                     </span>
