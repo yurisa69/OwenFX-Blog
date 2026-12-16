@@ -164,3 +164,6 @@
 .admin-sidebar-desktop{overflow-x:hidden}
 
 .admin-sidebar-mobile-panel .admin-sidebar-brand-row{justify-content:flex-start;gap:22px}
+
+.admin-sidebar-brand-row{justify-content:center}
+.admin-sidebar-mobile-panel .admin-sidebar-brand-row{justify-content:center}
