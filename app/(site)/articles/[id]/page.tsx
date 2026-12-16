@@ -109,9 +109,9 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     <div className="article-detail-page animate-fade-in mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <article className="article-detail-surface owenfx-card mb-8 rounded-xl p-5 sm:p-7">
         <h1 className="mb-2 text-2xl font-bold leading-tight text-left sm:text-3xl">{article.title}</h1>
-        <div className="mb-6 flex items-center justify-start gap-2 text-base" style={{ color: 'var(--text-secondary)' }}>
+        <div className="mb-6 flex items-center justify-start gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
           <span className="font-semibold monet-waterlily-flow">OWEN</span>
-          <span className="rounded px-2 py-0.5 text-base font-medium" style={{ background: 'var(--accent-bg)' }}><span className="monet-waterlily-flow">站长</span></span>
+          <span className="rounded px-1.5 py-0.5 text-[10px] font-medium" style={{ background: 'var(--accent-bg)' }}><span className="monet-waterlily-flow">站长</span></span>
           <span aria-hidden="true" style={{ color: 'var(--text-tertiary)' }}>•</span>
           <span style={{ color: 'var(--text-tertiary)' }}>{publishedDate}</span>
         </div>
