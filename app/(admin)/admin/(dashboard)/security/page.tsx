@@ -19,6 +19,8 @@ export default async function SecurityPage() {
         </p>
       </div>
 
+      <section className="admin-panel space-y-3"><h2 className="font-semibold">安全响应头</h2><div className="divide-y" style={{ borderColor: 'var(--border-color)' }}><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">禁止猜测文件类型</span><span className="text-xs opacity-60">X-Content-Type-Options: nosniff</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">跳转只露域名</span><span className="text-xs opacity-60">Referrer-Policy: strict-origin-when-cross-origin</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">禁用摄像头麦克风</span><span className="text-xs opacity-60">Permissions-Policy: camera=(), microphone=()</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">禁止被嵌套冒充</span><span className="text-xs opacity-60">X-Frame-Options: DENY</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">内容安全策略只报告</span><span className="text-xs opacity-60">Content-Security-Policy-Report-Only: default-src 'self'; frame-ancestors 'none'</span></div></div></section>
+
       <section className="admin-panel space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">数据源状态</h2>
@@ -41,8 +43,6 @@ export default async function SecurityPage() {
           </div>
         </div>
       </section>
-
-      <section className="admin-panel space-y-3"><h2 className="font-semibold">安全响应头</h2><div className="divide-y" style={{ borderColor: 'var(--border-color)' }}><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">X-Content-Type-Options</span><span className="text-xs opacity-60">nosniff</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">Referrer-Policy</span><span className="text-xs opacity-60">strict-origin-when-cross-origin</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">Permissions-Policy</span><span className="text-xs opacity-60">camera=(), microphone=()</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">X-Frame-Options</span><span className="text-xs opacity-60">DENY</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">Content-Security-Policy-Report-Only</span><span className="text-xs opacity-60">default-src 'self'; frame-ancestors 'none'</span></div></div></section>
       <section className="admin-panel space-y-3">
         <div>
           <h2 className="font-semibold">计划监控内容</h2>
