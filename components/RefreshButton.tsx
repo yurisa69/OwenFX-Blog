@@ -11,7 +11,7 @@ type RefreshButtonProps = {
 
 // 七色过渡与主站文章摘要卡的彩虹线一致。
 const RAINBOW = 'conic-gradient(from 0deg,#ff5f6d,#ffc371,#f9f871,#63e6be,#22d3ee,#4dabf7,#9775fa,#ff5f6d)';
-const RING_MASK = 'radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))';
+const RING_MASK = 'radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px),#000 calc(100% - 0.5px),transparent 100%)';
 const PULSE_MASK = 'radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 0.5px))';
 
 /**
