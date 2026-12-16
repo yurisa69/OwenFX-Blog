@@ -37,12 +37,12 @@ export default async function SecurityPage() {
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
-            <p className="text-xs opacity-60">安全数据来源</p>
-            <p className="mt-1 text-sm font-medium">Cloudflare Security Events（待配置）</p>
-          </div>
-          <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
             <p className="text-xs opacity-60">正式域名</p>
             <p className="mt-1 text-sm font-medium">待购买并接入</p>
+          </div>
+          <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-color)' }}>
+            <p className="text-xs opacity-60">安全数据来源</p>
+            <p className="mt-1 text-sm font-medium">Cloudflare Security Events（待配置）</p>
           </div>
         </div>
       </section>
