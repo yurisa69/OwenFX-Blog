@@ -179,7 +179,7 @@ export default async function SearchPage({
               <Link key={tag.id} href={'/search?q=' + encodeURIComponent(tag.name)}
                 className="rounded-full border px-3 py-1.5 text-sm transition hover:border-[var(--accent)]"
                 style={{ borderColor: 'var(--border-color)', background: 'var(--accent-bg)' }}>
-                #{tag.name}
+                {tag.name}
               </Link>
             ))}
           </div>
@@ -214,17 +214,14 @@ export default async function SearchPage({
                 return entry.tag ? [entry.tag] : [];
               });
               return (
-                <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex min-w-0 flex-col items-center p-4 text-center transition hover:-translate-y-0.5">
-                  <div className="software-icon-frame mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl">
+                <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex aspect-square min-w-0 flex-col items-center justify-center p-4 text-center transition hover:-translate-y-1 sm:p-3">
+                  <div className="software-icon-frame mb-3 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center overflow-hidden rounded-2xl">
                     {item.image_url
-                      ? <img src={item.image_url} alt={item.title + ' 图标'} width={56} height={56} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-                      : <span className="text-xl font-bold" style={{ color: 'var(--accent)' }}>{item.title.slice(0, 1)}</span>}
+                      ? <img src={item.image_url} alt={item.title + ' 图标'} width={64} height={64} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                      : <span className="text-2xl font-bold" style={{ color: 'var(--accent)' }}>{item.title.slice(0, 1)}</span>}
                   </div>
                   <h3 className="line-clamp-1 w-full text-sm font-semibold">{item.title}</h3>
-                  {category?.name && <span className="mt-1 text-xs text-[var(--text-tertiary)]">{category.name}</span>}
-                  {itemTags.length > 0 && <div className="mt-2 flex flex-wrap justify-center gap-1">
-                    {itemTags.slice(0, 3).map(tag => <span key={tag.slug} className="rounded-full px-2 py-1 text-[10px]" style={{ background: 'var(--accent-bg)', color: 'var(--text-secondary)' }}>#{tag.name}</span>)}
-                  </div>}
+                  {(() => { const rawTags = itemTags.map(tag => tag.name); const hasLiveTag = rawTags.some(tag => tag === '直播推流' || tag === '直播'); const hasRecordingTag = rawTags.some(tag => tag === '屏幕录制' || tag === '录屏'); const tagLabels: Record<string, string> = { '直播推流': '直播', '屏幕录制': '录屏', '开源免费': '开源免费', '免费开源': '开源免费' }; const cardTags = rawTags.filter(tag => !(hasLiveTag && hasRecordingTag && (tag === '直播推流' || tag === '直播' || tag === '屏幕录制' || tag === '录屏'))).map(tag => tagLabels[tag] || tag); if (hasLiveTag && hasRecordingTag) cardTags.push('直播录屏'); cardTags.sort((a, b) => { const order = ['直播录屏', '开源免费', '直播', '录屏']; const ai = order.indexOf(a); const bi = order.indexOf(b); return (ai === -1 ? order.length : ai) - (bi === -1 ? order.length : bi); }); const maxCardTags = cardTags.some(tag => Array.from(tag).length >= 4) ? 2 : 3; return cardTags.length > 0 ? <div className="mt-2 flex w-full flex-nowrap items-center justify-center gap-1">{cardTags.slice(0, maxCardTags).map(tag => <span key={tag} className="whitespace-nowrap rounded-full px-1.5 py-1 text-[9px] leading-none" style={{ background: 'var(--accent-bg)', color: 'var(--text-secondary)' }}>{tag}</span>)}</div> : null; })()}
                 </Link>
               );
             })}
