@@ -364,7 +364,7 @@ function SiteNavbarContent({ initialUser = null }: { initialUser?: NavUser | nul
               </div>
               <div className="nav-theme-slot"><ThemeToggle/></div>
               {user ? (
-                <button type="button" aria-label={profileUnreadCount > 0 ? '我的，' + profileUnreadCount + ' 条未读通知' : '我的'} aria-expanded={drawerOpen} className="nav-icon-btn nav-profile-trigger" onClick={() => { setMenuOpen(false); setDrawerOpen(true); router.prefetch('/settings'); setEditing(false); setProfileTab('profile'); setNotice(''); }}>
+                <button type="button" aria-label={profileUnreadCount > 0 ? '我的，' + profileUnreadCount + ' 条未读通知' : '我的'} aria-expanded={drawerOpen} className="nav-icon-btn nav-profile-trigger" onClick={() => { setMenuOpen(false); setDrawerOpen(true); setEditing(false); setProfileTab('profile'); setNotice(''); }}>
                   <StarIcon/>
                   {profileUnreadCount > 0 && <span className="nav-unread-badge">{profileUnreadCount > 99 ? '99+' : profileUnreadCount}</span>}
                 </button>
