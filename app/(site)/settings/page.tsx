@@ -265,7 +265,7 @@ export default function SettingsPage() {
   };
 
   if (loading) {
-    return <div className="account-settings-page"><div className="account-settings-loading flex items-center justify-center gap-2"><LoadingSpinner size={18} />正在加载账号设置…</div></div>;
+    return <div className="account-settings-page"><div className="account-settings-loading"><LoadingSpinner size={18} />正在加载账号设置…</div></div>;
   }
 
   return (
