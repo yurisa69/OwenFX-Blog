@@ -17,7 +17,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://owenfx-blog.vercel.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'OwenFX — 软件与文章', template: '%s' },
+  title: { default: 'OwenFX — 软件与文章', template: '%s — OwenFX' },
   description: 'OwenFX 是一个软件与技术内容分享站，提供软件介绍、官方下载入口、网盘资源及原创技术文章。',
   openGraph: {
     type: 'website',
@@ -91,6 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth', backgroundColor: '#0a0a0b', colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#0a0a0b" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'OwenFX', url: siteUrl, inLanguage: 'zh-CN' }).replace(/</g, '\\u003c') }} />
         <style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} />
       </head>
       <body style={{ margin: 0, backgroundColor: '#0a0a0b', colorScheme: 'dark' }}>
