@@ -42,6 +42,7 @@ export default async function SecurityPage() {
         </div>
       </section>
 
+      <section className="admin-panel space-y-3"><h2 className="font-semibold">安全响应头</h2><div className="divide-y" style={{ borderColor: 'var(--border-color)' }}><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">X-Content-Type-Options</span><span className="text-xs opacity-60">nosniff</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">Referrer-Policy</span><span className="text-xs opacity-60">strict-origin-when-cross-origin</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">Permissions-Policy</span><span className="text-xs opacity-60">camera=(), microphone=()</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">X-Frame-Options</span><span className="text-xs opacity-60">DENY</span></div><div className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"><span className="text-sm font-medium">Content-Security-Policy-Report-Only</span><span className="text-xs opacity-60">default-src 'self'; frame-ancestors 'none'</span></div></div></section>
       <section className="admin-panel space-y-3">
         <div>
           <h2 className="font-semibold">计划监控内容</h2>
