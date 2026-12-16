@@ -252,7 +252,8 @@ test('escapes raw HTML instead of rendering executable elements', async () => {
   const html = await markdownToHtml(rawHtml);
   assert.doesNotMatch(html, /<script\b/i);
   assert.doesNotMatch(html, /<img\b/i);
-  assert.match(html, /&lt;script&gt;/i);
+  // rehype-stringify may encode the opening angle bracket as a numeric entity.
+  assert.match(html, /&(?:lt|#x0*3c);script>/i);
 });
 
 test('removes executable URL protocols from Markdown links and images', async () => {
