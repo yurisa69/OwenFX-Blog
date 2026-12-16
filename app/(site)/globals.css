@@ -908,3 +908,5 @@ html[data-theme="light"] .code-copy-button {
 @media(max-width:767px){.profile-notification-item{gap:7px;padding:10px}.profile-notification-action{padding:6px 7px;font-size:9px}}
 
 @media (min-width:768px) and (max-width:1023px){.nav-search-capsule,.nav-search-capsule-inline{width:152px;min-width:152px}}
+
+@media (min-width:768px) and (max-width:1023px){.nav-search-capsule{gap:8px}}
