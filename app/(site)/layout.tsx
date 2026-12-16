@@ -28,9 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
-  verification: process.env.GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || 'cHDj7S-CNVxTbRLQ0DoOkVZBMbV-7aQY0V6gxiERP1k' },
   alternates: { types: { 'application/rss+xml': '/rss.xml' } },
 };
 
