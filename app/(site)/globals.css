@@ -6,6 +6,7 @@
   --input-bg: rgba(10,10,11,0.28);
   --bg-tertiary: #1f1f22;
   --bg-glass: rgba(20,20,22,0.55);
+  --nav-glass: rgba(20,20,22,0.69);
   --nav-control-glass: rgba(10,10,11,0.12);
   --nav-control-glass-active: rgba(10,10,11,0.22);
   --nav-control-border: rgba(255,255,255,0.10);
@@ -24,6 +25,7 @@
   --input-bg: #ffffff;
   --bg-tertiary: #e4e4e7;
   --bg-glass: rgba(250,250,250,0.7);
+  --nav-glass: rgba(250,250,250,0.69);
   --nav-control-glass: rgba(255,255,255,0.45);
   --nav-control-glass-active: rgba(255,255,255,0.70);
   --nav-control-border: rgba(0,0,0,0.10);
@@ -48,7 +50,7 @@ a { color: inherit; text-decoration: none; }
 button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
 
 .glass-nav {
-  background: var(--bg-glass);
+  background: var(--nav-glass);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   border-bottom: 1px solid var(--border-color);
