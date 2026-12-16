@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1166.0",
+    "@sentry/nextjs": "^11.27.0",
     "@shikijs/rehype": "4.6.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
