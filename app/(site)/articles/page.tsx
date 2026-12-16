@@ -34,7 +34,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       {!data?.length ? (
         <div className="owenfx-card p-6 text-sm opacity-70">暂无已发布的文章。</div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           {data.map(article => (
             <ArticleCard key={article.id} article={{ id: article.id, title: article.title, coverUrl: article.cover_url, description: article.excerpt, dateLabel: formatChineseDate(article.published_at || article.created_at) }} />
           ))}
