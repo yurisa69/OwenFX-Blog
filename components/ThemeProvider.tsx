@@ -19,7 +19,7 @@ const getStoredTheme = (): Theme => {
 const applyTheme = (next: Theme) => {
   const root = document.getElementById('site-root');
   if (!root) return;
-  const background = next === 'light' ? '#f8fafc' : '#0b0f1a';
+  const background = next === 'light' ? '#fafafa' : '#0a0a0b';
   root.classList.add('theme-switching');
   root.setAttribute('data-theme', next);
   root.style.colorScheme = next;
@@ -37,7 +37,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = getStoredTheme();
     setTheme(saved);
-    const background = saved === 'light' ? '#f8fafc' : '#0b0f1a';
+    const background = saved === 'light' ? '#fafafa' : '#0a0a0b';
     document.documentElement.style.colorScheme = saved;
     document.documentElement.style.backgroundColor = background;
     document.body.style.backgroundColor = background;

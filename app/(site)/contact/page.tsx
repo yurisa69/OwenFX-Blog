@@ -9,7 +9,7 @@ const contacts = [
   {
     label: '邮件',
     value: '联系邮件暂未配置',
-    color: '#818cf8',
+    color: '#a1a1aa',
     icon: (
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect width="20" height="16" x="2" y="4" rx="2" />

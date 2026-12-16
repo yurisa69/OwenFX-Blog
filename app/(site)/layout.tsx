@@ -35,7 +35,7 @@ const themeInitScript = `(() => {
     const theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
     const root = document.getElementById('site-root');
     if (!root) return;
-    const background = theme === 'light' ? '#f8fafc' : '#0b0f1a';
+    const background = theme === 'light' ? '#fafafa' : '#0a0a0b';
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
     document.documentElement.style.colorScheme = theme;
@@ -46,13 +46,13 @@ const themeInitScript = `(() => {
     const root = document.getElementById('site-root');
     if (root) { root.setAttribute('data-theme', 'dark'); root.style.colorScheme = 'dark'; }
     document.documentElement.style.colorScheme = 'dark';
-    document.documentElement.style.backgroundColor = '#0b0f1a';
-    document.body.style.backgroundColor = '#0b0f1a';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0f1a');
+    document.documentElement.style.backgroundColor = '#0a0a0b';
+    document.body.style.backgroundColor = '#0a0a0b';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0a0a0b');
   }
 })();`;
 
-const criticalLayoutStyle = `#site-root{min-height:100vh;box-sizing:border-box;background:var(--bg-primary,#0b0f1a);color:var(--text-primary,#f1f5f9)}`;
+const criticalLayoutStyle = `#site-root{min-height:100vh;box-sizing:border-box;background:var(--bg-primary,#0a0a0b);color:var(--text-primary,#f4f4f5)}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let initialUser: { id: string; name: string; email?: string | null; avatar_url: string | null } | null = null;
@@ -88,12 +88,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {}
 
   return (
-    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth', backgroundColor: '#0b0f1a', colorScheme: 'dark' }} suppressHydrationWarning>
+    <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', scrollBehavior: 'smooth', backgroundColor: '#0a0a0b', colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#0b0f1a" />
+        <meta name="theme-color" content="#0a0a0b" />
         <style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} />
       </head>
-      <body style={{ margin: 0, backgroundColor: '#0b0f1a', colorScheme: 'dark' }}>
+      <body style={{ margin: 0, backgroundColor: '#0a0a0b', colorScheme: 'dark' }}>
         <div id="site-root" className={`site-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`} data-theme="dark" suppressHydrationWarning>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
           <div className="min-h-screen antialiased">
