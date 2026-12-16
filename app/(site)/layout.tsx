@@ -54,7 +54,7 @@ const themeInitScript = `(() => {
   }
 })();`;
 
-const criticalLayoutStyle = `#site-root{min-height:100vh;box-sizing:border-box;background:var(--bg-primary,#0a0a0b);color:var(--text-primary,#f4f4f5)}`;
+const criticalLayoutStyle = `#site-root{min-height:100dvh;box-sizing:border-box;background:var(--bg-primary,#0a0a0b);color:var(--text-primary,#f4f4f5)}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   let initialUser: { id: string; name: string; email?: string | null; avatar_url: string | null } | null = null;
