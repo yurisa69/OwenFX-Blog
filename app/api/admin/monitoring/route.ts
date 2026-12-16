@@ -1,19 +1,20 @@
 import { NextResponse } from 'next/server';
+import { createServiceClient } from '@/lib/supabase/service';
+const KEYS = ['vercel_api_token','sentry_auth_token','gsc_service_account_json'] as const;
 export async function GET() {
-  const sentryToken = process.env.SENTRY_AUTH_TOKEN;
-  const vercelToken = process.env.VERCEL_API_TOKEN;
-  const gscKey = process.env.GSC_SERVICE_ACCOUNT_JSON;
-  const result: Record<string, unknown> = {
-    sentry: sentryToken ? 'configured' : 'not_configured',
-    speedInsights: vercelToken ? 'configured' : 'not_configured',
-    searchConsole: gscKey ? 'configured' : 'not_configured',
-  };
-  if (sentryToken) {
-    try {
-      const r = await fetch('https://sentry.io/api/0/projects/owenfx/owenfx-blog/issues/?query=is:unresolved&limit=5', { headers: { Authorization: `Bearer ${sentryToken}` }, cache: 'no-store' });
-      const data = await r.json();
-      result.sentryIssues = Array.isArray(data) ? data.map((i: { title?: string; count?: string }) => ({ title: i.title, count: i.count })) : [];
-    } catch { result.sentryIssues = []; }
-  }
-  return NextResponse.json(result);
+  try {
+    const supabase = createServiceClient();
+    const { data } = await supabase.from('monitoring_secrets').select('key');
+    const configured = new Set((data ?? []).map((r: { key: string }) => r.key));
+    return NextResponse.json({ vercel: configured.has('vercel_api_token'), sentry: configured.has('sentry_auth_token'), gsc: configured.has('gsc_service_account_json') });
+  } catch { return NextResponse.json({ vercel: false, sentry: false, gsc: false }); }
+}
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => ({}));
+  const rows = KEYS.filter((k) => typeof body[k] === 'string' && body[k].trim()).map((k) => ({ key: k, value: body[k].trim(), updated_at: new Date().toISOString() }));
+  if (!rows.length) return NextResponse.json({ ok: false, error: '没有可保存的密钥' }, { status: 400 });
+  const supabase = createServiceClient();
+  const { error } = await supabase.from('monitoring_secrets').upsert(rows);
+  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+  return NextResponse.json({ ok: true, saved: rows.map((r) => r.key) });
 }
