@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server';
@@ -27,7 +27,11 @@ const getPublishedArticle = cache(async (id: string) => {
     ? { data: null }
     : await supabase.from('articles').select(columns)
         .eq('legacy_id', id).eq('status', 'published').lte('published_at', publishedAt).maybeSingle();
-  return articleById || articleByLegacyId;
+  const { data: articleBySlug } = articleById || articleByLegacyId
+    ? { data: null }
+    : await supabase.from('articles').select(columns)
+        .eq('slug', id).eq('status', 'published').lte('published_at', publishedAt).maybeSingle();
+  return articleById || articleByLegacyId || articleBySlug;
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -69,6 +73,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const article = await getPublishedArticle(id);
   if (!article?.github_path) notFound();
+  if (article.slug && article.slug !== id) redirect(`/articles/${encodeURIComponent(article.slug)}`);
 
   const file = await readMarkdownFile(article.github_path, article.github_sha || undefined);
   if (!file) notFound();
