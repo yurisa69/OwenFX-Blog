@@ -31,8 +31,8 @@ export default function ArticleCard({
             <span className="flex h-full w-full items-center justify-center text-xs" style={{ color: 'var(--text-tertiary)' }}>暂无封面</span>
           )}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col p-5">
-          <span className="mb-3 line-clamp-2 min-h-[3.5rem] font-semibold">{article.title}</span>
+        <span className="flex min-w-0 flex-1 flex-col p-4">
+          <span className="mb-2 line-clamp-2 min-h-[3.5rem] font-semibold">{article.title}</span>
           <span className="mt-auto inline-flex min-h-5 items-center gap-1.5 text-sm" style={{ color: 'var(--text-tertiary)' }}>
             {article.dateLabel ? (
               <>
