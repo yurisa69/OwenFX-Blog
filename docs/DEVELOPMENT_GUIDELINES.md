@@ -167,28 +167,28 @@
 
 ## 10. GitHub Actions 验证与 Vercel 工具规范
 
-OwenFX 源码质量检查统一使用 GitHub Actions，不使用 Vercel Sandbox。Vercel 继续负责既有 Git 集成下的构建与生产部署，以及 Speed Insights 和 Vercel Toolbar 的专项观测。
+OwenFX 源码质量检查统一使用 GitHub Actions。Vercel 继续负责既有 Git 集成下的构建与生产部署，以及 Speed Insights 和 Vercel Toolbar 的专项观测。
 
-1. **统一质量检查：** 代码修改完成、统一审查并创建唯一 Commit 后，一次推送到 \x60main\x60。\x60.github/workflows/quality-check.yml\x60 在 Push 到 \x60main\x60 后自动运行，执行 \x60npm ci\x60、\x60npm run lint\x60、\x60npm run typecheck\x60、\x60npm test\x60 和 \x60npm run build\x60。
+1. **统一质量检查：** 代码修改完成、统一审查并创建唯一 Commit 后，一次推送到 `main`。`.github/workflows/quality-check.yml` 在 Push 到 `main` 后自动运行，执行 `npm ci`、`npm run lint`、`npm run typecheck`、`npm test` 和 `npm run build`。
 2. **验证边界：** GitHub Actions 是推送后的自动检查，不是推送前门禁。Push 前应完成可执行的静态审查、差异核对和安全检查；不得将尚未运行的 CI 描述为通过。
 3. **失败处理：** 若 GitHub Actions 失败，读取失败步骤和日志，先暂停并报告具体原因；未经用户再次授权，不追加修复 Commit、不再次 Push、不手动重跑或创建额外验证环境。
-4. **运行环境：** 质量检查使用 Public 仓库可用的标准 GitHub-hosted Runner；不得为常规 lint、类型检查、测试和构建创建 Vercel Sandbox，也不得因此产生额外 Vercel 资源费用。
+4. **运行环境：** 质量检查使用 Public 仓库可用的标准 GitHub-hosted Runner。
 5. **生产隔离：** CI 使用工作流中定义的非真实占位环境变量完成构建，不连接生产 Supabase，不读取或写入真实用户数据，不访问真实 R2 对象，不执行生产迁移。
-6. **Vercel 专项工具：** Speed Insights 用于真实访客性能数据；Vercel Toolbar 用于布局偏移、交互耗时和无障碍问题定位。其启用和使用规则见 \x60.agents/skills/owenfx-vercel-tooling/SKILL.md\x60。这两项工具不替代 GitHub Actions 质量检查。
+6. **Vercel 专项工具：** Speed Insights 用于真实访客性能数据；Vercel Toolbar 用于布局偏移、交互耗时和无障碍问题定位。其启用和使用规则见 `.agents/skills/owenfx-vercel-tooling/SKILL.md`。这两项工具不替代 GitHub Actions 质量检查。
 7. **结果报告：** 分别报告 GitHub Actions、Vercel 构建、生产部署和网站实际运行验证状态。CI 通过不等于生产部署成功；生产部署成功也不等于网站所有页面和业务功能均已验证。
 
 ### 10.1 唯一标准发布方式：GitHub Git Data API + Actions 验证
 
-源码修改按本文件第 5 节的单次提交与推送原则执行。正式发布使用 GitHub Git Data API 创建完整 Git 对象，并一次性更新 \x60main\x60；质量检查由 Push 触发的 GitHub Actions 完成。
+源码修改按本文件第 5 节的单次提交与推送原则执行。正式发布使用 GitHub Git Data API 创建完整 Git 对象，并一次性更新 `main`；质量检查由 Push 触发的 GitHub Actions 完成。
 
-1. 以任务开始时核验的远程 \x60main\x60 Commit SHA 和 Tree SHA 为基准；发布前重新读取 \x60main\x60，确认基准未变化。
+1. 以任务开始时核验的远程 `main` Commit SHA 和 Tree SHA 为基准；发布前重新读取 `main`，确认基准未变化。
 2. 从已审查的候选修改中取得最终变更文件的完整内容和差异。必须确认每个文件内容完整；无法完整读取或核验时立即停止，不得猜测、截断或拼接不完整内容。
-3. 对所有新增/修改文件调用 GitHub \x60create_blob\x60 创建 Blob；这些 Blob 只是 Git 对象，不是 Commit。可并行创建 Blob，但不得为每个文件分别创建 Commit。
-4. 以基准 Tree SHA 为 \x60base_tree_sha\x60，调用 \x60create_tree\x60 一次性构建完整变更 Tree；保留未修改文件，并准确表达新增、修改、删除及文件模式变化。核验 Tree 结果和变更路径。
-5. 调用 \x60create_commit\x60 创建且仅创建一个完整 Commit，父提交必须是步骤 1 记录的 \x60main\x60 基准 SHA。
-6. 再次读取远程 \x60main\x60；只有 HEAD 仍等于基准 SHA 时，才调用一次非强制 \x60update_ref\x60 更新 \x60main\x60，并设置 \x60expected_sha\x60。禁止强制更新。
-7. 更新后重新读取 \x60main\x60，核对 HEAD 等于新 Commit SHA、父提交和 Tree 正确、变更文件完整。Push 成功后由 GitHub Actions 自动执行质量检查；不得将触发运行等同于检查通过。
+3. 对所有新增/修改文件调用 GitHub `create_blob` 创建 Blob；这些 Blob 只是 Git 对象，不是 Commit。可并行创建 Blob，但不得为每个文件分别创建 Commit。
+4. 以基准 Tree SHA 为 `base_tree_sha`，调用 `create_tree` 一次性构建完整变更 Tree；保留未修改文件，并准确表达新增、修改、删除及文件模式变化。核验 Tree 结果和变更路径。
+5. 调用 `create_commit` 创建且仅创建一个完整 Commit，父提交必须是步骤 1 记录的 `main` 基准 SHA。
+6. 再次读取远程 `main`；只有 HEAD 仍等于基准 SHA 时，才调用一次非强制 `update_ref` 更新 `main`，并设置 `expected_sha`。禁止强制更新。
+7. 更新后重新读取 `main`，核对 HEAD 等于新 Commit SHA、父提交和 Tree 正确、变更文件完整。Push 成功后由 GitHub Actions 自动执行质量检查；不得将触发运行等同于检查通过。
 8. 若 Actions 失败，保留失败状态和日志摘要并暂停；未经用户再次授权，不创建第二个 Commit、不再次 Push、不手动重跑工作流。
 9. Vercel 按现有 Git 集成自动构建和部署；不手动触发重复部署。分别核对 Vercel 构建、Production Deployment 和网站运行情况。
 
-**明确禁止：** 使用 Vercel Sandbox 作为源码修改或质量检查前置环境；为常规质量检查创建临时 Vercel 环境；使用逐文件 Contents API 更新造成多个 Commit；分批更新 \x60main\x60；在文件内容不完整时猜测或继续发布。若 GitHub API、文件内容完整性或单次 \x60main\x60 更新无法可靠完成，停止并报告。
+**发布边界：** 使用 GitHub Actions 执行常规源码质量检查；使用 GitHub Git Data API 一次性创建完整提交并更新 `main`。禁止使用逐文件 Contents API 更新造成多个 Commit、分批更新 `main`，或在文件内容不完整时猜测和继续发布。若 GitHub API、文件内容完整性或单次 `main` 更新无法可靠完成，停止并报告。

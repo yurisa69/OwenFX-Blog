@@ -9,38 +9,38 @@ description: OwenFX 使用 Speed Insights 与 Vercel Toolbar 进行真实用户�
 
 | 工具 | 何时使用 | 主要用途 |
 | --- | --- | --- |
-| GitHub Actions | 源码修改完成并推送到 \x60main\x60 后 | 自动执行依赖安装、ESLint、TypeScript、自动化测试和 Next.js Build；工作流见 \x60.github/workflows/quality-check.yml\x60 |
+| GitHub Actions | 源码修改完成并推送到 `main` 后 | 自动执行依赖安装、ESLint、TypeScript、自动化测试和 Next.js Build；工作流见 `.github/workflows/quality-check.yml` |
 | Speed Insights | 需要评估真实访客的页面加载、交互响应和视觉稳定性，或比较部署前后的性能变化 | 查看真实用户 Core Web Vitals，并按设备、环境、路由/路径和时间范围分析 |
 | Vercel Toolbar | 需要定位页面布局偏移、交互耗时或可访问性问题，尤其是视觉/响应式改动验收 | 检查 Layout Shifts、Interaction Timing 和 Accessibility Audit |
 
-**源码修改与质量检查不使用 Vercel Sandbox。** GitHub Actions 是 Push 后自动检查，不是 Push 前门禁。纯文档修改可按风险进行格式、链接、路径、编码和差异检查；不得把尚未运行的 Actions 描述为通过。
+GitHub Actions 是 Push 后自动检查，不是 Push 前门禁。纯文档修改可按风险进行格式、链接、路径、编码和差异检查；不得把尚未运行的 Actions 描述为通过。
 
 ## 2. GitHub Actions：源码质量验证
 
 ### 2.1 触发方式
 
-当前 \x60.github/workflows/quality-check.yml\x60 配置以下触发器：
+当前 `.github/workflows/quality-check.yml` 配置以下触发器：
 
-- Push 到 \x60main\x60：正式源码推送后自动检查。
-- Pull Request 到 \x60main\x60：存在合并请求时自动检查；是否创建 PR 仍由用户决定，不得擅自创建。
-- \x60workflow_dispatch\x60：工作流支持手动触发，但只有在用户明确要求且工具支持时才使用；不得为了常规验证额外重复运行。
+- Push 到 `main`：正式源码推送后自动检查。
+- Pull Request 到 `main`：存在合并请求时自动检查；是否创建 PR 仍由用户决定，不得擅自创建。
+- `workflow_dispatch`：工作流支持手动触发，但只有在用户明确要求且工具支持时才使用；不得为了常规验证额外重复运行。
 
 ### 2.2 检查内容
 
 工作流当前执行：
 
-1. 使用仓库 \x60.nvmrc\x60 指定的 Node.js 版本。
-2. 使用 \x60npm ci\x60 按 lockfile 安装依赖。
-3. 使用 \x60npm run lint\x60 执行 ESLint。
-4. 使用 \x60npm run typecheck\x60 执行 TypeScript 检查。
-5. 使用 \x60npm test\x60 执行自动化测试。
-6. 使用 \x60npm run build\x60 构建 Next.js 生产版本。
+1. 使用仓库 `.nvmrc` 指定的 Node.js 版本。
+2. 使用 `npm ci` 按 lockfile 安装依赖。
+3. 使用 `npm run lint` 执行 ESLint。
+4. 使用 `npm run typecheck` 执行 TypeScript 检查。
+5. 使用 `npm test` 执行自动化测试。
+6. 使用 `npm run build` 构建 Next.js 生产版本。
 
-以工作流和当前 \x60package.json\x60 实际内容为准；脚本发生变化时先检查，不得根据旧文档假定命令仍有效。
+以工作流和当前 `package.json` 实际内容为准；脚本发生变化时先检查，不得根据旧文档假定命令仍有效。
 
 ### 2.3 运行边界与失败处理
 
-- GitHub Actions 使用 Public 仓库可用的标准 GitHub-hosted Runner；不得为常规质量检查创建 Vercel Sandbox。
+- GitHub Actions 使用 Public 仓库可用的标准 GitHub-hosted Runner。
 - CI 使用工作流内定义的非真实占位环境变量完成构建，不连接生产 Supabase、不访问真实 R2、不写入用户数据，也不执行生产迁移。
 - Push 后立即检查对应 Commit 的 workflow run；状态为 queued / in_progress 时如实报告进行中，只有全部必需步骤成功才报告通过。
 - 若检查失败，读取具体失败步骤和日志，暂停并报告。未经用户再次授权，不追加修复 Commit、不再次 Push、不手动重跑工作流。
@@ -68,7 +68,7 @@ description: OwenFX 使用 Speed Insights 与 Vercel Toolbar 进行真实用户�
 - 若数据缺失、流量不足或路由无法区分，标记「暂无足够真实用户数据」，再考虑经批准的浏览器实验室测试或真实设备人工检查。
 - 不编造毫秒数、分数、FPS、样本量或优化百分比。
 - Speed Insights 只用于性能观测；不要将其误认为 Web Analytics，也不要借此收集不必要的个人数据。
-- 若项目尚未启用，先检查当前项目设置、依赖和计费/用量影响。安装 \x60@vercel/speed-insights\x60、修改应用入口或启用项目功能属于实际配置变更，须先列出影响并取得用户明确授权；不得在仅要求审查时擅自启用。
+- 若项目尚未启用，先检查当前项目设置、依赖和计费/用量影响。安装 `@vercel/speed-insights`、修改应用入口或启用项目功能属于实际配置变更，须先列出影响并取得用户明确授权；不得在仅要求审查时擅自启用。
 
 ## 4. Vercel Toolbar：布局、交互与无障碍验收
 

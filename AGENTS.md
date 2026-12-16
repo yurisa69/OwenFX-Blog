@@ -105,6 +105,6 @@
 
 ## 10. Vercel 工具使用
 
-涉及 Speed Insights 或 Vercel Toolbar 时，必须先阅读 \x60.agents/skills/owenfx-vercel-tooling/SKILL.md\x60，遵守真实用户性能分析、视觉/交互/无障碍验收要求。
+涉及 Speed Insights 或 Vercel Toolbar 时，必须先阅读 `.agents/skills/owenfx-vercel-tooling/SKILL.md`，遵守真实用户性能分析、视觉/交互/无障碍验收要求。
 
-**源码质量验证统一使用 GitHub Actions，不使用 Vercel Sandbox。** 代码修改完成后按 Git 规范统一检查、创建一个 Commit 并一次推送 \x60main\x60；由 \x60.github/workflows/quality-check.yml\x60 自动执行 \x60npm ci\x60、\x60npm run lint\x60、\x60npm run typecheck\x60、\x60npm test\x60 和 \x60npm run build\x60。Actions 在 Push 后运行；若失败，暂停并报告，不擅自追加提交。Vercel 仅负责既有 Git 集成下的构建与生产部署，以及 Speed Insights / Toolbar 对应的性能和体验检查。
+**源码质量验证统一使用 GitHub Actions。** 代码修改完成后按 Git 规范统一检查、创建一个 Commit 并一次推送 `main`；由 `.github/workflows/quality-check.yml` 自动执行 `npm ci`、`npm run lint`、`npm run typecheck`、`npm test` 和 `npm run build`。Actions 在 Push 后运行；若失败，暂停并报告，不擅自追加提交。Vercel 仅负责既有 Git 集成下的构建与生产部署，以及 Speed Insights / Toolbar 对应的性能和体验检查。
