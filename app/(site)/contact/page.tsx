@@ -9,7 +9,7 @@ const contacts = [
   {
     label: '邮件',
     value: '联系邮件暂未配置',
-    color: '#737373',
+    color: '#818cf8',
     icon: (
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect width="20" height="16" x="2" y="4" rx="2" />
@@ -20,7 +20,7 @@ const contacts = [
   {
     label: 'Telegram',
     value: '账号暂未配置',
-    color: '#525252',
+    color: '#26A5E4',
     icon: (
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
         <path d="M21.8 4.3 18.5 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L5.9 13.5.9 11.9c-1.1-.3-1.1-1.1.2-1.6L20.4 2.9c.9-.3 1.7.2 1.4 1.4Z" />

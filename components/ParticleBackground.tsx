@@ -47,7 +47,7 @@ export default function ParticleBackground() {
       <div
         className="particle-glow absolute w-40 h-40 rounded-full opacity-15 blur-3xl"
         style={{
-          background: '#a3a3a3',
+          background: '#06b6d4',
           ...positions[1],
           transition,
           animation: 'pulse 5s ease-in-out infinite 1s',
@@ -56,7 +56,7 @@ export default function ParticleBackground() {
       <div
         className="particle-glow absolute w-24 h-24 rounded-full opacity-20 blur-2xl"
         style={{
-          background: '#525252',
+          background: '#a855f7',
           ...positions[2],
           transition,
           animation: 'purple-pulse 3s ease-in-out infinite 0.5s',
