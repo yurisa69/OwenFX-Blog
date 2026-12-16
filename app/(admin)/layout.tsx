@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { Caramel, Geist, Geist_Mono, Splash } from 'next/font/google';
+import { Alex_Brush, Geist, Geist_Mono } from 'next/font/google';
 import { cookies } from 'next/headers';
 import './admin/admin.css';
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
 const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-const splash = Splash({ variable: '--font-splash', subsets: ['latin'], weight: '400', display: 'swap' });
-const caramel = Caramel({ variable: '--font-caramel', subsets: ['latin'], weight: '400', display: 'swap' });
+const alexBrush = Alex_Brush({ variable: '--font-brand', subsets: ['latin'], weight: '400', display: 'swap' });
 
 
 export const metadata: Metadata = {
@@ -44,7 +43,7 @@ export default async function AdminRootLayout({ children }: { children: React.Re
     <html lang="zh-CN" style={{ overflowY: 'scroll', overflowX: 'hidden', scrollbarGutter: 'stable', backgroundColor: initialBackground, colorScheme: initialTheme }} suppressHydrationWarning>
       <head><meta name="theme-color" content={initialBackground} /></head>
       <body style={{ margin: 0, backgroundColor: initialBackground, colorScheme: initialTheme }}>
-        <div id="admin-css-root" className={`admin-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`}>
+        <div id="admin-css-root" className={`admin-css-scope ${geistSans.variable} ${geistMono.variable} ${alexBrush.variable}`}>
           <div id="admin-root" className="admin-theme-root min-h-screen antialiased" data-admin-theme={initialTheme} suppressHydrationWarning>
             <script dangerouslySetInnerHTML={{ __html: adminThemeInitScript }} />
             {children}
