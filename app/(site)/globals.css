@@ -6,8 +6,8 @@
   --input-bg: rgba(2,6,23,0.28);
   --bg-tertiary: #1e293b;
   --bg-glass: rgba(20,28,48,0.55);
-  --nav-control-glass: rgba(11,15,26,0.20);
-  --nav-control-glass-active: rgba(11,15,26,0.34);
+  --nav-control-glass: rgba(11,15,26,0.12);
+  --nav-control-glass-active: rgba(11,15,26,0.22);
   --nav-control-border: rgba(148,163,184,0.18);
   --border-color: rgba(99,102,241,0.15);
   --text-primary: #f1f5f9;
@@ -94,8 +94,6 @@ button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
   border: 1px solid var(--nav-control-border);
   background: var(--nav-control-glass);
   color: var(--text-secondary);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -162,8 +160,6 @@ html.theme-switching .six-star-spin {
   border: 1px solid var(--nav-control-border);
   background: var(--nav-control-glass);
   padding: 0 10px 0 12px;
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
 }
 .nav-search-submit {
   display: grid;
