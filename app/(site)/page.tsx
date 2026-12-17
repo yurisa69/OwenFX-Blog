@@ -6,12 +6,13 @@ import { createClient } from '@/lib/supabase/server';
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: articleRows } = await supabase.from('articles')
-    .select('id,title,excerpt,cover_url,published_at,created_at,categories(name)')
+    .select('id,title,slug,excerpt,cover_url,published_at,created_at,categories(name)')
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false }).limit(8);
   const articles = (articleRows || []).map((article: any) => ({
     id: article.id,
+    slug: article.slug,
     title: article.title,
     category: article.categories?.name || '文章',
     description: article.excerpt || '',

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '联系我们 — OwenFX',
+  title: '联系我们',
   description: '通过邮件、Telegram 或 X 与 OwenFX 联系。',
 };
 

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import BookmarksList, { type BookmarkRecord } from '@/components/BookmarksList';
 import { createClient } from '@/lib/supabase/server';
 
-export const metadata = { title: '我的收藏 — OwenFX' };
+export const metadata = { title: '我的收藏' };
 
 const PAGE_SIZE = 12;
 

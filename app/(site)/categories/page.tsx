@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 
-export const metadata = { title: '分类 — OwenFX' };
+export const metadata = { title: '分类' };
 
 export default async function CategoriesPage() {
   const supabase = await createClient();

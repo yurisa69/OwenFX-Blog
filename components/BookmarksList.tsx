@@ -169,7 +169,7 @@ export default function BookmarksList({
             const article = getArticle(item.article);
             if (!article) return null;
             return (
-              <ArticleCard key={item.id} article={{ id: article.id, title: article.title, coverUrl: article.cover_url, category: article.category?.name || '文章', description: article.excerpt, dateLabel: article.published_at ? '发布于 ' + formatChineseDateLocal(article.published_at) : null }} footer={
+              <ArticleCard key={item.id} article={{ id: article.id, slug: article.slug, title: article.title, coverUrl: article.cover_url, category: article.category?.name || '文章', description: article.excerpt, dateLabel: article.published_at ? '发布于 ' + formatChineseDateLocal(article.published_at) : null }} footer={
                 <div className="flex items-center justify-between border-t border-[var(--border-color)] px-5 py-3">
                   <span className="text-[11px] text-[var(--text-tertiary)]">收藏于 {formatChineseDateLocal(item.created_at)}</span>
                   <button

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { authorizeAdmin } from '@/lib/admin-api';
 const KEYS = ['vercel_api_token','sentry_auth_token','gsc_service_account_json'] as const;
 export async function GET() {
+  const auth = await authorizeAdmin();
+  if ('response' in auth) return auth.response;
   try {
     const supabase = createServiceClient();
     const { data } = await supabase.from('monitoring_secrets').select('key');
@@ -10,6 +13,8 @@ export async function GET() {
   } catch { return NextResponse.json({ vercel: false, sentry: false, gsc: false }); }
 }
 export async function POST(request: Request) {
+  const auth = await authorizeAdmin();
+  if ('response' in auth) return auth.response;
   const body = await request.json().catch(() => ({}));
   const rows = KEYS.filter((k) => typeof body[k] === 'string' && body[k].trim()).map((k) => ({ key: k, value: body[k].trim(), updated_at: new Date().toISOString() }));
   if (!rows.length) return NextResponse.json({ ok: false, error: '没有可保存的密钥' }, { status: 400 });

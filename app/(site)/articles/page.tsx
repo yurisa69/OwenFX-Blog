@@ -2,7 +2,7 @@ import ArticleCard from '@/components/ArticleCard';
 import { createClient } from '@/lib/supabase/server';
 import { formatChineseDate } from '@/lib/date';
 
-export const metadata = { title: '文章 — OwenFX' };
+export const metadata = { title: '文章' };
 
 type ArticlesPageProps = {
   searchParams: Promise<{ category?: string }>;
@@ -36,7 +36,7 @@ export default async function ArticlesPage({ searchParams }: ArticlesPageProps) 
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           {data.map(article => (
-            <ArticleCard key={article.id} article={{ id: article.id, title: article.title, coverUrl: article.cover_url, description: article.excerpt, dateLabel: formatChineseDate(article.published_at || article.created_at) }} />
+            <ArticleCard key={article.id} article={{ id: article.id, slug: article.slug, title: article.title, coverUrl: article.cover_url, description: article.excerpt, dateLabel: formatChineseDate(article.published_at || article.created_at) }} />
           ))}
         </div>
       )}

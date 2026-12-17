@@ -5,7 +5,7 @@ import { readMarkdownFile } from '@/lib/github-articles';
 import ArticleCard from '@/components/ArticleCard';
 
 export const metadata: Metadata = {
-  title: '全站搜索 — OwenFX',
+  title: '全站搜索',
   description: '搜索 OwenFX 的文章、软件和标签。',
 };
 
@@ -194,7 +194,7 @@ export default async function SearchPage({
         {matchedArticles.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {matchedArticles.map(article => (
-              <ArticleCard key={article.id} article={{ id: article.id, title: article.title, coverUrl: article.cover_url, description: article.excerpt }} className="transition hover:-translate-y-0.5" />
+              <ArticleCard key={article.id} article={{ id: article.id, slug: article.slug, title: article.title, coverUrl: article.cover_url, description: article.excerpt }} className="transition hover:-translate-y-0.5" />
             ))}
           </div>
         ) : <p className="owenfx-card p-4 text-sm opacity-60">没有匹配的文章。</p>}

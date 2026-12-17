@@ -1,4 +1,4 @@
-export const metadata = { title: '关于 — OwenFX' };
+export const metadata = { title: '关于' };
 export default function AboutPage() {
   return (
     <div className="animate-fade-in py-8 max-w-2xl">

@@ -10,7 +10,7 @@ function escapeXml(value: string) {
 export async function GET() {
   const supabase = await createClient();
   const { data, error } = await supabase.from('articles')
-    .select('id,title,excerpt,published_at,created_at')
+    .select('id,title,slug,excerpt,published_at,created_at')
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false })
@@ -19,7 +19,7 @@ export async function GET() {
   if (error) return new Response('RSS feed temporarily unavailable', { status: 503 });
 
   const items = (data || []).map(article => {
-    const url = `${siteUrl}/articles/${encodeURIComponent(article.id)}`;
+    const url = `${siteUrl}/articles/${encodeURIComponent(article.slug || article.id)}`;
     const date = new Date(article.published_at || article.created_at).toUTCString();
     return `<item>
       <title>${escapeXml(article.title)}</title>

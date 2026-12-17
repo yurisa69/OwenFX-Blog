@@ -6,12 +6,12 @@ export default async function LegacyPostPage({ params }: { params: Promise<{ slu
   const supabase = await createClient();
   const { data: article } = await supabase
     .from('articles')
-    .select('id')
+    .select('id,slug')
     .eq('slug', slug)
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
     .maybeSingle();
 
   if (!article) notFound();
-  redirect(`/articles/${encodeURIComponent(article.id)}`);
+  redirect(`/articles/${encodeURIComponent(article.slug || article.id)}`);
 }

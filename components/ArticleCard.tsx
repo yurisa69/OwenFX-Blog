@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 
 export type ArticleCardData = {
   id: string;
+  slug?: string | null;
   title: string;
   coverUrl?: string | null;
   category?: string | null;
@@ -23,7 +24,7 @@ export default function ArticleCard({
 }) {
   return (
     <article className={'owenfx-card flex h-full min-w-0 flex-col overflow-hidden ' + className} style={style}>
-      <Link href={'/articles/' + article.id} className="group flex h-full min-w-0 flex-1 flex-col">
+      <Link href={'/articles/' + encodeURIComponent(article.slug || article.id)} className="group flex h-full min-w-0 flex-1 flex-col">
         <span className="block aspect-video w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
           {article.coverUrl ? (
             <img src={article.coverUrl} alt={article.title + ' 封面'} width={1920} height={1080} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />

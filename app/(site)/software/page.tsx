@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import SoftwareLibrary from '@/components/SoftwareLibrary';
 
 export const metadata = {
-  title: '软件库 — OwenFX',
+  title: '软件库',
   description: '浏览免费与开源软件，按分类及平台查找所需工具。',
 };
 

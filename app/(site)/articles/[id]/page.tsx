@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const title = article.seo_title?.trim() || article.title;
   const description = article.seo_description?.trim() || article.excerpt?.trim() || undefined;
-  const canonicalPath = `/articles/${encodeURIComponent(article.id)}`;
+  const canonicalPath = `/articles/${encodeURIComponent(article.slug || article.id)}`;
   const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
   const images = article.cover_url ? [{ url: article.cover_url }] : undefined;
 
@@ -121,7 +121,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
     dateModified: article.updated_at || article.published_at || article.created_at,
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': new URL(`/articles/${encodeURIComponent(article.id)}`, siteUrl).toString(),
+      '@id': new URL(`/articles/${encodeURIComponent(article.slug || article.id)}`, siteUrl).toString(),
     },
     author: { '@type': 'Organization', name: 'OwenFX' },
     publisher: { '@type': 'Organization', name: 'OwenFX' },

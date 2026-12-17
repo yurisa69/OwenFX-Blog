@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date().toISOString();
   const [{ data: articles }, { data: software }] = await Promise.all([
     supabase.from('articles')
-      .select('id,updated_at,published_at')
+      .select('id,slug,updated_at,published_at')
       .eq('status', 'published')
       .lte('published_at', now)
       .order('published_at', { ascending: false })
@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.5 },
     ...(articles || []).map(article => ({
-      url: `${siteUrl}/articles/${encodeURIComponent(article.id)}`,
+      url: `${siteUrl}/articles/${encodeURIComponent(article.slug || article.id)}`,
       lastModified: article.updated_at || article.published_at || undefined,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
