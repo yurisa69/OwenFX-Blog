@@ -37,7 +37,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
   const savedRangeRef = useRef<Range | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const coverFileRef = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<'markdown' | 'rich'>('markdown');
+  const [mode, setMode] = useState<'markdown' | 'rich'>('rich');
   const [title, setTitle] = useState(initial.title || '');
   const [slug, setSlug] = useState(initial.slug || '');
   const [excerpt, setExcerpt] = useState(initial.excerpt || '');
@@ -692,8 +692,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex gap-2">
-        <button type="button" className={`admin-tab ${mode === 'markdown' ? 'active' : ''}`} onClick={() => switchMode('markdown')}>Markdown</button>
         <button type="button" className={`admin-tab ${mode === 'rich' ? 'active' : ''}`} onClick={() => switchMode('rich')}>富文本</button>
+        <button type="button" className={`admin-tab ${mode === 'markdown' ? 'active' : ''}`} onClick={() => switchMode('markdown')}>Markdown</button>
       </div>
       <div className="flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => void uploadImage(event.target.files?.[0])} />
