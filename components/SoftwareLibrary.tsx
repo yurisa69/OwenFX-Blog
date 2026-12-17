@@ -1,11 +1,23 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Pagination from '@/components/Pagination';
 
-// 桌面端 7 列 × 5 行，视觉密度与原来一致
-const PAGE_SIZE = 35;
+// 每页数量按一屏能放下的卡片数动态计算（列数 × 行数），首帧用 35 兜底避免闪烁
+const FALLBACK_PAGE_SIZE = 35;
+const GRID_GAP = 12;
+// 分页控件预留高度（上边距 + 控件本身）与底部边距
+const PAGINATION_RESERVE = 72;
+const BOTTOM_MARGIN = 16;
+
+function columnsForWidth(width: number) {
+  if (width < 640) return 2;
+  if (width < 768) return 4;
+  if (width < 1024) return 5;
+  if (width < 1280) return 6;
+  return 7;
+}
 
 type SoftwareTag = {
   id: string;
@@ -48,6 +60,9 @@ export default function SoftwareLibrary({
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [displayTags, setDisplayTags] = useState(tags);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(FALLBACK_PAGE_SIZE);
+  const gridRef = useRef<HTMLDivElement>(null);
+
 
   // 分类筛选变化时回到第 1 页（标签筛选在点击时同步重置）
   useEffect(() => {
@@ -76,9 +91,39 @@ export default function SoftwareLibrary({
     return matchesCategory && matchesTag;
   }), [items, initialCategory, selectedTag]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const hasItems = filteredItems.length > 0;
+
+  // 按卡片实际尺寸算一屏能放几行：卡片为正方形，边长由容器宽度与列数决定；
+  // 可用高度为视口底部减去网格在文档中的顶部位置、分页控件预留与底部边距。
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => {
+      const columns = columnsForWidth(window.innerWidth);
+      const cardSize = (grid.clientWidth - (columns - 1) * GRID_GAP) / columns;
+      if (cardSize <= 0) return;
+      const gridTop = grid.getBoundingClientRect().top + window.scrollY;
+      const available = window.innerHeight - gridTop - PAGINATION_RESERVE - BOTTOM_MARGIN;
+      const rows = Math.max(2, Math.floor((available + GRID_GAP) / (cardSize + GRID_GAP)));
+      setPageSize(columns * rows);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [hasItems]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredItems.length / pageSize));
   const currentPage = Math.min(page, pageCount);
-  const pagedItems = filteredItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
+  const pagedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const tagRows = [
     displayTags.filter((_, index) => index % 2 === 0),
@@ -151,7 +196,7 @@ export default function SoftwareLibrary({
         </div>
       ) : (
         <>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+        <div ref={gridRef} className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
           {pagedItems.map((item) => (
             <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex aspect-square flex-col items-center justify-center p-4 text-center transition hover:-translate-y-1 sm:p-3">
               <div className="software-icon-frame mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl sm:h-20 sm:w-20">
