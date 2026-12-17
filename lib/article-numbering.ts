@@ -439,3 +439,51 @@ export function getArticleNumberingRevisionRestoreError(
   return getArticleNumberingPublishError(status, markdown);
 }
 
+
+/** 编辑器标题按钮用：按规范算下一个标题的编号前缀（真实文字写入正文）。 */
+export function nextArticleHeadingPrefix(markdown: string, level: 1 | 2 | 3, offset = 0): string {
+  const lines = markdown.split(/\r?\n/);
+  let inFence = false;
+  let fenceCharacter = '';
+  let fenceLength = 0;
+  let numberedH1 = 0;
+  let h2SinceH1 = 0;
+  let h3SinceH2 = 0;
+  for (const line of lines) {
+    const fence = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (!inFence && fence) { inFence = true; fenceCharacter = fence[1][0]; fenceLength = fence[1].length; continue; }
+    if (inFence) {
+      const closing = line.match(/^\s{0,3}(`{3,}|~{3,})\s*$/);
+      if (closing && closing[1][0] === fenceCharacter && closing[1].length >= fenceLength) inFence = false;
+      continue;
+    }
+    const heading = line.replace(/^\s{0,3}/, '').match(/^(#{1,3})\s+(.+?)\s*$/);
+    if (!heading) continue;
+    const headingLevel = heading[1].length;
+    const text = heading[2].trim();
+    if (headingLevel === 1) {
+      if (/^[零〇一二三四五六七八九十百千万]+、/.test(text)) numberedH1 += 1;
+      h2SinceH1 = 0;
+      h3SinceH2 = 0;
+    } else if (headingLevel === 2) {
+      if (/^\d+\.\s/.test(text)) h2SinceH1 += 1;
+      h3SinceH2 = 0;
+    } else if (/^[①-⑳㉑-㉟㊱-㊿]\s/.test(text)) {
+      h3SinceH2 += 1;
+    }
+  }
+  if (level === 1) return (chineseNumberForHeading(numberedH1 + 1 + offset) || String(numberedH1 + 1 + offset)) + '、';
+  if (level === 2) return (h2SinceH1 + 1 + offset) + '. ';
+  return circleNumberForMessage(Math.min(h3SinceH2 + 1 + offset, 50)) + ' ';
+}
+
+export function stripArticleHeadingNumber(heading: string): string {
+  return stripExistingHeadingNumber(heading);
+}
+
+export function hasArticleHeadingNumber(heading: string, level: 1 | 2 | 3): boolean {
+  const text = heading.trimStart();
+  if (level === 1) return /^[零〇一二三四五六七八九十百千万]+、/.test(text);
+  if (level === 2) return /^\d+\.\s/.test(text);
+  return /^[①-⑳㉑-㉟㊱-㊿]\s/.test(text);
+}

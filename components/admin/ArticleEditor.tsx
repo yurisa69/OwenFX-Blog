@@ -7,7 +7,7 @@ import { markdownToHtml } from '@/lib/markdown';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { sanitizePastedHtml } from '@/lib/pasted-html-sanitizer';
 import { htmlToMarkdown } from '@/lib/article-editor-conversion';
-import { autoFixArticleNumbering, validateArticleNumbering } from '@/lib/article-numbering';
+import { autoFixArticleNumbering, hasArticleHeadingNumber, nextArticleHeadingPrefix, stripArticleHeadingNumber, validateArticleNumbering } from '@/lib/article-numbering';
 
 type Draft = {
   id?: string;
@@ -210,14 +210,54 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     return '';
   }
 
+  function currentBlockElement(): HTMLElement | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return null;
+    let node: Node | null = selection.getRangeAt(0).startContainer;
+    while (node && node !== richRef.current) {
+      if (node instanceof HTMLElement && /^(H1|H2|H3|H4|H5|H6|P|BLOCKQUOTE|LI|PRE)$/.test(node.tagName)) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
   function runFormat(command: string, value?: string) {
     restoreSelection();
     let finalValue = value;
+    const headingLevel = value && /^H[123]$/.test(value.toUpperCase())
+      ? Number(value.slice(1)) as 1 | 2 | 3 : null;
+    const togglingOff = command === 'formatBlock' && value
+      ? currentBlockTag() === value.toUpperCase() : false;
     if (command === 'formatBlock' && value) {
-      const tag = value.toUpperCase();
-      finalValue = currentBlockTag() === tag ? 'P' : tag;
+      finalValue = togglingOff ? 'P' : value.toUpperCase();
     }
+    // 编号按转换前的正文计算，避免把当前块算进去。
+    const numberPrefix = headingLevel && !togglingOff && richRef.current
+      ? nextArticleHeadingPrefix(htmlToMarkdown(richRef.current.innerHTML), headingLevel) : '';
     document.execCommand(command, false, finalValue);
+    if (headingLevel) {
+      const block = currentBlockElement();
+      if (block) {
+        const text = block.textContent || '';
+        if (togglingOff) {
+          const stripped = stripArticleHeadingNumber(text);
+          if (stripped !== text) block.textContent = stripped;
+        } else if (!text.trim()) {
+          block.textContent = numberPrefix + '标题';
+          const range = document.createRange();
+          const textNode = block.firstChild;
+          if (textNode) {
+            range.setStart(textNode, numberPrefix.length);
+            range.setEnd(textNode, numberPrefix.length + 2);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+          }
+        } else if (!hasArticleHeadingNumber(text, headingLevel)) {
+          block.insertBefore(document.createTextNode(numberPrefix), block.firstChild);
+        }
+      }
+    }
     saveSelection();
     if (richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
   }
@@ -276,7 +316,36 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     applyMarkdownEdit(next, start + before.length, start + before.length + selected.length);
   }
 
-  function prefixMarkdownLines(kind: 'heading1' | 'heading2' | 'heading3' | 'heading4' | 'quote' | 'list' | 'ordered') {
+  // 标题按钮按写作规范自动带编号：一、 / 1. / ①，编号是真实文字。
+  function applyMarkdownHeading(level: 1 | 2 | 3) {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? start;
+    const lineStart = content.lastIndexOf('\n', start - 1) + 1;
+    let lineEnd = content.indexOf('\n', end);
+    if (lineEnd === -1) lineEnd = content.length;
+    const block = content.slice(lineStart, lineEnd);
+    const lines = block.split('\n');
+    const hashes = '#'.repeat(level) + ' ';
+    const already = lines.every(line => line.startsWith(hashes));
+    let placeholderStart = -1;
+    const nextLines = lines.map((line, index) => {
+      const text = stripArticleHeadingNumber(line.replace(/^#{1,6}\s+/, '').trim());
+      if (already) return text;
+      const numberPrefix = nextArticleHeadingPrefix(content.slice(0, lineStart), level, index);
+      const headingText = text || '标题';
+      if (!text && placeholderStart === -1) {
+        placeholderStart = lineStart + hashes.length + numberPrefix.length;
+      }
+      return hashes + numberPrefix + headingText;
+    });
+    const nextBlock = nextLines.join('\n');
+    const next = content.slice(0, lineStart) + nextBlock + content.slice(lineEnd);
+    if (placeholderStart >= 0) applyMarkdownEdit(next, placeholderStart, placeholderStart + 2);
+    else applyMarkdownEdit(next, lineStart, lineStart + nextBlock.length);
+  }
+
+  function prefixMarkdownLines(kind: 'quote' | 'list' | 'ordered') {
     const textarea = textareaRef.current;
     const start = textarea?.selectionStart ?? content.length;
     const end = textarea?.selectionEnd ?? start;
@@ -285,12 +354,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     if (lineEnd === -1) lineEnd = content.length;
     const block = content.slice(lineStart, lineEnd) || '正文';
     const lines = block.split('\n');
-    const headingPrefix = kind === 'heading1' ? '# ' : kind === 'heading2' ? '## ' : kind === 'heading3' ? '### ' : kind === 'heading4' ? '#### ' : '';
     let nextLines: string[];
-    if (headingPrefix) {
-      const already = lines.every(line => line.startsWith(headingPrefix));
-      nextLines = lines.map(line => already ? line.slice(headingPrefix.length) : headingPrefix + line.replace(/^#{1,6}\s+/, ''));
-    } else if (kind === 'quote') {
+    if (kind === 'quote') {
       const already = lines.every(line => line.startsWith('> '));
       nextLines = lines.map(line => already ? line.slice(2) : '> ' + line);
     } else if (kind === 'list') {
@@ -646,10 +711,9 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('*', '*', '斜体文字')} title="斜体"><i>I</i></button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('<u>', '</u>', '下划线文字')} title="下划线"><u>U</u></button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('~~', '~~', '删除线文字')} title="删除线"><s>S</s></button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading1')}>H1</button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading2')}>H2</button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading3')}>H3</button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading4')}>H4</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => applyMarkdownHeading(1)}>H1</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => applyMarkdownHeading(2)}>H2</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => applyMarkdownHeading(3)}>H3</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('quote')}>引用</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('list')}>• 列表</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('ordered')}>1. 编号</button>
@@ -716,7 +780,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H1')}>H1</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H2')}>H2</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H3')}>H3</button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H4')}>H4</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('undo')}>撤销</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('redo')}>重做</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'BLOCKQUOTE')}>引用</button>

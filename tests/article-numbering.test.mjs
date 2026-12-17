@@ -481,3 +481,13 @@ test('removes all mismatched and nested legacy prefixes before regenerating H1/H
   assert.deepEqual(validateArticleNumbering(result.markdown), []);
   assert.equal(autoFixArticleNumbering(result.markdown).fixedCount, 0);
 });
+
+test('next heading prefix follows the writing guidelines', async () => {
+  const { nextArticleHeadingPrefix } = await import('../lib/article-numbering.ts');
+  const md = '# 文章标题\n\n# 一、环境准备\n\n## 1. 检查系统\n\n### ① 确认版本\n\n### ② 检查空间\n\n## 2. 安装软件\n\n```\n# 九、代码块里的不算\n```';
+  assert.equal(nextArticleHeadingPrefix(md, 1), '二、');
+  assert.equal(nextArticleHeadingPrefix(md, 2), '3. ');
+  assert.equal(nextArticleHeadingPrefix(md, 3), '① ');
+  assert.equal(nextArticleHeadingPrefix('', 1), '一、');
+  assert.equal(nextArticleHeadingPrefix('# 一、甲\n## 1. 乙\n### ① 丙', 3), '② ');
+});
