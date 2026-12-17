@@ -52,9 +52,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
   const [message, setMessageState] = useState<{ text: string; kind: 'info' | 'error' }>({ text: '', kind: 'info' });
   function setMessage(text: string, kind: 'info' | 'error' = 'info') { setMessageState({ text, kind }); }
   const [preview, setPreview] = useState(false);
-  const [livePreview, setLivePreview] = useState(false);
-  const [liveHtml, setLiveHtml] = useState('');
-  const [liveError, setLiveError] = useState('');
   const [previewHtml, setPreviewHtml] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState('');
@@ -179,31 +176,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     return () => { cancelled = true; };
   }, [preview, content, title]);
 
-  useEffect(() => {
-    try { setLivePreview(localStorage.getItem('owenfx-editor-live-preview') === '1'); } catch {}
-  }, []);
-
-  function toggleLivePreview() {
-    setLivePreview(value => {
-      try { localStorage.setItem('owenfx-editor-live-preview', value ? '0' : '1'); } catch {}
-      return !value;
-    });
-  }
-
-  // Markdown 实时预览：输入防抖 400ms 后用与主站相同的渲染管线生成。
-  useEffect(() => {
-    if (!livePreview || mode !== 'markdown' || preview) return;
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      void markdownToHtml(content, { articleTitle: title, removeDownloadLinks: true }).then(html => {
-        if (!cancelled) { setLiveHtml(html); setLiveError(''); }
-      }).catch(error => {
-        if (!cancelled) setLiveError(error instanceof Error ? error.message : '实时预览生成失败');
-      });
-    }, 400);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [livePreview, mode, preview, content, title]);
-
   function switchMode(next: 'markdown' | 'rich') {
     if (mode === 'rich' && richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
     setMode(next);
@@ -304,7 +276,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     applyMarkdownEdit(next, start + before.length, start + before.length + selected.length);
   }
 
-  function prefixMarkdownLines(kind: 'heading2' | 'heading3' | 'heading4' | 'quote' | 'list' | 'ordered') {
+  function prefixMarkdownLines(kind: 'heading1' | 'heading2' | 'heading3' | 'heading4' | 'quote' | 'list' | 'ordered') {
     const textarea = textareaRef.current;
     const start = textarea?.selectionStart ?? content.length;
     const end = textarea?.selectionEnd ?? start;
@@ -313,7 +285,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     if (lineEnd === -1) lineEnd = content.length;
     const block = content.slice(lineStart, lineEnd) || '正文';
     const lines = block.split('\n');
-    const headingPrefix = kind === 'heading2' ? '## ' : kind === 'heading3' ? '### ' : kind === 'heading4' ? '#### ' : '';
+    const headingPrefix = kind === 'heading1' ? '# ' : kind === 'heading2' ? '## ' : kind === 'heading3' ? '### ' : kind === 'heading4' ? '#### ' : '';
     let nextLines: string[];
     if (headingPrefix) {
       const already = lines.every(line => line.startsWith(headingPrefix));
@@ -661,7 +633,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       <div className="flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => void uploadImage(event.target.files?.[0])} />
         <button type="button" className="admin-tab" disabled={uploadBusy} onClick={() => fileRef.current?.click()}>{uploadBusy ? <><LoadingSpinner size={14} className="mr-1.5" />上传中…</> : '上传 R2 媒体'}</button>
-        {mode === 'markdown' && <button type="button" className={`admin-tab ${livePreview ? 'active' : ''}`} aria-pressed={livePreview} onClick={toggleLivePreview}>实时预览</button>}
         <button type="button" className="admin-tab" onClick={() => setPreview(!preview)}>{preview ? '返回编辑' : '预览文章'}</button>
       </div>
     </div>
@@ -675,6 +646,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('*', '*', '斜体文字')} title="斜体"><i>I</i></button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('<u>', '</u>', '下划线文字')} title="下划线"><u>U</u></button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('~~', '~~', '删除线文字')} title="删除线"><s>S</s></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading1')}>H1</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading2')}>H2</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading3')}>H3</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading4')}>H4</button>
@@ -724,8 +696,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownCodeBlock}>代码块</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => insertMarkdownBlock('---', 3, 0)}>分隔线</button>
           </div>
-          <div className={livePreview ? 'grid grid-cols-1 gap-0 lg:grid-cols-2' : undefined}>
-            <textarea ref={textareaRef} value={content} onChange={event => setContent(event.target.value)} onKeyDown={event => {
+          <textarea ref={textareaRef} value={content} onChange={event => setContent(event.target.value)} onKeyDown={event => {
               if (event.key === 'Tab') {
                 event.preventDefault();
                 const textarea = event.currentTarget;
@@ -735,12 +706,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
                 requestAnimationFrame(() => textarea.setSelectionRange(start + 2, start + 2));
               }
             }} rows={22} className="admin-input admin-md-textarea font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} />
-            {livePreview && (
-              <article className="admin-preview admin-live-preview prose-block" aria-label="实时预览">
-                {liveError ? <p role="alert">{liveError}</p> : liveHtml ? <div dangerouslySetInnerHTML={{ __html: liveHtml }} /> : <p style={{ color: 'var(--text-tertiary)' }}>输入正文后这里实时显示发布样式…</p>}
-              </article>
-            )}
-          </div>
         </div> :
         <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
           <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
@@ -748,6 +713,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('italic')} title="斜体"><i>I</i></button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('underline')} title="下划线"><u>U</u></button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('strikeThrough')} title="删除线"><s>S</s></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H1')}>H1</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H2')}>H2</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H3')}>H3</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H4')}>H4</button>
@@ -857,13 +823,18 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       .admin-rich,.admin-preview{color:var(--text-primary);font-size:15px;line-height:1.9;overflow-wrap:anywhere}
       .admin-rich:empty:before{content:attr(data-placeholder);color:var(--text-tertiary)}
       .admin-preview{padding:24px;border:1px solid var(--border-color);border-radius:12px}
-      .admin-live-preview{border:0;border-top:1px solid var(--border-color);border-radius:0;max-height:640px;overflow:auto}
-      @media(min-width:1024px){.admin-live-preview{border-top:0;border-left:1px solid var(--border-color)}}
       .admin-rich :global(h1),.admin-preview :global(h1){font-size:1.8rem;font-weight:800;line-height:1.3;margin:1.4em 0 .6em}
       .admin-rich :global(h2),.admin-preview :global(h2){font-size:1.45rem;font-weight:750;line-height:1.4;margin:1.35em 0 .55em}
       .admin-rich :global(h3),.admin-preview :global(h3){font-size:1.2rem;font-weight:700;line-height:1.5;margin:1.2em 0 .5em}
       .admin-rich :global(h4),.admin-preview :global(h4){font-size:1.05rem;font-weight:700;line-height:1.5;margin:1.1em 0 .5em}
       .admin-rich :global(p),.admin-preview :global(p){margin:.75em 0}
+      /* 编辑时显示写文规范的格式符号，CSS 生成内容不会进入保存的 Markdown；预览区不加，与主站一致 */
+      .admin-rich :global(h1)::before{content:"# ";font-size:.55em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
+      .admin-rich :global(h2)::before{content:"## ";font-size:.6em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
+      .admin-rich :global(h3)::before{content:"### ";font-size:.65em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
+      .admin-rich :global(h4)::before{content:"#### ";font-size:.7em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
+      .admin-rich :global(blockquote){padding-left:1.7rem}
+      .admin-rich :global(blockquote)::after{content:">";position:absolute;top:.15rem;left:.55rem;font-size:.9em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
       .admin-rich>:global(:first-child),.admin-preview :global(div)>:global(:first-child){margin-top:0}
       .admin-rich :global(strong),.admin-preview :global(strong){font-weight:700}
       .admin-rich :global(em),.admin-preview :global(em){font-style:italic}
