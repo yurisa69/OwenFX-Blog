@@ -891,13 +891,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       .admin-rich :global(h3),.admin-preview :global(h3){font-size:1.2rem;font-weight:700;line-height:1.5;margin:1.2em 0 .5em}
       .admin-rich :global(h4),.admin-preview :global(h4){font-size:1.05rem;font-weight:700;line-height:1.5;margin:1.1em 0 .5em}
       .admin-rich :global(p),.admin-preview :global(p){margin:.75em 0}
-      /* 编辑时显示写文规范的格式符号，CSS 生成内容不会进入保存的 Markdown；预览区不加，与主站一致 */
-      .admin-rich :global(h1)::before{content:"# ";font-size:.55em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
-      .admin-rich :global(h2)::before{content:"## ";font-size:.6em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
-      .admin-rich :global(h3)::before{content:"### ";font-size:.65em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
-      .admin-rich :global(h4)::before{content:"#### ";font-size:.7em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
-      .admin-rich :global(blockquote){padding-left:1.7rem}
-      .admin-rich :global(blockquote)::after{content:">";position:absolute;top:.15rem;left:.55rem;font-size:.9em;font-weight:600;color:var(--text-tertiary);pointer-events:none;user-select:none}
       .admin-rich>:global(:first-child),.admin-preview :global(div)>:global(:first-child){margin-top:0}
       .admin-rich :global(strong),.admin-preview :global(strong){font-weight:700}
       .admin-rich :global(em),.admin-preview :global(em){font-style:italic}
