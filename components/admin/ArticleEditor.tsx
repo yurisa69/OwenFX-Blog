@@ -52,6 +52,9 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
   const [message, setMessageState] = useState<{ text: string; kind: 'info' | 'error' }>({ text: '', kind: 'info' });
   function setMessage(text: string, kind: 'info' | 'error' = 'info') { setMessageState({ text, kind }); }
   const [preview, setPreview] = useState(false);
+  const [livePreview, setLivePreview] = useState(false);
+  const [liveHtml, setLiveHtml] = useState('');
+  const [liveError, setLiveError] = useState('');
   const [previewHtml, setPreviewHtml] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState('');
@@ -176,6 +179,31 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     return () => { cancelled = true; };
   }, [preview, content, title]);
 
+  useEffect(() => {
+    try { setLivePreview(localStorage.getItem('owenfx-editor-live-preview') === '1'); } catch {}
+  }, []);
+
+  function toggleLivePreview() {
+    setLivePreview(value => {
+      try { localStorage.setItem('owenfx-editor-live-preview', value ? '0' : '1'); } catch {}
+      return !value;
+    });
+  }
+
+  // Markdown 实时预览：输入防抖 400ms 后用与主站相同的渲染管线生成。
+  useEffect(() => {
+    if (!livePreview || mode !== 'markdown' || preview) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void markdownToHtml(content, { articleTitle: title, removeDownloadLinks: true }).then(html => {
+        if (!cancelled) { setLiveHtml(html); setLiveError(''); }
+      }).catch(error => {
+        if (!cancelled) setLiveError(error instanceof Error ? error.message : '实时预览生成失败');
+      });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [livePreview, mode, preview, content, title]);
+
   function switchMode(next: 'markdown' | 'rich') {
     if (mode === 'rich' && richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
     setMode(next);
@@ -254,6 +282,93 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       const pos = start + text.length;
       textarea.setSelectionRange(pos, pos);
     });
+  }
+
+  // Markdown 工具栏：包裹或行首插入，保留光标/选区位置。
+  function applyMarkdownEdit(next: string, selectStart: number, selectEnd: number) {
+    setContent(next);
+    requestAnimationFrame(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.focus();
+      textarea.setSelectionRange(selectStart, selectEnd);
+    });
+  }
+
+  function wrapMarkdown(before: string, after: string, placeholder: string) {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? start;
+    const selected = content.slice(start, end) || placeholder;
+    const next = content.slice(0, start) + before + selected + after + content.slice(end);
+    applyMarkdownEdit(next, start + before.length, start + before.length + selected.length);
+  }
+
+  function prefixMarkdownLines(kind: 'heading2' | 'heading3' | 'heading4' | 'quote' | 'list' | 'ordered') {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? start;
+    const lineStart = content.lastIndexOf('\n', start - 1) + 1;
+    let lineEnd = content.indexOf('\n', end);
+    if (lineEnd === -1) lineEnd = content.length;
+    const block = content.slice(lineStart, lineEnd) || '正文';
+    const lines = block.split('\n');
+    const headingPrefix = kind === 'heading2' ? '## ' : kind === 'heading3' ? '### ' : kind === 'heading4' ? '#### ' : '';
+    let nextLines: string[];
+    if (headingPrefix) {
+      const already = lines.every(line => line.startsWith(headingPrefix));
+      nextLines = lines.map(line => already ? line.slice(headingPrefix.length) : headingPrefix + line.replace(/^#{1,6}\s+/, ''));
+    } else if (kind === 'quote') {
+      const already = lines.every(line => line.startsWith('> '));
+      nextLines = lines.map(line => already ? line.slice(2) : '> ' + line);
+    } else if (kind === 'list') {
+      const already = lines.every(line => line.startsWith('- '));
+      nextLines = lines.map(line => already ? line.slice(2) : '- ' + line.replace(/^\d+\.\s+/, ''));
+    } else {
+      const already = lines.every(line => /^\d+\.\s/.test(line));
+      nextLines = lines.map((line, index) => already ? line.replace(/^\d+\.\s+/, '') : `${index + 1}. ` + line.replace(/^-\s+/, ''));
+    }
+    const nextBlock = nextLines.join('\n');
+    const next = content.slice(0, lineStart) + nextBlock + content.slice(lineEnd);
+    applyMarkdownEdit(next, lineStart, lineStart + nextBlock.length);
+  }
+
+  function insertMarkdownBlock(block: string, selectOffset: number, selectLength: number) {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? start;
+    const before = content.slice(0, start);
+    const after = content.slice(end);
+    const lead = before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
+    const trail = after && !after.startsWith('\n\n') ? (after.startsWith('\n') ? '\n' : '\n\n') : '';
+    const next = before + lead + block + trail + after;
+    const pos = start + lead.length + selectOffset;
+    applyMarkdownEdit(next, pos, pos + selectLength);
+  }
+
+  function insertMarkdownCodeBlock() {
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? start;
+    const selected = content.slice(start, end) || '代码';
+    const fence = '```' + codeLanguage + '\n';
+    insertMarkdownBlock(fence + selected + '\n```', fence.length, selected.length);
+  }
+
+  function insertMarkdownLink() {
+    const url = window.prompt('输入 https:// 链接地址');
+    if (!url || !/^https?:\/\//i.test(url)) return;
+    const textarea = textareaRef.current;
+    const start = textarea?.selectionStart ?? content.length;
+    const end = textarea?.selectionEnd ?? start;
+    const selected = content.slice(start, end) || '链接文字';
+    const text = `[${selected}](${url})`;
+    applyMarkdownEdit(content.slice(0, start) + text + content.slice(end), start + 1, start + 1 + selected.length);
+  }
+
+  function insertMarkdownTable() {
+    const table = '| 表头1 | 表头2 |\n| --- | --- |\n| 内容 | 内容 |';
+    insertMarkdownBlock(table, 2, 3);
   }
 
   async function uploadCover(file?: File) {
@@ -546,6 +661,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       <div className="flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime" className="hidden" onChange={event => void uploadImage(event.target.files?.[0])} />
         <button type="button" className="admin-tab" disabled={uploadBusy} onClick={() => fileRef.current?.click()}>{uploadBusy ? <><LoadingSpinner size={14} className="mr-1.5" />上传中…</> : '上传 R2 媒体'}</button>
+        {mode === 'markdown' && <button type="button" className={`admin-tab ${livePreview ? 'active' : ''}`} aria-pressed={livePreview} onClick={toggleLivePreview}>实时预览</button>}
         <button type="button" className="admin-tab" onClick={() => setPreview(!preview)}>{preview ? '返回编辑' : '预览文章'}</button>
       </div>
     </div>
@@ -553,16 +669,79 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     {preview ? <article className="admin-preview prose-block">
       {previewLoading ? <p className="flex items-center gap-2"><LoadingSpinner size={16} />正在生成预览…</p> : previewError ? <p role="alert">{previewError}</p> : <div dangerouslySetInnerHTML={{ __html: previewHtml }} />}
     </article> :
-      mode === 'markdown' ? <textarea ref={textareaRef} value={content} onChange={event => setContent(event.target.value)} onKeyDown={event => {
-          if (event.key === 'Tab') {
-            event.preventDefault();
-            const textarea = event.currentTarget;
-            const start = textarea.selectionStart ?? content.length;
-            const end = textarea.selectionEnd ?? start;
-            setContent(content.slice(0, start) + '  ' + content.slice(end));
-            requestAnimationFrame(() => textarea.setSelectionRange(start + 2, start + 2));
-          }
-        }} rows={22} className="admin-input font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} /> :
+      mode === 'markdown' ? <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
+          <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('**', '**', '加粗文字')} title="加粗"><b>B</b></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('*', '*', '斜体文字')} title="斜体"><i>I</i></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('<u>', '</u>', '下划线文字')} title="下划线"><u>U</u></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => wrapMarkdown('~~', '~~', '删除线文字')} title="删除线"><s>S</s></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading2')}>H2</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading3')}>H3</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('heading4')}>H4</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('quote')}>引用</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('list')}>• 列表</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('ordered')}>1. 编号</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownLink}>链接</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownTable}>表格</button>
+            <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
+              <option value="bash">Bash</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="jsx">JSX</option>
+              <option value="tsx">TSX</option>
+              <option value="python">Python</option>
+              <option value="html">HTML</option>
+              <option value="css">CSS</option>
+              <option value="json">JSON</option>
+              <option value="sql">SQL</option>
+              <option value="yaml">YAML</option>
+              <option value="markdown">Markdown</option>
+              <option value="java">Java</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="c">C</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="php">PHP</option>
+              <option value="ruby">Ruby</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="swift">Swift</option>
+              <option value="dart">Dart</option>
+              <option value="vue">Vue</option>
+              <option value="svelte">Svelte</option>
+              <option value="scss">SCSS</option>
+              <option value="docker">Dockerfile</option>
+              <option value="toml">TOML</option>
+              <option value="ini">INI</option>
+              <option value="xml">XML</option>
+              <option value="powershell">PowerShell</option>
+              <option value="graphql">GraphQL</option>
+              <option value="diff">Diff</option>
+              <option value="http">HTTP</option>
+              <option value="nginx">Nginx</option>
+              <option value="plaintext">纯文本</option>
+            </select>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownCodeBlock}>代码块</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => insertMarkdownBlock('---', 3, 0)}>分隔线</button>
+          </div>
+          <div className={livePreview ? 'grid grid-cols-1 gap-0 lg:grid-cols-2' : undefined}>
+            <textarea ref={textareaRef} value={content} onChange={event => setContent(event.target.value)} onKeyDown={event => {
+              if (event.key === 'Tab') {
+                event.preventDefault();
+                const textarea = event.currentTarget;
+                const start = textarea.selectionStart ?? content.length;
+                const end = textarea.selectionEnd ?? start;
+                setContent(content.slice(0, start) + '  ' + content.slice(end));
+                requestAnimationFrame(() => textarea.setSelectionRange(start + 2, start + 2));
+              }
+            }} rows={22} className="admin-input admin-md-textarea font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} />
+            {livePreview && (
+              <article className="admin-preview admin-live-preview prose-block" aria-label="实时预览">
+                {liveError ? <p role="alert">{liveError}</p> : liveHtml ? <div dangerouslySetInnerHTML={{ __html: liveHtml }} /> : <p style={{ color: 'var(--text-tertiary)' }}>输入正文后这里实时显示发布样式…</p>}
+              </article>
+            )}
+          </div>
+        </div> :
         <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
           <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('bold')} title="加粗"><b>B</b></button>
@@ -673,21 +852,45 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       .admin-tab,.admin-tool{border:1px solid var(--border-color);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--text-secondary)}
       .admin-tab.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
       .admin-tool:hover{background:var(--bg-tertiary);color:var(--text-primary)}
-      .admin-rich{color:var(--text-primary);line-height:1.8}
+      .admin-md-textarea{border:0;border-radius:0;resize:vertical}
+      /* 所见即所得：移植主站 .article-content/.prose-block 正文样式，颜色走后台变量，深浅主题通用 */
+      .admin-rich,.admin-preview{color:var(--text-primary);font-size:15px;line-height:1.9;overflow-wrap:anywhere}
       .admin-rich:empty:before{content:attr(data-placeholder);color:var(--text-tertiary)}
-      .admin-rich :global(img){max-width:100%;height:auto;border-radius:10px}
-      .admin-rich :global(table){width:100%;border-collapse:collapse}
-      .admin-rich :global(th),.admin-rich :global(td){border:1px solid var(--border-color);padding:8px;text-align:left}
-      .admin-preview{padding:24px;border:1px solid var(--border-color);border-radius:12px;line-height:1.8;overflow-wrap:anywhere}
-      .admin-preview :global(h1){font-size:2rem;font-weight:800;margin:1.2em 0 .5em}
-      .admin-preview :global(h2){font-size:1.5rem;font-weight:750;margin:1.1em 0 .5em}
-      .admin-preview :global(h3){font-size:1.2rem;font-weight:700;margin:1em 0 .5em}
-      .admin-preview :global(pre){padding:14px;border-radius:10px;background:var(--bg-secondary);overflow:auto}
-      .admin-preview :global(code){font-family:var(--font-geist-mono)}
-      .admin-preview :global(blockquote){border-left:3px solid var(--accent);padding-left:14px;color:var(--text-secondary)}
-      .admin-preview :global(img){max-width:100%;height:auto;border-radius:10px}
-      .admin-preview :global(table){width:100%;border-collapse:collapse}
-      .admin-preview :global(th),.admin-preview :global(td){border:1px solid var(--border-color);padding:8px;text-align:left}
+      .admin-preview{padding:24px;border:1px solid var(--border-color);border-radius:12px}
+      .admin-live-preview{border:0;border-top:1px solid var(--border-color);border-radius:0;max-height:640px;overflow:auto}
+      @media(min-width:1024px){.admin-live-preview{border-top:0;border-left:1px solid var(--border-color)}}
+      .admin-rich :global(h1),.admin-preview :global(h1){font-size:1.8rem;font-weight:800;line-height:1.3;margin:1.4em 0 .6em}
+      .admin-rich :global(h2),.admin-preview :global(h2){font-size:1.45rem;font-weight:750;line-height:1.4;margin:1.35em 0 .55em}
+      .admin-rich :global(h3),.admin-preview :global(h3){font-size:1.2rem;font-weight:700;line-height:1.5;margin:1.2em 0 .5em}
+      .admin-rich :global(h4),.admin-preview :global(h4){font-size:1.05rem;font-weight:700;line-height:1.5;margin:1.1em 0 .5em}
+      .admin-rich :global(p),.admin-preview :global(p){margin:.75em 0}
+      .admin-rich>:global(:first-child),.admin-preview :global(div)>:global(:first-child){margin-top:0}
+      .admin-rich :global(strong),.admin-preview :global(strong){font-weight:700}
+      .admin-rich :global(em),.admin-preview :global(em){font-style:italic}
+      .admin-rich :global(u),.admin-preview :global(u){text-decoration:underline;text-underline-offset:3px}
+      .admin-rich :global(s),.admin-preview :global(s),.admin-rich :global(del),.admin-preview :global(del){text-decoration:line-through}
+      .admin-rich :global(a),.admin-preview :global(a){color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+      .admin-rich :global(ul),.admin-preview :global(ul),.admin-rich :global(ol),.admin-preview :global(ol){padding-left:1.5rem;list-style:revert;margin:.75em 0}
+      .admin-rich :global(li),.admin-preview :global(li){margin:.35em 0}
+      .admin-rich :global(.contains-task-list),.admin-preview :global(.contains-task-list){padding-left:0;list-style:none}
+      .admin-rich :global(.task-list-item),.admin-preview :global(.task-list-item){list-style:none}
+      .admin-preview :global(.task-list-item input[type="checkbox"]){margin-right:.5rem;accent-color:var(--accent);vertical-align:middle}
+      .admin-rich :global(blockquote),.admin-preview :global(blockquote){position:relative;border:0;border-radius:0;padding:.15rem 0 .15rem .85rem;background:transparent;box-shadow:none;color:var(--text-secondary);line-height:1.85;margin:.75em 0}
+      .admin-rich :global(blockquote)::before,.admin-preview :global(blockquote)::before{content:"";position:absolute;top:.15rem;bottom:.15rem;left:0;width:2px;background:linear-gradient(180deg,#ff5f6d,#ffc371,#f9f871,#63e6be,#22d3ee,#4dabf7,#9775fa,#ff5f6d);background-size:100% 300%;animation:admin-rainbow-line 6s linear infinite;box-shadow:0 0 7px rgba(151,117,250,.28);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 238' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 L2 18 L2 28 L0 10 Z M0 34 L2 52 L2 62 L0 44 Z M0 68 L2 86 L2 96 L0 78 Z M0 102 L2 120 L2 130 L0 112 Z M0 136 L2 154 L2 164 L0 146 Z M0 170 L2 188 L2 198 L0 180 Z M0 204 L2 222 L2 232 L0 214 Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 238' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 L2 18 L2 28 L0 10 Z M0 34 L2 52 L2 62 L0 44 Z M0 68 L2 86 L2 96 L0 78 Z M0 102 L2 120 L2 130 L0 112 Z M0 136 L2 154 L2 164 L0 146 Z M0 170 L2 188 L2 198 L0 180 Z M0 204 L2 222 L2 232 L0 214 Z'/%3E%3C/svg%3E");-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+      @keyframes admin-rainbow-line{from{background-position:0 0}to{background-position:0 300%}}
+      .admin-rich :global(pre),.admin-preview :global(pre){position:relative;overflow-x:auto;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-secondary);color:var(--text-primary);padding:1rem;margin:1em 0;font-size:13px;line-height:1.7;box-sizing:border-box;max-width:100%}
+      .admin-rich :global(pre[data-language]),.admin-preview :global(pre[data-language]){padding-top:2.65rem}
+      .admin-rich :global(pre[data-language="bash" i]),.admin-preview :global(pre[data-language="bash" i]){padding-top:2.25rem;padding-bottom:10px}
+      .admin-rich :global(pre[data-language])::before,.admin-preview :global(pre[data-language])::before{content:attr(data-language);position:absolute;top:9px;left:13px;font-size:10px;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;color:var(--text-tertiary);pointer-events:none}
+      .admin-rich :global(code),.admin-preview :global(code){font-family:var(--font-geist-mono),ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:5px;background:var(--bg-tertiary);padding:2px 5px;font-size:.9em}
+      .admin-rich :global(pre code),.admin-preview :global(pre code){display:block;overflow-x:auto;background:transparent;color:inherit;padding:0 0 8px;border-radius:0;font-size:13px}
+      .admin-preview :global(pre.shiki code span){color:var(--shiki-dark)}
+      :global(.admin-theme-root[data-admin-theme="light"] .admin-preview pre.shiki code span){color:var(--shiki-light)}
+      .admin-rich :global(hr),.admin-preview :global(hr){border:0;border-top:1px solid var(--border-color);margin:2em 0}
+      .admin-rich :global(img),.admin-preview :global(img){display:block;width:auto;max-width:100%;max-height:min(75vh,900px);height:auto;object-fit:contain;border-radius:12px;margin:1rem auto}
+      .admin-preview :global(.article-table-wrap){max-width:100%;overflow-x:auto}
+      .admin-rich :global(table),.admin-preview :global(table){width:100%;border-collapse:collapse;min-width:520px;margin:1em 0}
+      .admin-rich :global(th),.admin-preview :global(th),.admin-rich :global(td),.admin-preview :global(td){border:1px solid var(--border-color);padding:9px 12px;text-align:left}
     `}</style>
   </div>;
 }
