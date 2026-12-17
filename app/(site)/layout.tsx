@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Caramel, Geist, Geist_Mono, Splash } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import Navbar from '@/components/Navbar';
@@ -9,10 +8,6 @@ import PageViewTracker from '@/components/PageViewTracker';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { createClient } from '@/lib/supabase/server';
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
-const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
-const splash = Splash({ variable: '--font-splash', subsets: ['latin'], weight: '400', display: 'swap' });
-const caramel = Caramel({ variable: '--font-caramel', subsets: ['latin'], weight: '400', display: 'swap' });
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://owenfx-blog.vercel.app';
 
 
@@ -98,7 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <style dangerouslySetInnerHTML={{ __html: criticalLayoutStyle }} />
       </head>
       <body style={{ margin: 0, backgroundColor: '#0a0a0b', colorScheme: 'dark' }}>
-        <div id="site-root" className={`site-css-scope ${geistSans.variable} ${geistMono.variable} ${splash.variable} ${caramel.variable}`} data-theme="dark" suppressHydrationWarning>
+        <div id="site-root" className="site-css-scope" data-theme="dark" suppressHydrationWarning>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
           <div className="min-h-screen antialiased">
             <ThemeProvider>

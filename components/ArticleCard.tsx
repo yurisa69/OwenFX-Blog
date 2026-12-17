@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -25,9 +26,9 @@ export default function ArticleCard({
   return (
     <article className={'owenfx-card flex h-full min-w-0 flex-col overflow-hidden ' + className} style={style}>
       <Link href={'/articles/' + encodeURIComponent(article.slug || article.id)} className="group flex h-full min-w-0 flex-1 flex-col">
-        <span className="block aspect-video w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
+        <span className="relative block aspect-video w-full shrink-0 overflow-hidden bg-[var(--bg-secondary)]">
           {article.coverUrl ? (
-            <img src={article.coverUrl} alt={article.title + ' 封面'} width={1920} height={1080} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+            <Image src={article.coverUrl} alt={article.title + ' 封面'} fill sizes="(max-width: 640px) 100vw, 544px" loading="lazy" referrerPolicy="no-referrer" className="object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-xs" style={{ color: 'var(--text-tertiary)' }}>暂无封面</span>
           )}

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { cache } from 'react';
@@ -306,7 +307,7 @@ export default async function SoftwareDetail({ params }: { params: Promise<{ slu
               {software.screenshots.map((url: string, index: number) => (
                 <a key={url + index} href={url} target="_blank" rel="noopener noreferrer"
                   className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
-                  <img src={url} alt={software.title + ' 截图 ' + (index + 1)} className="h-auto w-full object-cover" loading="lazy" />
+                  <Image src={url} alt={software.title + ' 截图 ' + (index + 1)} width={1600} height={900} sizes="(max-width: 640px) 100vw, 544px" className="h-auto w-full object-cover" loading="lazy" />
                 </a>
               ))}
             </div>
