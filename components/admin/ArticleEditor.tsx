@@ -741,46 +741,46 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('ordered')}>1. 编号</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownLink}>链接</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownTable}>表格</button>
-            <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
-              <option value="bash">Bash</option>
-              <option value="javascript">JavaScript</option>
-              <option value="typescript">TypeScript</option>
-              <option value="jsx">JSX</option>
-              <option value="tsx">TSX</option>
-              <option value="python">Python</option>
-              <option value="html">HTML</option>
-              <option value="css">CSS</option>
-              <option value="json">JSON</option>
-              <option value="sql">SQL</option>
-              <option value="yaml">YAML</option>
-              <option value="markdown">Markdown</option>
-              <option value="java">Java</option>
-              <option value="go">Go</option>
-              <option value="rust">Rust</option>
-              <option value="c">C</option>
-              <option value="cpp">C++</option>
-              <option value="csharp">C#</option>
-              <option value="php">PHP</option>
-              <option value="ruby">Ruby</option>
-              <option value="kotlin">Kotlin</option>
-              <option value="swift">Swift</option>
-              <option value="dart">Dart</option>
-              <option value="vue">Vue</option>
-              <option value="svelte">Svelte</option>
-              <option value="scss">SCSS</option>
-              <option value="docker">Dockerfile</option>
-              <option value="toml">TOML</option>
-              <option value="ini">INI</option>
-              <option value="xml">XML</option>
-              <option value="powershell">PowerShell</option>
-              <option value="graphql">GraphQL</option>
-              <option value="diff">Diff</option>
-              <option value="http">HTTP</option>
-              <option value="nginx">Nginx</option>
-              <option value="plaintext">纯文本</option>
-            </select>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertMarkdownCodeBlock}>代码块</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => insertMarkdownBlock('---', 3, 0)}>分隔线</button>
+            <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
+              <option value="bash">Bash</option>
+              <option value="c">C</option>
+              <option value="csharp">C#</option>
+              <option value="cpp">C++</option>
+              <option value="css">CSS</option>
+              <option value="dart">Dart</option>
+              <option value="diff">Diff</option>
+              <option value="docker">Dockerfile</option>
+              <option value="go">Go</option>
+              <option value="graphql">GraphQL</option>
+              <option value="html">HTML</option>
+              <option value="http">HTTP</option>
+              <option value="ini">INI</option>
+              <option value="java">Java</option>
+              <option value="javascript">JavaScript</option>
+              <option value="json">JSON</option>
+              <option value="jsx">JSX</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="markdown">Markdown</option>
+              <option value="nginx">Nginx</option>
+              <option value="php">PHP</option>
+              <option value="powershell">PowerShell</option>
+              <option value="python">Python</option>
+              <option value="ruby">Ruby</option>
+              <option value="rust">Rust</option>
+              <option value="scss">SCSS</option>
+              <option value="sql">SQL</option>
+              <option value="svelte">Svelte</option>
+              <option value="swift">Swift</option>
+              <option value="toml">TOML</option>
+              <option value="tsx">TSX</option>
+              <option value="typescript">TypeScript</option>
+              <option value="vue">Vue</option>
+              <option value="xml">XML</option>
+              <option value="yaml">YAML</option>
+              <option value="plaintext">纯文本</option>
+            </select>
           </div>
           <textarea ref={textareaRef} value={content} onChange={event => setContent(event.target.value)} onKeyDown={event => {
               if (event.key === 'Tab') {
@@ -813,46 +813,46 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
               if (url && /^https?:\/\//i.test(url)) runFormat('createLink', url);
             }}>链接</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertTable}>表格</button>
-            <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
-              <option value="bash">Bash</option>
-              <option value="javascript">JavaScript</option>
-              <option value="typescript">TypeScript</option>
-              <option value="jsx">JSX</option>
-              <option value="tsx">TSX</option>
-              <option value="python">Python</option>
-              <option value="html">HTML</option>
-              <option value="css">CSS</option>
-              <option value="json">JSON</option>
-              <option value="sql">SQL</option>
-              <option value="yaml">YAML</option>
-              <option value="markdown">Markdown</option>
-              <option value="java">Java</option>
-              <option value="go">Go</option>
-              <option value="rust">Rust</option>
-              <option value="c">C</option>
-              <option value="cpp">C++</option>
-              <option value="csharp">C#</option>
-              <option value="php">PHP</option>
-              <option value="ruby">Ruby</option>
-              <option value="kotlin">Kotlin</option>
-              <option value="swift">Swift</option>
-              <option value="dart">Dart</option>
-              <option value="vue">Vue</option>
-              <option value="svelte">Svelte</option>
-              <option value="scss">SCSS</option>
-              <option value="docker">Dockerfile</option>
-              <option value="toml">TOML</option>
-              <option value="ini">INI</option>
-              <option value="xml">XML</option>
-              <option value="powershell">PowerShell</option>
-              <option value="graphql">GraphQL</option>
-              <option value="diff">Diff</option>
-              <option value="http">HTTP</option>
-              <option value="nginx">Nginx</option>
-              <option value="plaintext">纯文本</option>
-            </select>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertCodeBlock}>代码块</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertHorizontalRule')}>分隔线</button>
+            <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
+              <option value="bash">Bash</option>
+              <option value="c">C</option>
+              <option value="csharp">C#</option>
+              <option value="cpp">C++</option>
+              <option value="css">CSS</option>
+              <option value="dart">Dart</option>
+              <option value="diff">Diff</option>
+              <option value="docker">Dockerfile</option>
+              <option value="go">Go</option>
+              <option value="graphql">GraphQL</option>
+              <option value="html">HTML</option>
+              <option value="http">HTTP</option>
+              <option value="ini">INI</option>
+              <option value="java">Java</option>
+              <option value="javascript">JavaScript</option>
+              <option value="json">JSON</option>
+              <option value="jsx">JSX</option>
+              <option value="kotlin">Kotlin</option>
+              <option value="markdown">Markdown</option>
+              <option value="nginx">Nginx</option>
+              <option value="php">PHP</option>
+              <option value="powershell">PowerShell</option>
+              <option value="python">Python</option>
+              <option value="ruby">Ruby</option>
+              <option value="rust">Rust</option>
+              <option value="scss">SCSS</option>
+              <option value="sql">SQL</option>
+              <option value="svelte">Svelte</option>
+              <option value="swift">Swift</option>
+              <option value="toml">TOML</option>
+              <option value="tsx">TSX</option>
+              <option value="typescript">TypeScript</option>
+              <option value="vue">Vue</option>
+              <option value="xml">XML</option>
+              <option value="yaml">YAML</option>
+              <option value="plaintext">纯文本</option>
+            </select>
           </div>
           <div ref={richRef} contentEditable suppressContentEditableWarning onInput={event => { saveSelection(); setContent(htmlToMarkdown(event.currentTarget.innerHTML)); }} onKeyUp={saveSelection} onMouseUp={saveSelection}
             onPaste={event => {
