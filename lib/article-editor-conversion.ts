@@ -112,6 +112,10 @@ function walk(node: RichTextNodeLike, listDepth = 0): string {
     case 'B': return `**${content}**`;
     case 'EM':
     case 'I': return `*${content}*`;
+    case 'U': return `<u>${content}</u>`;
+    case 'S':
+    case 'DEL':
+    case 'STRIKE': return `~~${content}~~`;
     case 'CODE': return '`' + content + '`';
     case 'BLOCKQUOTE':
       return content.split('\n').filter(Boolean).map(line => `> ${line}`).join('\n') + '\n\n';

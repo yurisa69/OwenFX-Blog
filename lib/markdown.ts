@@ -276,6 +276,7 @@ function rehypeAddCodeLanguageLabels() {
 
 const markdownSanitizeSchema = {
   ...defaultSchema,
+  tagNames: [...(defaultSchema.tagNames ?? []), 'u'],
   // remark-rehype already prefixes generated footnote IDs; avoid double-prefixing IDs without their fragment links.
   clobberPrefix: '',
   attributes: {

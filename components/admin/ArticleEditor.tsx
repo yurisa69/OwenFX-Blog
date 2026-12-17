@@ -34,6 +34,7 @@ function escapeHtml(value: string) {
 export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
   const router = useRouter();
   const richRef = useRef<HTMLDivElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const coverFileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<'markdown' | 'rich'>('markdown');
@@ -180,18 +181,54 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     setMode(next);
   }
 
-  function runFormat(command: string, value?: string) {
+  // 工具栏点击会让编辑区失焦并丢选区，先保存 Range，执行命令前恢复。
+  function saveSelection() {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !richRef.current) return;
+    const range = selection.getRangeAt(0);
+    if (richRef.current.contains(range.commonAncestorContainer)) {
+      savedRangeRef.current = range.cloneRange();
+    }
+  }
+
+  function restoreSelection() {
     richRef.current?.focus();
-    document.execCommand(command, false, value);
+    const selection = window.getSelection();
+    if (!selection || !savedRangeRef.current) return;
+    selection.removeAllRanges();
+    selection.addRange(savedRangeRef.current);
+  }
+
+  function currentBlockTag(): string {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return '';
+    let node: Node | null = selection.getRangeAt(0).startContainer;
+    while (node && node !== richRef.current) {
+      if (node instanceof HTMLElement && /^(H1|H2|H3|H4|H5|H6|P|BLOCKQUOTE|LI|PRE)$/.test(node.tagName)) return node.tagName;
+      node = node.parentNode;
+    }
+    return '';
+  }
+
+  function runFormat(command: string, value?: string) {
+    restoreSelection();
+    let finalValue = value;
+    if (command === 'formatBlock' && value) {
+      const tag = value.toUpperCase();
+      finalValue = currentBlockTag() === tag ? 'P' : tag;
+    }
+    document.execCommand(command, false, finalValue);
+    saveSelection();
     if (richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
   }
 
   function insertCodeBlock() {
+    restoreSelection();
     const selectedText = window.getSelection()?.toString() || '';
     const language = codeLanguage;
     const markup = '<pre data-language="' + language + '"><code class="language-' + language + '">' + escapeHtml(selectedText) + '</code></pre><p><br></p>';
-    richRef.current?.focus();
     document.execCommand('insertHTML', false, markup);
+    saveSelection();
     if (richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
   }
 
@@ -199,8 +236,9 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     const rows = Math.max(2, Math.min(10, Number(window.prompt('表格行数（2–10，包含表头）', '3')) || 3));
     const columns = Math.max(2, Math.min(8, Number(window.prompt('表格列数（2–8）', '3')) || 3));
     const table = `<table><tbody>${Array.from({ length: rows }, (_, row) => `<tr>${Array.from({ length: columns }, (_, column) => row === 0 ? `<th>表头${column + 1}</th>` : '<td>内容</td>').join('')}</tr>`).join('')}</tbody></table><p><br></p>`;
-    richRef.current?.focus();
+    restoreSelection();
     document.execCommand('insertHTML', false, table);
+    saveSelection();
     if (richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
   }
 
@@ -527,12 +565,18 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
         }} rows={22} className="admin-input font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} /> :
         <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
           <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
-            <button className="admin-tool" type="button" onClick={() => runFormat('bold')}><b>B</b></button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('italic')}><i>I</i></button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('formatBlock', 'h2')}>H2</button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('formatBlock', 'h3')}>H3</button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('insertUnorderedList')}>• 列表</button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('insertOrderedList')}>1. 编号</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('bold')} title="加粗"><b>B</b></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('italic')} title="斜体"><i>I</i></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('underline')} title="下划线"><u>U</u></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('strikeThrough')} title="删除线"><s>S</s></button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H2')}>H2</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H3')}>H3</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H4')}>H4</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('undo')}>撤销</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('redo')}>重做</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'BLOCKQUOTE')}>引用</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertUnorderedList')}>• 列表</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertOrderedList')}>1. 编号</button>
             <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
               <option value="bash">Bash</option>
               <option value="javascript">JavaScript</option>
@@ -571,16 +615,15 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
               <option value="nginx">Nginx</option>
               <option value="plaintext">纯文本</option>
             </select>
-            <button className="admin-tool" type="button" onClick={insertCodeBlock}>插入代码块</button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('insertHorizontalRule')}>分隔线</button>
-            <button className="admin-tool" type="button" onClick={() => runFormat('formatBlock', 'blockquote')}>引用</button>
-            <button className="admin-tool" type="button" onClick={() => {
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertCodeBlock}>插入代码块</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertHorizontalRule')}>分隔线</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => {
               const url = window.prompt('输入 https:// 链接地址');
               if (url && /^https?:\/\//i.test(url)) runFormat('createLink', url);
             }}>插入链接</button>
-            <button className="admin-tool" type="button" onClick={insertTable}>插入表格</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertTable}>插入表格</button>
           </div>
-          <div ref={richRef} contentEditable suppressContentEditableWarning onInput={event => setContent(htmlToMarkdown(event.currentTarget.innerHTML))}
+          <div ref={richRef} contentEditable suppressContentEditableWarning onInput={event => { saveSelection(); setContent(htmlToMarkdown(event.currentTarget.innerHTML)); }} onKeyUp={saveSelection} onMouseUp={saveSelection}
             onPaste={event => {
               const html = event.clipboardData.getData('text/html');
               if (html) {
