@@ -84,8 +84,6 @@ export default function Carousel() {
       style={{
         borderColor: 'var(--border-color)',
         background: 'var(--bg-glass)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
       }}
     >
       <ParticleBackground />
@@ -139,7 +137,6 @@ export default function Carousel() {
         @keyframes home-glow-pulse { 0%,100% { opacity:.12; scale:.88; } 50% { opacity:.28; scale:1.18; } }
         @keyframes home-copy-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
         @media (max-width: 640px) {
-          .home-feature { backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
           .home-feature-glow { width:145px; height:115px; filter:blur(32px); opacity:.15; transition:transform 6.9s ease-in-out,background-color 1.8s ease; }
         }
         
