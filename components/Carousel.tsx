@@ -92,7 +92,7 @@ export default function Carousel() {
           key={index}
           className="home-feature-glow"
           style={{
-            background: activePalette[index],
+            ['--glow-color' as string]: activePalette[index],
             visibility: sectionSize.width ? 'visible' : 'hidden',
             transform: `translate(${(position.x / 100) * sectionSize.width}px, ${(position.y / 100) * sectionSize.height}px) translate(-50%, -50%) translateZ(0)`,
           }}
@@ -131,13 +131,14 @@ export default function Carousel() {
       </div>
       <style>{`
         .home-feature { box-shadow:0 12px 44px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.07); animation:home-breathe 6s ease-in-out infinite; transform:translateZ(0); backface-visibility:hidden; -webkit-backface-visibility:hidden; isolation:isolate; will-change:box-shadow; }
-        .home-feature-glow { position:absolute; z-index:0; width:220px; height:170px; border-radius:999px; filter:blur(58px); pointer-events:none; opacity:.2; transform:translate(-50%,-50%) translateZ(0); backface-visibility:hidden; -webkit-backface-visibility:hidden; left:0; top:0; will-change:transform,opacity,scale; transition:transform 3.9s cubic-bezier(.2,.7,.2,1),background-color 1.8s ease; animation:home-glow-pulse 5.5s ease-in-out infinite; }
+        @property --glow-color { syntax:'<color>'; inherits:false; initial-value:transparent; }
+        .home-feature-glow { position:absolute; z-index:0; width:340px; height:290px; border-radius:999px; background:radial-gradient(closest-side, var(--glow-color) 0%, color-mix(in srgb, var(--glow-color) 62%, transparent) 38%, color-mix(in srgb, var(--glow-color) 28%, transparent) 62%, transparent 100%); pointer-events:none; opacity:.2; transform:translate(-50%,-50%) translateZ(0); backface-visibility:hidden; -webkit-backface-visibility:hidden; left:0; top:0; will-change:transform,opacity,scale; transition:transform 3.9s cubic-bezier(.2,.7,.2,1),--glow-color 1.8s ease; animation:home-glow-pulse 5.5s ease-in-out infinite; }
         .home-feature-copy { animation:home-copy-in .45s ease both; will-change:transform,opacity; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
         @keyframes home-breathe { 0%,100% { box-shadow:0 12px 44px rgba(0,0,0,.12),0 0 18px rgba(129,140,248,.07),inset 0 1px 0 rgba(255,255,255,.07); } 50% { box-shadow:0 16px 52px rgba(0,0,0,.16),0 0 34px rgba(129,140,248,.13),inset 0 1px 0 rgba(255,255,255,.12); } }
         @keyframes home-glow-pulse { 0%,100% { opacity:.12; scale:.88; } 50% { opacity:.28; scale:1.18; } }
         @keyframes home-copy-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
         @media (max-width: 640px) {
-          .home-feature-glow { width:145px; height:115px; filter:blur(32px); opacity:.15; transition:transform 6.9s ease-in-out,background-color 1.8s ease; }
+          .home-feature-glow { width:215px; height:180px; opacity:.15; transition:transform 6.9s ease-in-out,--glow-color 1.8s ease; }
         }
         
       `}</style>
