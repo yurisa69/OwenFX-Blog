@@ -48,7 +48,7 @@ export default function R2ImageUploader({ kind, label, alt, value, onChange }: P
       const completeResponse = await fetch('/api/admin/r2-upload/complete', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ key: signed.key, kind, fileName: file.name, alt }),
+        body: JSON.stringify({ key: signed.key, kind, fileName: file.name, alt, size: file.size }),
       });
       const completed = await completeResponse.json();
       if (!completeResponse.ok || !completed.asset?.public_url) {

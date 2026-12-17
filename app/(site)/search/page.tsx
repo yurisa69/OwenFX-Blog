@@ -7,6 +7,7 @@ import ArticleCard from '@/components/ArticleCard';
 export const metadata: Metadata = {
   title: '全站搜索',
   description: '搜索 OwenFX 的文章、软件和标签。',
+  robots: { index: false, follow: true },
 };
 
 type ArticleRow = {

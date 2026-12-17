@@ -436,6 +436,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
           kind: 'image',
           fileName: file.name,
           alt: title.trim() || file.name,
+          size: file.size,
         }),
       });
       const completed = await completeResponse.json();
@@ -480,7 +481,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       const completeResponse = await fetch('/api/admin/r2-upload/complete', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ key: signed.key, kind, fileName: file.name, alt }),
+        body: JSON.stringify({ key: signed.key, kind, fileName: file.name, alt, size: file.size }),
       });
       const completed = await completeResponse.json();
       if (!completeResponse.ok) throw new Error(completed.error || 'R2 文件登记失败');

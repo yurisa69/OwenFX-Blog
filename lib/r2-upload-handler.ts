@@ -1,9 +1,11 @@
-import { GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin-server';
 import { createClient } from '@/lib/supabase/server';
 import { createR2UploadUrl, getR2ServerConfig, mediaObjectKey, validateMediaInput, R2_MEDIA_CACHE_CONTROL, type MediaKind } from '@/lib/r2-media';
 import { validateFileSignature } from '@/lib/media-file-validation';
+import { createRateLimitBucketKey } from '@/lib/api-rate-limit';
+import { createServiceClient } from '@/lib/supabase/service';
 
 type SessionScope = 'site' | 'admin';
 const ADMIN_KINDS: MediaKind[] = ['image', 'software_icon'];
@@ -45,12 +47,23 @@ export async function handleR2Presign(request: Request, scope: SessionScope) {
   }
 
   try {
+    const service = createServiceClient();
+    const bucketKey = createRateLimitBucketKey('r2-presign', auth.user.id);
+    const { data: withinLimit, error: rateError } = await service.rpc('consume_api_rate_limit', {
+      p_bucket_key: bucketKey, p_limit: 30, p_window_seconds: 60,
+    });
+    if (rateError) return NextResponse.json({ error: '上传服务暂不可用，请稍后重试' }, { status: 503 });
+    if (withinLimit !== true) {
+      return NextResponse.json({ error: '上传请求过于频繁，请稍后再试' }, {
+        status: 429, headers: { 'Retry-After': '60' },
+      });
+    }
     const key = mediaObjectKey(auth.user.id, kind, detected.ext);
-    const signed = createR2UploadUrl(key, contentType);
+    const signed = createR2UploadUrl(key, contentType, size);
     return NextResponse.json({
       key, uploadUrl: signed.uploadUrl, publicUrl: signed.publicUrl, bucket: signed.bucket,
       expiresIn: signed.expiresIn,
-      headers: { 'Content-Type': contentType, 'Cache-Control': R2_MEDIA_CACHE_CONTROL },
+      headers: { 'Content-Type': contentType, 'Cache-Control': R2_MEDIA_CACHE_CONTROL, 'Content-Length': String(size) },
       fileName, kind,
     });
   } catch (error) {
@@ -70,6 +83,7 @@ export async function handleR2Complete(request: Request, scope: SessionScope) {
   const fileName = typeof body?.fileName === 'string' ? body.fileName.slice(0, 180) : null;
   const alt = typeof body?.alt === 'string' ? body.alt.trim().slice(0, 250) : null;
   const entityType = typeof body?.entityType === 'string' ? body.entityType.slice(0, 40) : null;
+  const declaredSize = Number(body?.size);
   const entityId = typeof body?.entityId === 'string' && /^[0-9a-f-]{36}$/i.test(body.entityId) ? body.entityId : null;
   const expectedPrefix = PREFIX[kind] + '/' + auth.user.id + '/';
   if (!key.startsWith(expectedPrefix) || key.includes('..')) {
@@ -85,18 +99,25 @@ export async function handleR2Complete(request: Request, scope: SessionScope) {
     const head = await s3.send(new HeadObjectCommand({ Bucket: cfg.bucket, Key: key }));
     const contentType = head.ContentType || '';
     const byteSize = Number(head.ContentLength || 0);
+    const rejectAndDelete = async (message: string) => {
+      await s3.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: key })).catch(() => undefined);
+      return NextResponse.json({ error: message }, { status: 400 });
+    };
+    if (Number.isSafeInteger(declaredSize) && declaredSize > 0 && declaredSize !== byteSize) {
+      return rejectAndDelete('文件实际大小与申报大小不一致，已删除该文件，请重新上传');
+    }
     if (head.CacheControl !== R2_MEDIA_CACHE_CONTROL) {
-      return NextResponse.json({ error: 'R2 对象缓存策略校验失败，请重新上传文件' }, { status: 400 });
+      return rejectAndDelete('R2 对象缓存策略校验失败，请重新上传文件');
     }
 
     let detected: ReturnType<typeof validateMediaInput>;
     try {
       detected = validateMediaInput(contentType, byteSize);
     } catch (validationError) {
-      return NextResponse.json({ error: validationError instanceof Error ? validationError.message : 'R2 文件格式或大小无效' }, { status: 400 });
+      return rejectAndDelete(validationError instanceof Error ? validationError.message : 'R2 文件格式或大小无效');
     }
     if ((kind === 'video') !== (detected.kind === 'video')) {
-      return NextResponse.json({ error: kind === 'video' ? '视频上传必须使用视频文件格式' : '该媒体类型只接受图片文件' }, { status: 400 });
+      return rejectAndDelete(kind === 'video' ? '视频上传必须使用视频文件格式' : '该媒体类型只接受图片文件');
     }
 
     const sampleObject = await s3.send(new GetObjectCommand({ Bucket: cfg.bucket, Key: key, Range: 'bytes=0-4100' }));
@@ -107,7 +128,7 @@ export async function handleR2Complete(request: Request, scope: SessionScope) {
     try {
       await validateFileSignature(fileHeader, contentType);
     } catch (signatureError) {
-      return NextResponse.json({ error: signatureError instanceof Error ? signatureError.message : '文件签名校验失败' }, { status: 400 });
+      return rejectAndDelete(signatureError instanceof Error ? signatureError.message : '文件签名校验失败');
     }
 
     const publicUrl = cfg.publicBaseUrl + '/' + key.split('/').map(encodeURIComponent).join('/');

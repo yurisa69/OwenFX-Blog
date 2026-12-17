@@ -73,7 +73,7 @@ export function mediaObjectKey(userId: string, kind: MediaKind, extension: strin
   return `${folders[kind]}/${userId}/${randomUUID()}.${extension}`;
 }
 
-export function createR2UploadUrl(key: string, contentType: string, expiresIn = 600) {
+export function createR2UploadUrl(key: string, contentType: string, size: number, expiresIn = 600) {
   const cfg = config();
   const endpoint = new URL(cfg.endpoint);
   const host = endpoint.host;
@@ -89,14 +89,14 @@ export function createR2UploadUrl(key: string, contentType: string, expiresIn = 
     'X-Amz-Credential': `${cfg.accessKeyId}/${scope}`,
     'X-Amz-Date': amzDate,
     'X-Amz-Expires': String(expiresIn),
-    'X-Amz-SignedHeaders': 'cache-control;content-type;host',
+    'X-Amz-SignedHeaders': 'cache-control;content-length;content-type;host',
   };
   const canonicalQuery = Object.entries(params)
     .map(([keyName, value]) => [encode(keyName), encode(value)] as const)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([keyName, value]) => `${keyName}=${value}`).join('&');
-  const canonicalHeaders = `cache-control:${R2_MEDIA_CACHE_CONTROL}\ncontent-type:${contentType.trim()}\nhost:${host}\n`;
-  const canonicalRequest = ['PUT', canonicalUri, canonicalQuery, canonicalHeaders, 'cache-control;content-type;host', 'UNSIGNED-PAYLOAD'].join('\n');
+  const canonicalHeaders = `cache-control:${R2_MEDIA_CACHE_CONTROL}\ncontent-length:${size}\ncontent-type:${contentType.trim()}\nhost:${host}\n`;
+  const canonicalRequest = ['PUT', canonicalUri, canonicalQuery, canonicalHeaders, 'cache-control;content-length;content-type;host', 'UNSIGNED-PAYLOAD'].join('\n');
   const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256(canonicalRequest)].join('\n');
   const dateKey = hmac(`AWS4${cfg.secretAccessKey}`, dateStamp);
   const regionKey = hmac(dateKey, region);
