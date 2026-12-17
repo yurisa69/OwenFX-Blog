@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import Pagination from '@/components/Pagination';
+
+// 桌面端 7 列 × 5 行，视觉密度与原来一致
+const PAGE_SIZE = 35;
 
 type SoftwareTag = {
   id: string;
@@ -43,6 +47,12 @@ export default function SoftwareLibrary({
 }) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [displayTags, setDisplayTags] = useState(tags);
+  const [page, setPage] = useState(1);
+
+  // 分类筛选变化时回到第 1 页（标签筛选在点击时同步重置）
+  useEffect(() => {
+    setPage(1);
+  }, [initialCategory]);
 
   useEffect(() => {
     const shuffled = [...tags];
@@ -66,6 +76,10 @@ export default function SoftwareLibrary({
     return matchesCategory && matchesTag;
   }), [items, initialCategory, selectedTag]);
 
+  const pageCount = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pagedItems = filteredItems.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   const tagRows = [
     displayTags.filter((_, index) => index % 2 === 0),
     displayTags.filter((_, index) => index % 2 === 1),
@@ -87,6 +101,7 @@ export default function SoftwareLibrary({
         }}
         onClick={() => {
           setSelectedTag((current) => current === tag.slug ? null : tag.slug);
+          setPage(1);
         }}
         className={`shrink-0 whitespace-nowrap border-0 bg-transparent px-1 py-0 text-sm font-medium transition-colors duration-200 cursor-pointer touch-manipulation select-none focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4 ${active ? 'software-tag-active' : ''}`}
       >
@@ -135,8 +150,9 @@ export default function SoftwareLibrary({
           {selectedTag ? '没有找到带有该标签的软件。' : '该分类暂时没有上架软件。'}
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
-          {filteredItems.map((item) => (
+          {pagedItems.map((item) => (
             <Link key={item.id} href={'/software/' + item.slug} className="owenfx-card flex aspect-square flex-col items-center justify-center p-4 text-center transition hover:-translate-y-1 sm:p-3">
               <div className="software-icon-frame mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl sm:h-20 sm:w-20">
                 {item.image_url ? (
@@ -186,6 +202,17 @@ export default function SoftwareLibrary({
             </Link>
           ))}
         </div>
+        <Pagination
+          className="mt-6"
+          label="软件库分页"
+          page={currentPage}
+          pageCount={pageCount}
+          total={filteredItems.length}
+          unit="个"
+          onPrev={() => setPage(currentPage - 1)}
+          onNext={() => setPage(currentPage + 1)}
+        />
+        </>
       )}
 
       <style jsx>{`

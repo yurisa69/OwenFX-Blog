@@ -3,17 +3,30 @@ import { authorizeAdmin } from '@/lib/admin-api';
 import { createServiceClient } from '@/lib/supabase/service';
 import { submitAkismetFeedback, type AkismetCommentPayload } from '@/lib/comment-moderation';
 import type { TablesUpdate } from '@/types/database';
+import { ADMIN_PAGE_SIZE, adminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 
 type CommentStatus = 'pending' | 'approved' | 'rejected' | 'spam' | 'deleted';
 
-export async function GET() {
+const commentStatuses: CommentStatus[] = ['pending', 'approved', 'rejected', 'spam', 'deleted'];
+
+export async function GET(request: Request) {
   const auth = await authorizeAdmin();
   if ('response' in auth) return auth.response;
 
-  const { data, error } = await auth.supabase.from('comments')
-    .select('id,article_id,author_id,body,status,created_at,moderation_source,moderation_reason,moderation_previous_status,deleted_at,author:profiles!comments_author_id_profiles_fkey(display_name,avatar_url)')
-    .order('created_at', { ascending: false }).limit(500);
-  if (error) return NextResponse.json({ error: '评论列表读取失败' }, { status: 500 });
+  const page = parseAdminPage(request);
+  const { from, to } = adminPageRange(page);
+  const requestedStatus = new URL(request.url).searchParams.get('status') || '';
+  const status = commentStatuses.includes(requestedStatus as CommentStatus) ? requestedStatus : '';
+  let query = auth.supabase.from('comments')
+    .select('id,article_id,author_id,body,status,created_at,moderation_source,moderation_reason,moderation_previous_status,deleted_at,author:profiles!comments_author_id_profiles_fkey(display_name,avatar_url)', { count: 'exact' })
+    .order('created_at', { ascending: false }).range(from, to);
+  if (status) query = query.eq('status', status);
+  const [{ data, error, count }, ...countResults] = await Promise.all([
+    query,
+    auth.supabase.from('comments').select('*', { count: 'exact', head: true }),
+    ...commentStatuses.map(value => auth.supabase.from('comments').select('*', { count: 'exact', head: true }).eq('status', value)),
+  ]);
+  if (error || countResults.some(result => result.error)) return NextResponse.json({ error: '评论列表读取失败' }, { status: 500 });
 
   const articleIds = Array.from(new Set((data || []).map(row => row.article_id)));
   const { data: articles, error: articleError } = articleIds.length
@@ -27,7 +40,9 @@ export async function GET() {
     author: Array.isArray(row.author) ? row.author[0] || null : row.author,
     article: articleMap.get(row.article_id) || null,
   }));
-  return NextResponse.json({ comments });
+  const counts: Record<string, number> = { all: countResults[0].count ?? 0 };
+  commentStatuses.forEach((value, index) => { counts[value] = countResults[index + 1].count ?? 0; });
+  return NextResponse.json({ comments, total: count ?? 0, page, pageSize: ADMIN_PAGE_SIZE, counts });
 }
 
 async function sendAkismetFeedback(commentId: string, type: 'spam' | 'ham') {

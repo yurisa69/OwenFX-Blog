@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import R2ImageUploader from '@/components/admin/R2ImageUploader';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import AdminPagination from '@/components/admin/AdminPagination';
+import { ADMIN_PAGE_SIZE } from '@/lib/admin-pagination';
 
 type SoftwareFilter = 'all' | 'published' | 'archived' | 'trashed' | 'draft';
 type LinkItem = { provider: string; label: string; share_url: string; access_code: string };
@@ -14,6 +16,9 @@ const providerNames: Record<string, string> = { uc: 'UC', quark: '夸克', baidu
 
 export default function SoftwareManager({ initialCreate = false }: { initialCreate?: boolean }) {
   const [rows, setRows] = useState<SoftwareRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [activeFilter, setActiveFilter] = useState<SoftwareFilter>('all');
   const [editId, setEditId] = useState('');
   const [formOpen, setFormOpen] = useState(initialCreate);
@@ -23,17 +28,26 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  async function load() {
+  async function load(nextPage = page, filter = activeFilter) {
     setLoading(true);
     try {
-      const response = await fetch('/api/admin/software');
+      const params = new URLSearchParams({ page: String(nextPage) });
+      if (filter !== 'all') params.set('status', filter);
+      const response = await fetch(`/api/admin/software?${params}`);
       const body = await response.json();
-      if (response.ok) setRows(body.software || []); else setError(body.error || '读取软件列表失败');
+      if (!response.ok) { setError(body.error || '读取软件列表失败'); return; }
+      const nextTotal = body.total ?? 0;
+      // 操作后当前页可能变空（例如删掉本页最后一条），自动退回上一页。
+      if (!(body.software || []).length && nextTotal > 0 && nextPage > 1) { await load(nextPage - 1, filter); return; }
+      setRows(body.software || []);
+      setTotal(nextTotal);
+      setCounts(body.counts || {});
+      setPage(nextPage);
     } finally {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(1, 'all'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function change<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm(current => ({ ...current, [key]: value }));
@@ -70,18 +84,18 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
   }
 
 
-  const totalCount = rows.length;
-  const publishedCount = rows.filter(row => row.status === 'published').length;
-  const archivedCount = rows.filter(row => row.status === 'archived').length;
-  const draftCount = rows.filter(row => row.status === 'draft').length;
+  const totalCount = counts.all ?? total;
+  const publishedCount = counts.published ?? 0;
+  const archivedCount = counts.archived ?? 0;
+  const draftCount = counts.draft ?? 0;
   const stats: { key: SoftwareFilter; label: string; value: number; hint: string }[] = [
     { key: 'all', label: '软件总数', value: totalCount, hint: '全部软件资料' },
     { key: 'published', label: '已发布', value: publishedCount, hint: '公开展示的软件' },
     { key: 'archived', label: '已归档', value: archivedCount, hint: '已归档的软件' },
-    { key: 'trashed', label: '回收站', value: rows.filter(row => row.status === 'trashed').length, hint: '已删除、可恢复的软件' },
+    { key: 'trashed', label: '回收站', value: counts.trashed ?? 0, hint: '已删除、可恢复的软件' },
     { key: 'draft', label: '草稿箱', value: draftCount, hint: '尚未发布的软件' },
   ];
-  const visibleRows = activeFilter === 'all' ? rows : rows.filter(row => row.status === activeFilter);
+  const visibleRows = rows;
   const filterLabels: Record<SoftwareFilter, string> = {
     all: '全部软件',
     published: '已发布',
@@ -99,7 +113,7 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
       {stats.map(stat => {
         const isActive = activeFilter === stat.key;
         return <button key={stat.key} type="button" aria-pressed={isActive}
-          onClick={() => setActiveFilter(stat.key)}
+          onClick={() => { setActiveFilter(stat.key); void load(1, stat.key); }}
           className="admin-panel admin-interactive-card block w-full text-left"
           style={isActive ? { borderColor: 'transparent', background: 'var(--accent-bg)' } : undefined}>
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{stat.label}</p>
@@ -137,11 +151,11 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
     <section className="admin-panel">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-semibold">{filterLabels[activeFilter]}</h2>
-        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>最多显示 300 个，按最近更新时间排序</p>
+        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>每页 {ADMIN_PAGE_SIZE} 个，按最近更新时间排序</p>
       </div>
       {loading ? <p className="flex items-center justify-center gap-2 py-8 text-center text-sm opacity-60"><LoadingSpinner size={18} />正在读取软件…</p> : visibleRows.length === 0 ? <p className="text-sm opacity-70">{activeFilter === 'all' ? '暂无软件条目' : '此分类暂无软件'}</p> : visibleRows.map((row, index) => <div key={row.id} className="border-t py-3" style={{ borderColor: 'var(--border-color)' }}>
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-label={`第 ${index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{index + 1}</span>
+          <span aria-label={`第 ${(page - 1) * ADMIN_PAGE_SIZE + index + 1} 个软件`} className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums" style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}>{(page - 1) * ADMIN_PAGE_SIZE + index + 1}</span>
           {row.image_url ? <img loading="lazy" decoding="async" src={row.image_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-xl" style={{ background: 'var(--bg-tertiary)' }} />}
           <div className="min-w-0">
             <p className="font-medium">{row.title}</p>
@@ -159,6 +173,8 @@ export default function SoftwareManager({ initialCreate = false }: { initialCrea
           </>}
         </div>
       </div>)}
+      <AdminPagination label="软件列表分页" page={page} total={total} disabled={loading}
+        onPageChange={next => void load(next)} />
     </section>
   </div>;
 }

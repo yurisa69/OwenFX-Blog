@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatChineseDateTime } from '@/lib/date';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import AdminPagination from '@/components/admin/AdminPagination';
 
 type Revision = {
   id: string;
@@ -15,7 +16,7 @@ type Revision = {
   created_at: string;
 };
 
-export default function ArticleHistory({ articleId, revisions }: { articleId: string; revisions: Revision[] }) {
+export default function ArticleHistory({ articleId, revisions, page, total }: { articleId: string; revisions: Revision[]; page: number; total: number }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState('');
   const [message, setMessage] = useState('');
@@ -53,5 +54,7 @@ export default function ArticleHistory({ articleId, revisions }: { articleId: st
         </button>
       </div>
     ))}
+    <AdminPagination label="文章版本历史分页" page={page} total={total}
+      onPageChange={next => router.push(`/admin/articles/${articleId}/history?page=${next}`)} />
   </div>;
 }

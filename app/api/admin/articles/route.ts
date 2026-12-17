@@ -9,17 +9,20 @@ import { ensureArticleAuditLog, upsertArticleRevision } from '@/lib/article-reco
 import { getArticleNumberingPublishError } from '@/lib/article-numbering';
 import { associateArticleMediaAssets } from '@/lib/r2-media';
 import { syncArticleTags } from '@/lib/article-tags';
+import { ADMIN_PAGE_SIZE, adminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await authorizeContentEditor();
   if ('response' in auth) return auth.response;
-  const { data, error } = await auth.supabase.from('articles')
-    .select('id,title,slug,excerpt,status,updated_at,published_at,github_path,github_sha,content_hash')
+  const page = parseAdminPage(request);
+  const { from, to } = adminPageRange(page);
+  const { data, error, count } = await auth.supabase.from('articles')
+    .select('id,title,slug,excerpt,status,updated_at,published_at,github_path,github_sha,content_hash', { count: 'exact' })
     .not('status', 'in', '(archived,trashed)')
-    .order('updated_at', { ascending: false }).limit(200);
+    .order('updated_at', { ascending: false }).range(from, to);
   if (error) return NextResponse.json({ error: '文章列表读取失败' }, { status: 500 });
-  return NextResponse.json({ articles: data ?? [] });
+  return NextResponse.json({ articles: data ?? [], total: count ?? 0, page, pageSize: ADMIN_PAGE_SIZE });
 }
 
 export async function POST(req: Request) {

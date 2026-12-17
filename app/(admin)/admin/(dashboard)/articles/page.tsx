@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { requireContentEditor } from '@/lib/admin-auth';
 import { formatChineseDateLocal } from '@/lib/date';
 import ArticleManagementActions from '@/components/admin/ArticleManagementActions';
+import Pagination, { clampPage, parsePageParam } from '@/components/Pagination';
+
+const PAGE_SIZE = 20;
 
 type ArticleStatus = 'draft' | 'published' | 'archived' | 'trashed';
 type ArticleFilter = 'all' | ArticleStatus;
@@ -16,7 +19,7 @@ const statusLabels: Record<ArticleStatus, string> = {
 export default async function AdminArticlesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   const { supabase } = await requireContentEditor();
   const params = await searchParams;
@@ -40,17 +43,34 @@ export default async function AdminArticlesPage({
     supabase.from('articles').select('*', { count: 'exact', head: true }).eq('status', 'trashed'),
   ]);
 
+  // 上面的统计已按各状态做 count exact，当前筛选的总数直接取对应一项
+  const filteredTotal =
+    activeFilter === 'all' ? (totalError ? null : totalCount)
+    : activeFilter === 'published' ? (publishedError ? null : publishedCount)
+    : activeFilter === 'archived' ? (archivedError ? null : archivedCount)
+    : activeFilter === 'draft' ? (draftError ? null : draftCount)
+    : (trashError ? null : trashCount);
+  const total = filteredTotal ?? 0;
+  const { page, pageCount } = clampPage(parsePageParam(params.page), total, PAGE_SIZE);
+  const pageOffset = (page - 1) * PAGE_SIZE;
+
   let articlesQuery = supabase
     .from('articles')
     .select('id,title,slug,status,updated_at')
     .order('updated_at', { ascending: false })
-    .limit(200);
+    .range(pageOffset, pageOffset + PAGE_SIZE - 1);
 
   if (activeFilter !== 'all') {
     articlesQuery = articlesQuery.eq('status', activeFilter);
   }
 
   const { data, error: articlesError } = await articlesQuery;
+
+  const pageHref = (targetPage: number) => {
+    const query = new URLSearchParams({ status: activeFilter });
+    if (targetPage > 1) query.set('page', String(targetPage));
+    return `/admin/articles?${query.toString()}`;
+  };
 
   const stats = [
     {
@@ -142,7 +162,7 @@ export default async function AdminArticlesPage({
             {activeFilter === 'all' ? '全部文章' : statusLabels[activeFilter]}
           </h3>
           <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            最多显示 200 篇，按最近更新时间排序
+            共 {filteredTotal === null ? '—' : total} 篇 · 第 {page} / {pageCount} 页，按最近更新时间排序
           </p>
         </div>
 
@@ -155,7 +175,8 @@ export default async function AdminArticlesPage({
             当前分类暂无文章
           </p>
         ) : (
-          data.map((article, index) => (
+          <>
+          {data.map((article, index) => (
             <div
               key={article.id}
               className="border-t py-3"
@@ -163,11 +184,11 @@ export default async function AdminArticlesPage({
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
-                  aria-label={`第 ${index + 1} 篇`}
+                  aria-label={`第 ${pageOffset + index + 1} 篇`}
                   className="inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums"
                   style={{ borderColor: 'var(--border-color)', color: 'var(--text-secondary)' }}
                 >
-                  {index + 1}
+                  {pageOffset + index + 1}
                 </span>
                 <div className="min-w-0">
                   <p className="font-medium">{article.title}</p>
@@ -180,7 +201,18 @@ export default async function AdminArticlesPage({
                 <ArticleManagementActions articleId={article.id} status={article.status as ArticleStatus} />
               </div>
             </div>
-          ))
+          ))}
+          <Pagination
+            className="mt-2"
+            label="后台文章列表分页"
+            page={page}
+            pageCount={pageCount}
+            total={total}
+            unit="篇"
+            prevHref={pageHref(page - 1)}
+            nextHref={pageHref(page + 1)}
+          />
+          </>
         )}
       </section>
     </div>

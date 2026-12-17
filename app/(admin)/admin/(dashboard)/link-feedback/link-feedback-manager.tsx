@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import AdminPagination from '@/components/admin/AdminPagination';
 
 type Feedback = {
   id: string;
@@ -32,15 +33,25 @@ const reasonLabels: Record<string, string> = {
 
 export default function LinkFeedbackManager() {
   const [feedback, setFeedbacks] = useState<Feedback[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (nextPage = 1): Promise<void> => {
     try {
-      const response = await fetch('/api/admin/software/link-feedback');
-      const body = await response.json().catch(() => ({}));
-      if (response.ok) setFeedbacks(body.feedback || []);
-      else setError(body.error || '读取反馈失败');
+      let currentPage = nextPage;
+      while (true) {
+        const response = await fetch(`/api/admin/software/link-feedback?page=${currentPage}`);
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) { setError(body.error || '读取反馈失败'); return; }
+        const nextTotal = body.total ?? 0;
+        if (!(body.feedback || []).length && nextTotal > 0 && currentPage > 1) { currentPage -= 1; continue; }
+        setFeedbacks(body.feedback || []);
+        setTotal(nextTotal);
+        setPage(currentPage);
+        break;
+      }
     } catch {
       setError('网络暂时不可用，无法读取反馈。');
     }
@@ -59,7 +70,7 @@ export default function LinkFeedbackManager() {
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) setError(body.error || '更新失败');
-      else await load();
+      else await load(page);
     } catch {
       setError('网络暂时不可用，更新失败。');
     } finally {
@@ -73,6 +84,8 @@ export default function LinkFeedbackManager() {
       {!feedback.length ? <div className="admin-panel text-sm opacity-70">暂时没有用户反馈。</div> : feedback.map(feedback => (
         <FeedbackCard key={feedback.id} feedback={feedback} busy={busyId === feedback.id} onSave={update} />
       ))}
+      <AdminPagination label="失效反馈列表分页" page={page} total={total}
+        onPageChange={next => void load(next)} />
     </section>
   );
 }

@@ -1,17 +1,20 @@
 import { NextResponse } from 'next/server';
 import { authorizeAdmin } from '@/lib/admin-api';
+import { ADMIN_PAGE_SIZE, adminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 
 const statuses = ['pending', 'reviewed', 'resolved', 'dismissed'];
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await authorizeAdmin();
   if ('response' in auth) return auth.response;
 
-  const { data, error } = await auth.supabase.from('software_link_feedbacks')
-    .select('id,software_id,download_link_id,software_title,provider,share_url,reason,details,user_id,status,admin_note,created_at,updated_at')
-    .order('created_at', { ascending: false }).limit(500);
+  const page = parseAdminPage(request);
+  const { from, to } = adminPageRange(page);
+  const { data, error, count } = await auth.supabase.from('software_link_feedbacks')
+    .select('id,software_id,download_link_id,software_title,provider,share_url,reason,details,user_id,status,admin_note,created_at,updated_at', { count: 'exact' })
+    .order('created_at', { ascending: false }).range(from, to);
   if (error) return NextResponse.json({ error: '失效反馈列表读取失败。' }, { status: 500 });
-  return NextResponse.json({ feedback: data || [] });
+  return NextResponse.json({ feedback: data || [], total: count ?? 0, page, pageSize: ADMIN_PAGE_SIZE });
 }
 
 export async function PATCH(request: Request) {

@@ -22,6 +22,74 @@ function getAuthor(author: CommentRow['author']): CommentAuthor {
   return Array.isArray(author) ? author[0] || null : author || null;
 }
 
+const COMMENT_PAGE_SIZE = 50;
+const MAX_ORPHAN_ROUNDS = 20;
+const COMMENT_SELECTION = 'id,author_id,body,status,created_at,parent_comment_id,author:profiles!comments_author_id_profiles_fkey(display_name,avatar_url)';
+const LOAD_MORE_ERROR = '更多评论暂时无法加载，请点击加载更多重试。';
+
+type SupabaseBrowser = NonNullable<ReturnType<typeof getSupabaseBrowser>>;
+
+/**
+ * 补齐孤儿回复的父评论：找出 parent_comment_id 不在已加载集合中的回复，
+ * 按父 id 批量补查（已批准，或自己待审）并并入集合，递归补到根为止。
+ * 已尝试过的父 id 不再重复查询（父评论被拒/删除时不会死循环），另设轮次上限兜底。
+ * known 会被就地扩充，返回本次新补入的行。
+ */
+async function fetchMissingParents(
+  supabase: SupabaseBrowser,
+  articleId: string,
+  currentUserId: string | null,
+  known: Map<string, CommentRow>,
+): Promise<{ added: CommentRow[]; error: boolean }> {
+  const added: CommentRow[] = [];
+  const attempted = new Set<string>();
+  for (let round = 0; round < MAX_ORPHAN_ROUNDS; round += 1) {
+    const missingIds = Array.from(new Set(
+      Array.from(known.values())
+        .map(row => row.parent_comment_id)
+        .filter((parentId): parentId is string => parentId !== null && !known.has(parentId) && !attempted.has(parentId)),
+    ));
+    if (!missingIds.length) break;
+    missingIds.forEach(id => attempted.add(id));
+
+    let query = supabase.from('comments').select(COMMENT_SELECTION)
+      .eq('article_id', articleId).in('id', missingIds);
+    query = currentUserId
+      ? query.or(`status.eq.approved,and(status.eq.pending,author_id.eq.${currentUserId})`)
+      : query.eq('status', 'approved');
+    const { data, error } = await query;
+    if (error) return { added, error: true };
+
+    for (const row of (data || []) as unknown as CommentRow[]) {
+      if (known.has(row.id)) continue;
+      known.set(row.id, row);
+      added.push(row);
+    }
+  }
+  return { added, error: false };
+}
+
+/** 只查给定评论的点赞统计，供增量合并，不覆盖已有统计。 */
+async function fetchLikeStats(
+  supabase: SupabaseBrowser,
+  commentIds: string[],
+  currentUserId: string | null,
+): Promise<{ stats: Record<string, { count: number; liked: boolean }>; error: boolean }> {
+  const stats: Record<string, { count: number; liked: boolean }> = {};
+  if (!commentIds.length) return { stats, error: false };
+  const { data: likes, error } = await supabase.from('comment_likes')
+    .select('comment_id,user_id').in('comment_id', commentIds);
+  if (error) return { stats, error: true };
+  for (const id of commentIds) stats[id] = { count: 0, liked: false };
+  for (const like of likes || []) {
+    const entry = stats[like.comment_id];
+    if (!entry) continue;
+    entry.count += 1;
+    if (like.user_id === currentUserId) entry.liked = true;
+  }
+  return { stats, error: false };
+}
+
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
@@ -72,6 +140,11 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyingToName, setReplyingToName] = useState('');
   const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({});
+  const [approvedTotal, setApprovedTotal] = useState<number | null>(null);
+  const [approvedLoaded, setApprovedLoaded] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+  const articleIdRef = useRef(articleId);
   const [commentSort, setCommentSort] = useState<'newest' | 'oldest' | 'popular'>('oldest');
 
   useEffect(() => {
@@ -90,6 +163,14 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
 
   useEffect(() => {
     let active = true;
+    articleIdRef.current = articleId;
+    setComments([]);
+    setLikeStats({});
+    setApprovedTotal(null);
+    setApprovedLoaded(0);
+    setLoadingMore(false);
+    loadingMoreRef.current = false;
+    setCommentsLoaded(false);
     const load = async () => {
       const supabase = getSupabaseBrowser();
       if (!supabase) {
@@ -113,12 +194,14 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
         });
       }
 
-      const selection = 'id,author_id,body,status,created_at,parent_comment_id,author:profiles!comments_author_id_profiles_fkey(display_name,avatar_url)';
-      const approvedQuery = supabase.from('comments').select(selection)
+      // 已批准评论按最新在前分页：首批 50 条，count exact 拿总数供「加载更多」判断。
+      // created_at 相同时以 id 兜底排序，避免跨页重复或漏条。
+      const approvedQuery = supabase.from('comments').select(COMMENT_SELECTION, { count: 'exact' })
         .eq('article_id', articleId).eq('status', 'approved')
-        .order('created_at', { ascending: false }).limit(100);
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
+        .range(0, COMMENT_PAGE_SIZE - 1);
       const pendingQuery = authUser
-        ? supabase.from('comments').select(selection).eq('article_id', articleId)
+        ? supabase.from('comments').select(COMMENT_SELECTION).eq('article_id', articleId)
             .eq('author_id', authUser.id).eq('status', 'pending')
             .order('created_at', { ascending: false }).limit(50)
         : Promise.resolve({ data: [] as CommentRow[], error: null });
@@ -126,34 +209,115 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
       const [approvedResult, pendingResult] = await Promise.all([approvedQuery, pendingQuery]);
       if (!active) return;
 
-      const rows = [...(approvedResult.data || []), ...(pendingResult.data || [])] as unknown as CommentRow[];
-      const unique = Array.from(new Map(rows.map(row => [row.id, row])).values())
+      const pageRows = (approvedResult.data || []) as unknown as CommentRow[];
+      const pendingRows = (pendingResult.data || []) as unknown as CommentRow[];
+      const known = new Map([...pageRows, ...pendingRows].map(row => [row.id, row]));
+      const orphanResult = await fetchMissingParents(supabase, articleId, authUser?.id || null, known);
+      if (!active) return;
+
+      const unique = Array.from(known.values())
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
       setComments(unique);
+      setApprovedLoaded(pageRows.length);
+      setApprovedTotal(approvedResult.count ?? (pageRows.length < COMMENT_PAGE_SIZE ? pageRows.length : null));
+
       const visibleCommentIds = unique.filter(row => row.status === 'approved').map(row => row.id);
-      if (visibleCommentIds.length) {
-        const { data: likes, error: likesError } = await supabase.from('comment_likes')
-          .select('comment_id,user_id').in('comment_id', visibleCommentIds);
-        if (!active) return;
-        if (!likesError) {
-          const nextStats: Record<string, { count: number; liked: boolean }> = {};
-          for (const id of visibleCommentIds) nextStats[id] = { count: 0, liked: false };
-          for (const like of likes || []) {
-            const stats = nextStats[like.comment_id];
-            if (!stats) continue;
-            stats.count += 1;
-            if (like.user_id === authUser?.id) stats.liked = true;
-          }
-          setLikeStats(nextStats);
-        } else setNotice('评论点赞暂时无法加载，请稍后重试。');
+      const likeResult = await fetchLikeStats(supabase, visibleCommentIds, authUser?.id || null);
+      if (!active) return;
+      if (!likeResult.error) setLikeStats(likeResult.stats);
+
+      if (approvedResult.error || pendingResult.error || orphanResult.error) {
+        setNotice('部分评论暂时无法显示，请稍后重试。');
+      } else if (likeResult.error) {
+        setNotice('评论点赞暂时无法加载，请稍后重试。');
       }
-      if (approvedResult.error || pendingResult.error) setNotice('部分评论暂时无法显示，请稍后重试。');
       setCommentsLoaded(true);
     };
 
     void load();
     return () => { active = false; };
   }, [articleId]);
+
+  const loadMoreComments = async () => {
+    if (loadingMoreRef.current || approvedTotal === null || approvedLoaded >= approvedTotal) return;
+    const supabase = getSupabaseBrowser();
+    if (!supabase) {
+      setNotice(LOAD_MORE_ERROR);
+      return;
+    }
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    if (notice === LOAD_MORE_ERROR) setNotice('');
+    const offset = approvedLoaded;
+    const snapshot = comments;
+    const knownLikeIds = new Set(Object.keys(likeStats));
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const currentUserId = session?.user?.id || null;
+      const { data, error, count } = await supabase.from('comments')
+        .select(COMMENT_SELECTION, { count: 'exact' })
+        .eq('article_id', articleId).eq('status', 'approved')
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
+        .range(offset, offset + COMMENT_PAGE_SIZE - 1);
+      if (articleIdRef.current !== articleId) return;
+      if (error) {
+        setNotice(LOAD_MORE_ERROR);
+        return;
+      }
+
+      const pageRows = (data || []) as unknown as CommentRow[];
+      const known = new Map(snapshot.map(row => [row.id, row]));
+      const newRows: CommentRow[] = [];
+      for (const row of pageRows) {
+        if (known.has(row.id)) continue;
+        known.set(row.id, row);
+        newRows.push(row);
+      }
+      // 本批回复的父评论可能不在已加载集合里，递归补齐到根，避免回复成孤儿不显示。
+      const orphanResult = await fetchMissingParents(supabase, articleId, currentUserId, known);
+      if (articleIdRef.current !== articleId) return;
+      newRows.push(...orphanResult.added);
+
+      // 点赞只增量补查新评论，合并时不覆盖已有统计。
+      const newApprovedIds = newRows
+        .filter(row => row.status === 'approved' && !knownLikeIds.has(row.id))
+        .map(row => row.id);
+      const likeResult = await fetchLikeStats(supabase, newApprovedIds, currentUserId);
+      if (articleIdRef.current !== articleId) return;
+
+      if (newRows.length) {
+        setComments(current => {
+          const merged = new Map(current.map(row => [row.id, row]));
+          for (const row of newRows) {
+            if (!merged.has(row.id)) merged.set(row.id, row);
+          }
+          return Array.from(merged.values())
+            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        });
+      }
+      if (!likeResult.error && Object.keys(likeResult.stats).length) {
+        setLikeStats(previous => {
+          const merged = { ...previous };
+          for (const [id, stats] of Object.entries(likeResult.stats)) {
+            if (!(id in merged)) merged[id] = stats;
+          }
+          return merged;
+        });
+      }
+
+      const nextLoaded = offset + pageRows.length;
+      setApprovedLoaded(nextLoaded);
+      // count 缺失时以本批条数判断是否拉完；本批为空则收尾，避免按钮点了没反应。
+      setApprovedTotal(count ?? (pageRows.length < COMMENT_PAGE_SIZE ? nextLoaded : approvedTotal));
+      if (orphanResult.error) setNotice('部分评论暂时无法显示，请稍后重试。');
+      else if (likeResult.error) setNotice('评论点赞暂时无法加载，请稍后重试。');
+    } catch {
+      if (articleIdRef.current === articleId) setNotice(LOAD_MORE_ERROR);
+    } finally {
+      loadingMoreRef.current = false;
+      if (articleIdRef.current === articleId) setLoadingMore(false);
+    }
+  };
 
   const submitComment = async () => {
     const body = commentText.trim();
@@ -192,6 +356,10 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
       const submitted = result.comment as CommentRow;
       if (submitted.status === 'approved' || submitted.status === 'pending') {
         setComments(current => replyingTo ? [...current, submitted] : [submitted, ...current]);
+      }
+      if (submitted.status === 'approved') {
+        setApprovedTotal(current => current === null ? current : current + 1);
+        setApprovedLoaded(current => current + 1);
       }
       const wasReply = Boolean(replyingTo);
       setCommentText('');
@@ -292,7 +460,7 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
             </svg>
           </button>
         </div>
-        {notice && notice !== '评论已发布！' && notice !== '回复已发布！' && <p role="status" className="text-xs" style={{ color: 'var(--text-secondary)' }}>{notice}</p>}
+        {notice && notice !== '评论已发布！' && notice !== '回复已发布！' && notice !== LOAD_MORE_ERROR && <p role="status" className="text-xs" style={{ color: 'var(--text-secondary)' }}>{notice}</p>}
         </div>
       </div>
       )}
@@ -435,6 +603,23 @@ export default function ArticleComments({ articleId, composerOpen, commentModeRe
                 </article>
               );
             })}
+          </div>
+        )}
+        {(notice === LOAD_MORE_ERROR || (!composerOpen && notice && notice !== '评论已发布！' && notice !== '回复已发布！')) && (
+          <p role="status" className="mt-4 text-center text-xs" style={{ color: 'var(--text-secondary)' }}>{notice}</p>
+        )}
+        {commentsLoaded && approvedTotal !== null && approvedTotal > COMMENT_PAGE_SIZE && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            {approvedLoaded < approvedTotal && (
+              <button type="button" onClick={() => void loadMoreComments()} disabled={loadingMore}
+                aria-busy={loadingMore}
+                className="inline-flex items-center justify-center rounded-xl border border-[var(--border-color)] px-4 py-2 text-sm text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60">
+                {loadingMore ? <><LoadingSpinner size={14} className="mr-1.5" />加载中…</> : '加载更多'}
+              </button>
+            )}
+            <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+              已显示 {Math.min(approvedLoaded, approvedTotal)} / 共 {approvedTotal} 条
+            </span>
           </div>
         )}
       </div>

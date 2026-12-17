@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatChineseDateTime } from '@/lib/date';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import RefreshButton from '@/components/RefreshButton';
+import AdminPagination from '@/components/admin/AdminPagination';
 
 type CommentStatus = 'pending' | 'approved' | 'rejected' | 'spam' | 'deleted';
 type CommentRow = {
@@ -40,20 +41,35 @@ const statusLabels: Record<CommentStatus, string> = {
 
 export default function CommentsManager() {
   const [rows, setRows] = useState<CommentRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [serverCounts, setServerCounts] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<(typeof tabs)[number]['value']>('all');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (nextPage = 1, nextFilter: (typeof tabs)[number]['value'] = 'all'): Promise<void> => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/admin/comments', { cache: 'no-store' });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || '评论列表读取失败');
-      setRows(body.comments || []);
+      let currentPage = nextPage;
+      while (true) {
+        const params = new URLSearchParams({ page: String(currentPage) });
+        if (nextFilter !== 'all') params.set('status', nextFilter);
+        const response = await fetch(`/api/admin/comments?${params}`, { cache: 'no-store' });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || '评论列表读取失败');
+        const nextTotal = body.total ?? 0;
+        // 操作后当前页可能变空（例如处理完本页最后一条），自动退回上一页。
+        if (!(body.comments || []).length && nextTotal > 0 && currentPage > 1) { currentPage -= 1; continue; }
+        setRows(body.comments || []);
+        setTotal(nextTotal);
+        setServerCounts(body.counts || {});
+        setPage(currentPage);
+        break;
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '评论列表读取失败');
     } finally {
@@ -64,15 +80,15 @@ export default function CommentsManager() {
   useEffect(() => { void load(); }, [load]);
 
   const counts = useMemo(() => ({
-    all: rows.length,
-    pending: rows.filter(row => row.status === 'pending').length,
-    approved: rows.filter(row => row.status === 'approved').length,
-    rejected: rows.filter(row => row.status === 'rejected').length,
-    spam: rows.filter(row => row.status === 'spam').length,
-    deleted: rows.filter(row => row.status === 'deleted').length,
-  }), [rows]);
+    all: serverCounts.all ?? 0,
+    pending: serverCounts.pending ?? 0,
+    approved: serverCounts.approved ?? 0,
+    rejected: serverCounts.rejected ?? 0,
+    spam: serverCounts.spam ?? 0,
+    deleted: serverCounts.deleted ?? 0,
+  }), [serverCounts]);
 
-  const visibleRows = filter === 'all' ? rows : rows.filter(row => row.status === filter);
+  const visibleRows = rows;
 
   async function runAction(row: CommentRow, action: string) {
     setBusyId(row.id);
@@ -89,7 +105,7 @@ export default function CommentsManager() {
       setNotice(action === 'spam' ? '已移入垃圾评论。'
         : action === 'delete' ? '评论已移入已删除。'
         : '评论已恢复。');
-      await load();
+      await load(page, filter);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '评论操作失败');
     } finally {
@@ -112,7 +128,7 @@ export default function CommentsManager() {
       setNotice(status === 'approved' ? '评论已通过并公开显示。'
         : status === 'rejected' ? '评论已拒绝，不会公开显示。'
         : '评论已退回待审核。');
-      await load();
+      await load(page, filter);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '评论状态更新失败');
     } finally {
@@ -130,7 +146,7 @@ export default function CommentsManager() {
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.error || '评论永久删除失败');
       setNotice('评论已永久删除。');
-      await load();
+      await load(page, filter);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '评论永久删除失败');
     } finally {
@@ -142,13 +158,13 @@ export default function CommentsManager() {
     <div className="flex items-start justify-between gap-3">
       <div className="flex min-w-0 flex-1 flex-wrap gap-2" role="tablist" aria-label="评论状态">
         {tabs.map(tab => <button key={tab.value} type="button" role="tab" aria-selected={filter === tab.value}
-          onClick={() => setFilter(tab.value)}
+          onClick={() => { setFilter(tab.value); void load(1, tab.value); }}
           className="admin-interactive-control rounded-lg border px-3 py-2 text-sm transition"
           style={{ borderColor: filter === tab.value ? 'transparent' : 'var(--border-color)', background: filter === tab.value ? 'var(--accent-bg)' : 'transparent', color: filter === tab.value ? 'var(--accent)' : 'var(--text-secondary)' }}>
           {tab.label}<span className="ml-2 text-xs opacity-70">{counts[tab.value]}</span>
         </button>)}
       </div>
-      <RefreshButton onClick={() => void load()} loading={loading} label="刷新评论" />
+      <RefreshButton onClick={() => void load(page, filter)} loading={loading} label="刷新评论" />
     </div>
 
     {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
@@ -197,5 +213,7 @@ export default function CommentsManager() {
           </article>;
         })}
       </div>}
+    <AdminPagination label="评论列表分页" page={page} total={total} disabled={loading}
+      onPageChange={next => void load(next, filter)} />
   </section>;
 }

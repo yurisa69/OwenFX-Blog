@@ -1,17 +1,32 @@
 import { NextResponse } from 'next/server';
 import { authorizeAdmin } from '@/lib/admin-api';
+import { ADMIN_PAGE_SIZE, adminPageRange, parseAdminPage } from '@/lib/admin-pagination';
 
 const providers = ['uc', 'quark', 'baidu', 'thunder'];
 const slugOk = (value: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 
-export async function GET() {
+const softwareStatuses = ['published', 'archived', 'trashed', 'draft'];
+
+export async function GET(request: Request) {
   const auth = await authorizeAdmin();
   if ('response' in auth) return auth.response;
-  const { data, error } = await auth.supabase.from('software')
-    .select('id,title,slug,description,developer,version,file_size,platform,image_url,official_download_url,introduction_markdown,screenshots,status,archive_previous_status,trash_previous_status,deleted_at,software_download_links(id,provider,label,share_url,access_code)')
-    .order('updated_at', { ascending: false }).limit(300);
-  if (error) return NextResponse.json({ error: '软件列表读取失败，请确认数据库迁移已执行' }, { status: 500 });
-  return NextResponse.json({ software: data ?? [] });
+  const page = parseAdminPage(request);
+  const { from, to } = adminPageRange(page);
+  const requestedStatus = new URL(request.url).searchParams.get('status') || '';
+  const status = softwareStatuses.includes(requestedStatus) ? requestedStatus : '';
+  let query = auth.supabase.from('software')
+    .select('id,title,slug,description,developer,version,file_size,platform,image_url,official_download_url,introduction_markdown,screenshots,status,archive_previous_status,trash_previous_status,deleted_at,software_download_links(id,provider,label,share_url,access_code)', { count: 'exact' })
+    .order('updated_at', { ascending: false }).range(from, to);
+  if (status) query = query.eq('status', status);
+  const [{ data, error, count }, ...countResults] = await Promise.all([
+    query,
+    auth.supabase.from('software').select('*', { count: 'exact', head: true }),
+    ...softwareStatuses.map(value => auth.supabase.from('software').select('*', { count: 'exact', head: true }).eq('status', value)),
+  ]);
+  if (error || countResults.some(result => result.error)) return NextResponse.json({ error: '软件列表读取失败，请确认数据库迁移已执行' }, { status: 500 });
+  const counts: Record<string, number> = { all: countResults[0].count ?? 0 };
+  softwareStatuses.forEach((value, index) => { counts[value] = countResults[index + 1].count ?? 0; });
+  return NextResponse.json({ software: data ?? [], total: count ?? 0, page, pageSize: ADMIN_PAGE_SIZE, counts });
 }
 
 export async function POST(req: Request) {
