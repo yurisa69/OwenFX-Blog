@@ -630,7 +630,6 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       </label>
       <label className="block text-sm">文章标签
         <input value={tagText} onChange={event => setTagText(event.target.value)} className="admin-input mt-2" placeholder="用逗号分隔，最多10个" />
-        <span className="mt-1 block text-xs" style={{ color: 'var(--text-tertiary)' }}>标签不带 # 号，每个不超过30字</span>
       </label>
     </div>
     {allTags.length > 0 && (
