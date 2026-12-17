@@ -8,6 +8,7 @@ import { validateArticleWriteInput } from '@/lib/article-input';
 import { ensureArticleAuditLog, upsertArticleRevision } from '@/lib/article-records';
 import { getArticleNumberingPublishError } from '@/lib/article-numbering';
 import { associateArticleMediaAssets } from '@/lib/r2-media';
+import { syncArticleTags } from '@/lib/article-tags';
 
 
 export async function GET() {
@@ -29,6 +30,10 @@ export async function POST(req: Request) {
   if (!validation.ok) return NextResponse.json({ error: validation.error }, { status: validation.status });
   const { title, slug, content, excerpt, status } = validation.value;
   const coverUrl = validation.value.coverUrl ?? null;
+  const categoryId = validation.value.categoryId ?? null;
+  const tagNames = validation.value.tagNames ?? [];
+  const seoTitle = validation.value.seoTitle ?? null;
+  const seoDescription = validation.value.seoDescription ?? null;
   const numberingError = getArticleNumberingPublishError(status, content);
   if (numberingError) return NextResponse.json(numberingError, { status: 422 });
   const imageError = validateMarkdownImageUrls(content);
@@ -36,7 +41,7 @@ export async function POST(req: Request) {
   const service = createServiceClient();
   const path = articleMarkdownPath(slug);
   const contentHash = hashMarkdown(content);
-  const idempotencyKey = `admin:create:${auth.user.id}:${path}:${contentHash}${coverUrl ? `:cover:${coverUrl}` : ''}`;
+  const idempotencyKey = `admin:create:${auth.user.id}:${path}:${contentHash}${coverUrl ? `:cover:${coverUrl}` : ''}:meta:${categoryId || 'none'}:${tagNames.join(',')}:${seoTitle || ''}:${seoDescription || ''}`;
   const { data: duplicate } = await auth.supabase.from('articles')
     .select('id,author_id,content_hash,sync_job_id').eq('slug', slug).maybeSingle();
   if (duplicate) {
@@ -57,7 +62,7 @@ export async function POST(req: Request) {
   try {
     job = await createArticleSyncJob(service, {
       idempotencyKey, operation: 'create', actorId: auth.user.id, targetPath: path, contentHash,
-      metadata: { title, slug, excerpt, cover_url: coverUrl, status, author_id: auth.user.id, editor_id: auth.user.id,
+      metadata: { title, slug, excerpt, cover_url: coverUrl, category_id: categoryId, tag_names: tagNames, seo_title: seoTitle, seo_description: seoDescription, status, author_id: auth.user.id, editor_id: auth.user.id,
         published_at: status === 'published' ? new Date().toISOString() : null },
     });
     if (job.state === 'completed') {
@@ -91,7 +96,7 @@ export async function POST(req: Request) {
     }
 
     const articleValues = {
-      title, slug, excerpt, cover_url: coverUrl, status, author_id: auth.user.id, github_path: path,
+      title, slug, excerpt, cover_url: coverUrl, category_id: categoryId, seo_title: seoTitle, seo_description: seoDescription, status, author_id: auth.user.id, github_path: path,
       github_sha: commitSha, content_hash: contentHash,
       published_at: status === 'published' ? (job.metadata.published_at as string || new Date().toISOString()) : null,
       sync_job_id: job.id,
@@ -107,6 +112,7 @@ export async function POST(req: Request) {
       article_id: data.id, editor_id: auth.user.id, title, excerpt, content_markdown: '',
       github_path: path, github_sha: commitSha, content_hash: contentHash, sync_job_id: job.id,
     };
+    await syncArticleTags(service, data.id, tagNames);
     await upsertArticleRevision(service, revisionValues);
     await associateArticleMediaAssets(service, data.id, content, coverUrl ? [coverUrl] : []);
     await ensureArticleAuditLog(service, {

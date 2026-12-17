@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { markdownToHtml } from '@/lib/markdown';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -14,6 +15,10 @@ type Draft = {
   slug?: string;
   excerpt?: string;
   cover_url?: string | null;
+  category_id?: string | null;
+  tag_names?: string[];
+  seo_title?: string | null;
+  seo_description?: string | null;
   content_markdown?: string;
   status?: string;
   github_blob_sha?: string | null;
@@ -43,18 +48,101 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
   const [githubBlobSha, setGithubBlobSha] = useState(initial.github_blob_sha || '');
   const [busy, setBusy] = useState(false);
   const [uploadBusy, setUploadBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessageState] = useState<{ text: string; kind: 'info' | 'error' }>({ text: '', kind: 'info' });
+  function setMessage(text: string, kind: 'info' | 'error' = 'info') { setMessageState({ text, kind }); }
   const [preview, setPreview] = useState(false);
   const [previewHtml, setPreviewHtml] = useState('');
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState('');
   const [editorRevision, setEditorRevision] = useState(0);
   const [codeLanguage, setCodeLanguage] = useState('bash');
+  const [categoryId, setCategoryId] = useState(initial.category_id || '');
+  const [tagText, setTagText] = useState((initial.tag_names || []).join('，'));
+  const [seoTitle, setSeoTitle] = useState(initial.seo_title || '');
+  const [seoDescription, setSeoDescription] = useState(initial.seo_description || '');
+  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
+  const [allTags, setAllTags] = useState<Array<{ id: string; name: string }>>([]);
+  const slugTouchedRef = useRef(Boolean(initial.id));
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const isArchived = initial.status === 'archived';
+  const isTrashed = initial.status === 'trashed';
+  const draftKey = 'owenfx-article-draft:' + (initial.id || 'new');
+  const [initialSnapshot, setInitialSnapshot] = useState(() => JSON.stringify({ title: initial.title || '', slug: initial.slug || '', excerpt: initial.excerpt || '', content: initial.content_markdown || '', categoryId: initial.category_id || '', tagText: (initial.tag_names || []).join('，'), seoTitle: initial.seo_title || '', seoDescription: initial.seo_description || '', coverUrl: initial.cover_url || null }));
+  const restoredRef = useRef(false);
   const numberingIssues = useMemo(() => validateArticleNumbering(content), [content]);
+  const saveRef = useRef<(status: 'draft' | 'published') => Promise<void>>(async () => {});
 
   useEffect(() => {
     contentRef.current = content;
   }, [content]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/admin/categories').then(async response => {
+      if (!response.ok) return;
+      const data = await response.json();
+      if (cancelled) return;
+      if (Array.isArray(data.categories)) setCategories(data.categories);
+      if (Array.isArray(data.tags)) setAllTags(data.tags);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const snapshot = JSON.stringify({ title, slug, excerpt, content, categoryId, tagText, seoTitle, seoDescription, coverUrl });
+  const dirty = snapshot !== initialSnapshot;
+
+  useEffect(() => {
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as Record<string, unknown>;
+      const pick = (key: string, fallback: string) => typeof draft[key] === 'string' ? draft[key] as string : fallback;
+      const restored = {
+        title: pick('title', title), slug: pick('slug', slug), excerpt: pick('excerpt', excerpt),
+        content: pick('content', content), categoryId: pick('categoryId', categoryId),
+        tagText: pick('tagText', tagText), seoTitle: pick('seoTitle', seoTitle),
+        seoDescription: pick('seoDescription', seoDescription),
+      };
+      if (JSON.stringify({ ...restored, coverUrl }) === initialSnapshot) return;
+      setTitle(restored.title); setSlug(restored.slug); setExcerpt(restored.excerpt);
+      setContent(restored.content); setCategoryId(restored.categoryId); setTagText(restored.tagText);
+      setSeoTitle(restored.seoTitle); setSeoDescription(restored.seoDescription);
+      if (restored.slug) slugTouchedRef.current = true;
+      setEditorRevision(value => value + 1);
+      setMessage('已恢复本地自动保存的草稿，保存成功后自动清除。');
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({ title, slug, excerpt, content, categoryId, tagText, seoTitle, seoDescription }));
+      } catch {}
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [dirty, draftKey, title, slug, excerpt, content, categoryId, tagText, seoTitle, seoDescription]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const handler = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [dirty]);
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (!busy && !isTrashed) void saveRef.current('draft');
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [busy, isTrashed]);
 
   // 富文本初始化异步高亮；不监听每次输入的 content，避免重写 innerHTML 导致光标跳动。
   useEffect(() => {
@@ -64,7 +152,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     void markdownToHtml(contentRef.current).then(html => {
       if (!cancelled && richRef.current) richRef.current.innerHTML = html;
     }).catch(error => {
-      if (!cancelled) setMessage(error instanceof Error ? error.message : '富文本内容加载失败');
+      if (!cancelled) setMessage(error instanceof Error ? error.message : '富文本内容加载失败', 'error');
     });
 
     return () => { cancelled = true; };
@@ -116,6 +204,20 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     if (richRef.current) setContent(htmlToMarkdown(richRef.current.innerHTML));
   }
 
+  function insertMarkdownAtCursor(text: string) {
+    const textarea = textareaRef.current;
+    if (!textarea) { setContent(value => `${value}${value ? '\n\n' : ''}${text}`); return; }
+    const start = textarea.selectionStart ?? content.length;
+    const end = textarea.selectionEnd ?? start;
+    const next = content.slice(0, start) + text + content.slice(end);
+    setContent(next);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      const pos = start + text.length;
+      textarea.setSelectionRange(pos, pos);
+    });
+  }
+
   async function uploadCover(file?: File) {
     if (!file) return;
     setCoverUploading(true);
@@ -155,7 +257,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       setCoverUrl(url);
       setMessage('封面已上传到 R2，保存文章后生效');
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '封面上传失败');
+      setMessage(error instanceof Error ? error.message : '封面上传失败', 'error');
     } finally {
       setCoverUploading(false);
       if (coverFileRef.current) coverFileRef.current.value = '';
@@ -196,7 +298,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
 
       if (isVideo) {
         const link = `[视频：${file.name.replace(/[\[\]]/g, '')}](${url})`;
-        if (mode === 'markdown') setContent(value => `${value}${value ? '\n\n' : ''}${link}`);
+        if (mode === 'markdown') insertMarkdownAtCursor(link);
         else if (richRef.current) {
           richRef.current.focus();
           document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(file.name)}</a>`);
@@ -205,7 +307,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
         setMessage('视频已直传 R2，媒体元数据已登记');
       } else {
         if (mode === 'markdown') {
-          setContent(value => `${value}${value ? '\n\n' : ''}![${alt}](${url})`);
+          insertMarkdownAtCursor(`![${alt.replace(/([\[\]])/g, '\\$1')}](${url})`);
         } else if (richRef.current) {
           richRef.current.focus();
           document.execCommand('insertHTML', false, `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`);
@@ -214,7 +316,7 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
         setMessage('图片已直传 R2，并插入文章');
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '媒体上传失败');
+      setMessage(error instanceof Error ? error.message : '媒体上传失败', 'error');
     } finally {
       setUploadBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -235,23 +337,23 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       return;
     }
 
-    setMessage(`已修正 ${result.fixedCount} 处标题层级或编号，仍有 ${remaining.length} 项需要处理；文章尚未提交。`);
+    setMessage(`已修正 ${result.fixedCount} 处标题层级或编号，仍有 ${remaining.length} 项需要处理；文章尚未提交。`, 'error');
   }
 
   async function save(nextStatus: 'draft' | 'published' = 'draft') {
     if (!title.trim() || !slug.trim()) {
-      setMessage('请先填写文章标题和 Slug');
+      setMessage('请先填写文章标题和 Slug', 'error');
       return;
     }
     if (/[：:]/.test(title)) {
-      setMessage('文章标题请勿使用冒号（：或 :），请改用空格或破折号。');
+      setMessage('文章标题请勿使用冒号（：或 :），请改用空格或破折号。', 'error');
       return;
     }
     const finalContent = mode === 'rich' && richRef.current ? htmlToMarkdown(richRef.current.innerHTML) : content;
     const finalIssues = nextStatus === 'published' ? validateArticleNumbering(finalContent) : [];
     if (finalIssues.length > 0) {
       setContent(finalContent);
-      setMessage('发布前复检发现 ' + finalIssues.length + ' 项标题层级或编号问题，请修正后再发布。');
+      setMessage('发布前复检发现 ' + finalIssues.length + ' 项标题层级或编号问题，请修正后再发布。', 'error');
       return;
     }
     setBusy(true);
@@ -259,7 +361,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     try {
       const saveUrl = initial.id ? `/api/admin/articles/${initial.id}` : '/api/admin/articles';
       const requestId = crypto.randomUUID();
-      const saveBody = JSON.stringify({ title, slug, excerpt, cover_url: coverUrl, content_markdown: finalContent, status: nextStatus, ...(initial.id ? { github_blob_sha: githubBlobSha, request_id: requestId } : {}) });
+      const tag_names = tagText.split(/[,，]/).map(name => name.trim().replace(/^#+/, '').trim()).filter(Boolean);
+      const saveBody = JSON.stringify({ title, slug, excerpt, cover_url: coverUrl, category_id: categoryId || null, tag_names, seo_title: seoTitle.trim() || null, seo_description: seoDescription.trim() || null, content_markdown: finalContent, status: nextStatus, ...(initial.id ? { github_blob_sha: githubBlobSha, request_id: requestId } : {}) });
       let response = await fetch(saveUrl, {
         method: initial.id ? 'PATCH' : 'POST',
         headers: { 'content-type': 'application/json' },
@@ -287,16 +390,24 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
         }
       }
       if (!response.ok) throw new Error(result.error || '保存失败');
-      setStatus(nextStatus);
+      setStatus(isArchived ? 'archived' : nextStatus);
+      try { localStorage.removeItem(draftKey); } catch {}
+      setInitialSnapshot(JSON.stringify({ title, slug, excerpt, content: finalContent, categoryId, tagText, seoTitle, seoDescription, coverUrl }));
       if (typeof result.github_blob_sha === 'string') setGithubBlobSha(result.github_blob_sha);
-      setMessage(nextStatus === 'published' ? '文章已发布' : '草稿已保存');
+      setMessage(isArchived ? '归档文章已保存，仍保持归档状态' : nextStatus === 'published' ? '文章已发布' : '草稿已保存');
       if (!initial.id && result.id) router.replace(`/admin/articles/${result.id}`);
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : '保存失败');
+      setMessage(error instanceof Error ? error.message : '保存失败', 'error');
     } finally {
       setBusy(false);
     }
+  }
+
+  useEffect(() => { saveRef.current = save; });
+
+  if (isTrashed) {
+    return <div className="space-y-4"><p className="text-sm" role="alert" style={{ color: 'var(--danger)' }}>这篇文章在回收站中，请先在文章列表恢复后再编辑。</p><Link className="admin-nav-link" href="/admin/articles">返回文章列表</Link></div>;
   }
 
   return <div className="space-y-5">
@@ -304,12 +415,12 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
       <label className="block text-sm">文章标题
         <input value={title} onChange={event => {
           setTitle(event.target.value);
-          if (!initial.id && !slug) setSlug(event.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `article-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
+          if (!initial.id && !slugTouchedRef.current) setSlug(event.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `article-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`);
         }} maxLength={160} className="admin-input mt-2" placeholder="输入文章标题" />
         <span className="mt-1 block text-xs" style={{ color: 'var(--text-tertiary)' }}>标题请勿使用中文或英文冒号，可用空格或破折号分隔。</span>
       </label>
       <label className="block text-sm">URL Slug
-        <input value={slug} onChange={event => setSlug(event.target.value)} className="admin-input mt-2" placeholder="my-first-post" />
+        <input value={slug} onChange={event => { slugTouchedRef.current = true; setSlug(event.target.value); }} className="admin-input mt-2" placeholder="my-first-post" />
         <span className="mt-1 block text-xs" style={{ color: 'var(--text-tertiary)' }}>仅使用小写英文字母、数字和连字符</span>
       </label>
     </div>
@@ -317,6 +428,41 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     <label className="block text-sm">文章摘要
       <textarea value={excerpt} onChange={event => setExcerpt(event.target.value)} maxLength={300} rows={2} className="admin-input mt-2" placeholder="简要介绍这篇文章" />
     </label>
+
+    {isArchived && <p className="text-sm" role="status" style={{ color: 'var(--text-secondary)' }}>当前状态：已归档。保存只更新内容，不会重新发布。</p>}
+
+    <div className="grid gap-4 md:grid-cols-2">
+      <label className="block text-sm">文章分类
+        <select value={categoryId} onChange={event => setCategoryId(event.target.value)} className="admin-input mt-2">
+          <option value="">未分类</option>
+          {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+        </select>
+      </label>
+      <label className="block text-sm">文章标签
+        <input value={tagText} onChange={event => setTagText(event.target.value)} className="admin-input mt-2" placeholder="用逗号分隔，最多10个" />
+        <span className="mt-1 block text-xs" style={{ color: 'var(--text-tertiary)' }}>标签不带 # 号，每个不超过30字</span>
+      </label>
+    </div>
+    {allTags.length > 0 && (
+      <div className="flex flex-wrap gap-2" aria-label="已有标签">
+        {allTags.map(tag => {
+          const selected = tagText.split(/[,，]/).map(name => name.trim()).includes(tag.name);
+          return <button key={tag.id} type="button" className={`admin-tab ${selected ? 'active' : ''}`} onClick={() => {
+            const names = tagText.split(/[,，]/).map(name => name.trim()).filter(Boolean);
+            setTagText((selected ? names.filter(name => name !== tag.name) : [...names, tag.name]).join('，'));
+          }}>{tag.name}</button>;
+        })}
+      </div>
+    )}
+
+    <div className="grid gap-4 md:grid-cols-2">
+      <label className="block text-sm">SEO 标题
+        <input value={seoTitle} onChange={event => setSeoTitle(event.target.value)} maxLength={160} className="admin-input mt-2" placeholder="留空则使用文章标题" />
+      </label>
+      <label className="block text-sm">SEO 描述
+        <input value={seoDescription} onChange={event => setSeoDescription(event.target.value)} maxLength={300} className="admin-input mt-2" placeholder="留空则使用文章摘要" />
+      </label>
+    </div>
 
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -369,7 +515,16 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     {preview ? <article className="admin-preview prose-block">
       {previewLoading ? <p className="flex items-center gap-2"><LoadingSpinner size={16} />正在生成预览…</p> : previewError ? <p role="alert">{previewError}</p> : <div dangerouslySetInnerHTML={{ __html: previewHtml }} />}
     </article> :
-      mode === 'markdown' ? <textarea value={content} onChange={event => setContent(event.target.value)} rows={22} className="admin-input font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} /> :
+      mode === 'markdown' ? <textarea ref={textareaRef} value={content} onChange={event => setContent(event.target.value)} onKeyDown={event => {
+          if (event.key === 'Tab') {
+            event.preventDefault();
+            const textarea = event.currentTarget;
+            const start = textarea.selectionStart ?? content.length;
+            const end = textarea.selectionEnd ?? start;
+            setContent(content.slice(0, start) + '  ' + content.slice(end));
+            requestAnimationFrame(() => textarea.setSelectionRange(start + 2, start + 2));
+          }
+        }} rows={22} className="admin-input font-mono text-sm leading-7" placeholder={'# 文章标题\n\n在这里编写 Markdown 内容…'} /> :
         <div className="overflow-hidden rounded-xl border" style={{ borderColor: 'var(--border-color)' }}>
           <div className="flex flex-wrap gap-1 border-b p-2" style={{ borderColor: 'var(--border-color)', background: 'var(--bg-secondary)' }}>
             <button className="admin-tool" type="button" onClick={() => runFormat('bold')}><b>B</b></button>
@@ -462,10 +617,10 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     )}
 
     <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--border-color)' }}>
-      <p className="text-sm" aria-live="polite" style={{ color: message.includes('失败') || message.includes('不能为空') ? 'var(--danger)' : 'var(--text-secondary)' }}>{message || `${content.length.toLocaleString()} 字符 · 当前状态：${status === 'published' ? '已发布' : '草稿'}`}</p>
+      <p className="text-sm" aria-live="polite" role={message.kind === 'error' ? 'alert' : undefined} style={{ color: message.kind === 'error' ? 'var(--danger)' : 'var(--text-secondary)' }}>{message.text || `${content.length.toLocaleString()} 字符 · 当前状态：${isArchived ? '已归档' : status === 'published' ? '已发布' : '草稿'}${dirty ? ' · 有未保存修改' : ''}`}</p>
       <div className="flex gap-2">
-        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />保存中…</> : '保存草稿'}</button>
-        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : numberingIssues.length > 0 ? '修正更新' : status === 'published' ? '更新发布' : '发布文章'}</button>
+        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => void save('draft')} className="owenfx-btn owenfx-btn-ghost">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />保存中…</> : isArchived ? '保存归档文章' : '保存草稿'}</button>
+        <button type="button" disabled={busy || uploadBusy || coverUploading} onClick={() => numberingIssues.length > 0 ? repairAndRecheck() : void save('published')} className="owenfx-btn owenfx-btn-primary">{busy ? <><LoadingSpinner size={14} className="mr-1.5" />处理中…</> : numberingIssues.length > 0 ? '修正更新' : isArchived ? '保存归档文章' : status === 'published' ? '更新发布' : '发布文章'}</button>
       </div>
     </div>
 

@@ -402,3 +402,27 @@ test('audit log persistence inserts a record when the sync job has no audit entr
   assert.equal(service.calls[1].action, 'insert');
   assert.deepEqual(service.calls[1].values, sampleAudit);
 });
+
+test('article category tags and SEO fields are validated and normalized', () => {
+  const result = validateArticleWriteInput({
+    title: '标题', slug: 'meta-article', content_markdown: '正文',
+    category_id: '123e4567-e89b-42d3-a456-426614174000',
+    tag_names: ['#直播', '直播', 'OBS'],
+    seo_title: ' SEO标题 ', seo_description: ' 描述 ',
+  }, 'create');
+  assert.equal(result.ok, true);
+  assert.equal(result.value.categoryId, '123e4567-e89b-42d3-a456-426614174000');
+  assert.deepEqual(result.value.tagNames, ['直播', 'OBS']);
+  assert.equal(result.value.seoTitle, 'SEO标题');
+  assert.equal(result.value.seoDescription, '描述');
+  for (const bad of [
+    { category_id: 'nope' },
+    { tag_names: Array.from({ length: 11 }, (_, i) => '标签' + i) },
+    { tag_names: ['x'.repeat(31)] },
+    { seo_title: 'x'.repeat(161) },
+    { seo_description: 'x'.repeat(301) },
+  ]) {
+    const invalid = validateArticleWriteInput({ title: '标题', slug: 'meta-article', ...bad }, 'create');
+    assert.equal(invalid.ok, false, JSON.stringify(bad));
+  }
+});

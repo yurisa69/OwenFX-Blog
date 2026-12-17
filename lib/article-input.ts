@@ -6,6 +6,10 @@ export type ArticleWriteInput = {
   status: 'draft' | 'published';
   expectedBlobSha: string | null;
   coverUrl?: string | null;
+  categoryId?: string | null;
+  tagNames?: string[];
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 };
 
 export type ArticleInputValidation =
@@ -53,6 +57,41 @@ export function validateArticleWriteInput(
     }
   }
 
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  let categoryId: string | null | undefined;
+  if (Object.prototype.hasOwnProperty.call(value, 'category_id')) {
+    if (value.category_id === null || value.category_id === '') categoryId = null;
+    else if (typeof value.category_id === 'string' && uuidPattern.test(value.category_id)) categoryId = value.category_id;
+    else return { ok: false, status: 400, error: '文章分类格式无效' };
+  }
+  let tagNames: string[] | undefined;
+  if (Object.prototype.hasOwnProperty.call(value, 'tag_names')) {
+    if (!Array.isArray(value.tag_names)) return { ok: false, status: 400, error: '标签格式无效' };
+    const seen = new Set<string>();
+    tagNames = [];
+    for (const raw of value.tag_names) {
+      if (typeof raw !== 'string') return { ok: false, status: 400, error: '标签格式无效' };
+      const name = raw.trim().replace(/^#+/, '').trim();
+      if (!name) continue;
+      if (Array.from(name).length > 30) return { ok: false, status: 400, error: '每个标签不能超过30字' };
+      const key = name.toLowerCase();
+      if (!seen.has(key)) { seen.add(key); tagNames.push(name); }
+    }
+    if (tagNames.length > 10) return { ok: false, status: 400, error: '标签最多10个' };
+  }
+  let seoTitle: string | null | undefined;
+  if (Object.prototype.hasOwnProperty.call(value, 'seo_title')) {
+    if (value.seo_title === null || (typeof value.seo_title === 'string' && !value.seo_title.trim())) seoTitle = null;
+    else if (typeof value.seo_title === 'string' && value.seo_title.trim().length <= 160) seoTitle = value.seo_title.trim();
+    else return { ok: false, status: 400, error: 'SEO 标题不能超过160字' };
+  }
+  let seoDescription: string | null | undefined;
+  if (Object.prototype.hasOwnProperty.call(value, 'seo_description')) {
+    if (value.seo_description === null || (typeof value.seo_description === 'string' && !value.seo_description.trim())) seoDescription = null;
+    else if (typeof value.seo_description === 'string' && value.seo_description.trim().length <= 300) seoDescription = value.seo_description.trim();
+    else return { ok: false, status: 400, error: 'SEO 描述不能超过300字' };
+  }
+
   if (mode === 'update' && !expectedBlobSha) {
     return { ok: false, status: 428, error: '编辑器缺少文章版本标识，请刷新页面后重试。' };
   }
@@ -77,6 +116,6 @@ export function validateArticleWriteInput(
 
   return {
     ok: true,
-    value: { title, slug, content, excerpt, status, expectedBlobSha, ...(hasCoverUrl ? { coverUrl } : {}) },
+    value: { title, slug, content, excerpt, status, expectedBlobSha, ...(hasCoverUrl ? { coverUrl } : {}), ...(categoryId !== undefined ? { categoryId } : {}), ...(tagNames !== undefined ? { tagNames } : {}), ...(seoTitle !== undefined ? { seoTitle } : {}), ...(seoDescription !== undefined ? { seoDescription } : {}) },
   };
 }

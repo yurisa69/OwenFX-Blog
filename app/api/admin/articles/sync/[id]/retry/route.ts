@@ -5,6 +5,7 @@ import { articleMarkdownCacheTag, deleteMarkdownFile, hashMarkdown, readLatestMa
 import { claimArticleSyncJob, updateArticleSyncJob, acquireArticleSyncLock, releaseArticleSyncLock } from '@/lib/article-sync';
 import { createServiceClient } from '@/lib/supabase/service';
 import { associateArticleMediaAssets } from '@/lib/r2-media';
+import { syncArticleTags } from '@/lib/article-tags';
 
 export const runtime = 'nodejs';
 
@@ -105,6 +106,8 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
         : {}),
       status: String(metadata.status || 'draft'),
       category_id: typeof metadata.category_id === 'string' ? metadata.category_id : null,
+      ...(Object.prototype.hasOwnProperty.call(metadata, 'seo_title') ? { seo_title: typeof metadata.seo_title === 'string' ? metadata.seo_title : null } : {}),
+      ...(Object.prototype.hasOwnProperty.call(metadata, 'seo_description') ? { seo_description: typeof metadata.seo_description === 'string' ? metadata.seo_description : null } : {}),
       author_id: typeof metadata.author_id === 'string' ? metadata.author_id : null,
       github_path: String(job.target_path),
       github_sha: commitSha,
@@ -163,6 +166,9 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
       : await service.from('article_revisions').insert(revisionValues);
     if (revisionError) throw new Error(`文章元数据已补偿，但版本索引仍失败：${revisionError.message}`);
 
+    if (Array.isArray(metadata.tag_names)) {
+      await syncArticleTags(service, resolvedArticleId, metadata.tag_names.filter((v): v is string => typeof v === 'string'));
+    }
     const tags = Array.isArray(metadata.tag_ids) ? metadata.tag_ids.filter((v): v is string => typeof v === 'string') : [];
     if (tags.length) {
       const { error: tagError } = await service.from('article_tags')
