@@ -594,6 +594,26 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
     }
   }
 
+
+  function clearDraft() {
+    const confirmed = window.confirm(initial.id
+      ? '清空本地未保存的修改，恢复到文章上次保存的内容？文章本身不会被删除。'
+      : '清空当前草稿的全部内容？标题、正文等所有字段都会回到空白，本地自动保存也会一并清除。');
+    if (!confirmed) return;
+    try { localStorage.removeItem(draftKey); } catch {}
+    const saved = JSON.parse(initialSnapshot) as Record<string, unknown>;
+    const text = (key: string) => typeof saved[key] === 'string' ? saved[key] as string : '';
+    setTitle(text('title')); setSlug(text('slug')); setExcerpt(text('excerpt'));
+    setContent(text('content')); setCategoryId(text('categoryId')); setTagText(text('tagText'));
+    setSeoTitle(text('seoTitle')); setSeoDescription(text('seoDescription'));
+    setCoverUrl(typeof saved.coverUrl === 'string' ? saved.coverUrl : null);
+    slugTouchedRef.current = Boolean(initial.id);
+    savedRangeRef.current = null;
+    if (richRef.current) richRef.current.innerHTML = '';
+    setEditorRevision(value => value + 1);
+    setMessage('草稿已清空');
+  }
+
   useEffect(() => { saveRef.current = save; });
 
   if (isTrashed) {
@@ -713,6 +733,9 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => applyMarkdownHeading(1)}>H1</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => applyMarkdownHeading(2)}>H2</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => applyMarkdownHeading(3)}>H3</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => { textareaRef.current?.focus(); document.execCommand('undo'); }}>撤销</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => { textareaRef.current?.focus(); document.execCommand('redo'); }}>重做</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={clearDraft}>清空</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('quote')}>引用</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('list')}>• 列表</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => prefixMarkdownLines('ordered')}>1. 编号</button>
@@ -781,9 +804,15 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'H3')}>H3</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('undo')}>撤销</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('redo')}>重做</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={clearDraft}>清空</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('formatBlock', 'BLOCKQUOTE')}>引用</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertUnorderedList')}>• 列表</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertOrderedList')}>1. 编号</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => {
+              const url = window.prompt('输入 https:// 链接地址');
+              if (url && /^https?:\/\//i.test(url)) runFormat('createLink', url);
+            }}>链接</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertTable}>表格</button>
             <select className="admin-tool" aria-label="代码语言" value={codeLanguage} onChange={event => setCodeLanguage(event.target.value)}>
               <option value="bash">Bash</option>
               <option value="javascript">JavaScript</option>
@@ -822,13 +851,8 @@ export default function ArticleEditor({ initial = {} }: { initial?: Draft }) {
               <option value="nginx">Nginx</option>
               <option value="plaintext">纯文本</option>
             </select>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertCodeBlock}>插入代码块</button>
+            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertCodeBlock}>代码块</button>
             <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => runFormat('insertHorizontalRule')}>分隔线</button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={() => {
-              const url = window.prompt('输入 https:// 链接地址');
-              if (url && /^https?:\/\//i.test(url)) runFormat('createLink', url);
-            }}>插入链接</button>
-            <button className="admin-tool" type="button" onMouseDown={event => event.preventDefault()} onClick={insertTable}>插入表格</button>
           </div>
           <div ref={richRef} contentEditable suppressContentEditableWarning onInput={event => { saveSelection(); setContent(htmlToMarkdown(event.currentTarget.innerHTML)); }} onKeyUp={saveSelection} onMouseUp={saveSelection}
             onPaste={event => {
