@@ -12,11 +12,11 @@ const BATCH_SIZE = 500;
 const MAX_ITEMS = 5000;
 
 type SoftwarePageProps = {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; tag?: string }>;
 };
 
 export default async function SoftwarePage({ searchParams }: SoftwarePageProps) {
-  const { category: categorySlug } = await searchParams;
+  const { category: categorySlug, tag: tagSlug } = await searchParams;
   const supabase = await createClient();
 
   const { data: selectedCategory } = categorySlug
@@ -55,6 +55,7 @@ export default async function SoftwarePage({ searchParams }: SoftwarePageProps) 
         items={items}
         tags={tagsResult.data || []}
         initialCategory={selectedCategory?.name ?? '全部'}
+        initialTag={tagSlug ?? null}
       />
     </main>
   );

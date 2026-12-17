@@ -52,13 +52,14 @@ export default function SoftwareLibrary({
   items,
   tags,
   initialCategory = '全部',
+  initialTag = null,
 }: {
   items: SoftwareItem[];
   tags: SoftwareTag[];
   initialCategory?: string;
+  initialTag?: string | null;
 }) {
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [displayTags, setDisplayTags] = useState(tags);
+  const [selectedTag, setSelectedTag] = useState<string | null>(initialTag);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(FALLBACK_PAGE_SIZE);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -69,14 +70,6 @@ export default function SoftwareLibrary({
     setPage(1);
   }, [initialCategory]);
 
-  useEffect(() => {
-    const shuffled = [...tags];
-    for (let index = shuffled.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-    }
-    setDisplayTags(shuffled);
-  }, [tags]);
 
   const filteredItems = useMemo(() => items.filter((item) => {
     const matchesCategory = initialCategory === '全部'
@@ -125,69 +118,22 @@ export default function SoftwareLibrary({
   }, [page, pageCount]);
   const pagedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const tagRows = [
-    displayTags.filter((_, index) => index % 2 === 0),
-    displayTags.filter((_, index) => index % 2 === 1),
-  ];
-
-  const renderTag = (tag: SoftwareTag, row: number, duplicate = false) => {
-    const active = selectedTag === tag.slug;
-    return (
-      <button
-        key={`${row}-${duplicate ? 'copy-' : ''}${tag.id}`}
-        type="button"
-        tabIndex={duplicate ? -1 : 0}
-        aria-hidden={duplicate || undefined}
-        aria-pressed={duplicate ? undefined : active}
-        onPointerDown={(event) => {
-          if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }
-        }}
-        onClick={() => {
-          setSelectedTag((current) => current === tag.slug ? null : tag.slug);
-          setPage(1);
-        }}
-        className={`shrink-0 whitespace-nowrap border-0 bg-transparent px-1 py-0 text-sm font-medium transition-colors duration-200 cursor-pointer touch-manipulation select-none focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4 ${active ? 'software-tag-active' : ''}`}
-      >
-        <span className="software-tag-electric-label">
-          <span className="software-tag-breath-opacity">
-            <span className="software-tag-breath-text" data-text={getTagDisplayName(tag.name)}>{getTagDisplayName(tag.name)}</span>
-          </span>
-          {active && (
-            <svg className="software-tag-electric-overlay" viewBox="0 0 86 24" preserveAspectRatio="none" aria-hidden="true">
-              <path className="software-tag-electric-trace software-tag-electric-glow-outer" pathLength="1000" d="M3 20 L8 3 L13 20 M5 13 H11 M17 20 V8 C17 5 25 4 25 10 V20 M38 3 V20 M38 12 C35 5 29 6 29 13 C29 20 36 21 38 14 M43 20 V7 M43 11 C45 6 48 6 50 7 M62 13 C62 5 54 5 54 13 C54 21 62 21 62 13 M68 7 V20 M68 3.5 V3 M83 3 V20 M83 12 C80 5 74 6 74 13 C74 20 81 21 83 14" />
-              <path className="software-tag-electric-trace software-tag-electric-glow-mid" pathLength="1000" d="M3 20 L8 3 L13 20 M5 13 H11 M17 20 V8 C17 5 25 4 25 10 V20 M38 3 V20 M38 12 C35 5 29 6 29 13 C29 20 36 21 38 14 M43 20 V7 M43 11 C45 6 48 6 50 7 M62 13 C62 5 54 5 54 13 C54 21 62 21 62 13 M68 7 V20 M68 3.5 V3 M83 3 V20 M83 12 C80 5 74 6 74 13 C74 20 81 21 83 14" />
-              <path className="software-tag-electric-trace software-tag-electric-glow-core" pathLength="1000" d="M3 20 L8 3 L13 20 M5 13 H11 M17 20 V8 C17 5 25 4 25 10 V20 M38 3 V20 M38 12 C35 5 29 6 29 13 C29 20 36 21 38 14 M43 20 V7 M43 11 C45 6 48 6 50 7 M62 13 C62 5 54 5 54 13 C54 21 62 21 62 13 M68 7 V20 M68 3.5 V3 M83 3 V20 M83 12 C80 5 74 6 74 13 C74 20 81 21 83 14" />
-            </svg>
-          )}
-        </span>
-      </button>
-    );
-  };
-
   return (
     <>
-      {tags.length > 0 && (
-        <section className="mb-8" aria-label="软件标签筛选">
-          <div className="tag-cloud group flex flex-col gap-4 overflow-hidden py-2">
-            {tagRows.map((rowTags, rowIndex) => (
-              rowTags.length > 0 && (
-                <div
-                  key={rowIndex}
-                  className={`tag-cloud-track flex w-max items-center ${rowIndex === 0 ? 'tag-cloud-fast' : 'tag-cloud-slow'}`}
-                >
-                  <div className="tag-cloud-segment flex shrink-0 items-center gap-8 pr-8">
-                    {rowTags.map((tag) => renderTag(tag, rowIndex))}
-                  </div>
-                  <div className="tag-cloud-segment flex shrink-0 items-center gap-8 pr-8" aria-hidden="true">
-                    {rowTags.map((tag) => renderTag(tag, rowIndex, true))}
-                  </div>
-                </div>
-              )
-            ))}
-          </div>
-        </section>
+      {selectedTag && (
+        <div className="mb-6 flex items-center gap-3 text-sm">
+          <span style={{ color: 'var(--text-secondary)' }}>
+            当前标签：{getTagDisplayName(tags.find((tag) => tag.slug === selectedTag)?.name || selectedTag)}
+          </span>
+          <button
+            type="button"
+            className="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium"
+            style={{ color: 'var(--accent)' }}
+            onClick={() => { setSelectedTag(null); setPage(1); }}
+          >
+            清除
+          </button>
+        </div>
       )}
 
       {filteredItems.length === 0 ? (
@@ -260,28 +206,6 @@ export default function SoftwareLibrary({
         </>
       )}
 
-      <style jsx>{`
-        @keyframes tag-cloud-danmaku {
-          from { transform: translate3d(0, 0, 0); }
-          to { transform: translate3d(-50%, 0, 0); }
-        }
-        .tag-cloud-track {
-          display: flex;
-          width: max-content;
-          animation-name: tag-cloud-danmaku;
-          animation-timing-function: linear;
-          animation-iteration-count: infinite;
-          will-change: transform;
-          backface-visibility: hidden;
-        }
-        .tag-cloud-segment {
-          flex: 0 0 auto;
-          min-width: max-content;
-        }
-        .tag-cloud-fast { animation-duration: 28s; }
-        .tag-cloud-slow { animation-duration: 36s; }
-        
-      `}</style>
     </>
   );
 }
